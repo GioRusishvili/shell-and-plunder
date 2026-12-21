@@ -5,10 +5,10 @@ extends RefCounted
 ## Use these constants instead of typing colors by hand, so everything matches.
 ## (@tool lets editor-side drawing scripts read these colors too.)
 
-# Sea
-const OCEAN := Color("29a8d6")
-const OCEAN_DEEP := Color("1e7fb0")
-const FOAM := Color("bff0ff")
+# Sea (keep in step with the defaults in scenes/world/ocean.gdshader)
+const OCEAN := Color("34b4de")
+const OCEAN_DEEP := Color("2392c8")
+const FOAM := Color("c4f1ff")
 const SHADOW := Color(0.04, 0.2, 0.35, 0.22)
 
 # Turtles

@@ -1,9 +1,12 @@
 [gd_scene format=3 uid="uid://p5esqavnhwcy"]
 
+[ext_resource type="PackedScene" uid="uid://ca4hqgo5nfada" path="res://scenes/world/ocean.tscn" id="1_ocean"]
 [ext_resource type="PackedScene" uid="uid://bgyx21y8ki8wm" path="res://scenes/player/old_barnacle.tscn" id="2_barnacle"]
 [ext_resource type="PackedScene" uid="uid://dlkqliv7optf4" path="res://scenes/world/game_camera.tscn" id="3_camera"]
 
 [node name="Main" type="Node2D"]
+
+[node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 
 [node name="OldBarnacle" parent="." instance=ExtResource("2_barnacle")]
 rotation = -1.5707964

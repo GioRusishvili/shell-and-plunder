@@ -172,3 +172,76 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - How the ship (parent) *calls down* into `ShipMotor` and `Visuals`, while announcing changes
   upward with a signal.
 - What `move_toward` does, and how it creates momentum.
+
+---
+
+## Step 2: Camera follow and the ocean (2026-12-21)
+
+### What was built
+
+- **`GameCamera`** (`scenes/world/game_camera.tscn`): a `Camera2D` that eases after Old
+  Barnacle and looks ahead in the direction you sail. At full sail, the ship sits about
+  120 px behind the center of the screen, so you see what's coming. It is zoomed out a little
+  (0.85) to show more sea. If its target disappears (sinking, in step 8), it stays where it is.
+- **The ocean** (`scenes/world/ocean.tscn` + `ocean.gdshader`): a huge rectangle colored by
+  a **shader**. Soft light and dark patches drift slowly, and little "~" wave marks bob and
+  fade. The pattern is fixed in the world, so you can see yourself move past it.
+- **Physics interpolation** is turned on, so motion stays smooth on monitors faster than 60 Hz.
+- Sailing was retuned after your first playtest (see the step 1 numbers).
+
+### Concepts
+
+- **`Camera2D`** decides which part of the world the screen shows. Only one camera is active
+  at a time. `zoom` below 1 shows more of the world, above 1 shows less. The camera is its own
+  scene, not a child of the ship. As a child, it would spin whenever the ship turns, and it
+  would vanish when the ship sinks.
+- **Exported node references.** `@export var target: Node2D` lets you pick the node to follow
+  in the Inspector. The main scene connects the camera to the ship, and the camera never
+  searches the tree. This keeps the camera reusable: point it at a different node and it
+  follows that one.
+- **Processing order.** Nodes with a higher `process_physics_priority` run later in each
+  physics frame. The camera uses 100, so it moves *after* the ships.
+- **Frame-rate-independent smoothing.** `position.lerp(goal, 1.0 - exp(-speed * delta))`
+  closes the same share of the gap every second, whatever the frame rate: quick when far,
+  gentle when close.
+- **Physics interpolation.** Physics runs 60 times a second, but a 144 Hz monitor draws 144
+  frames a second. Without help, moving things only update on physics frames and look
+  jittery. With interpolation on, Godot draws each object *between* its last two physics
+  positions, so motion looks smooth. The rules:
+  - Move nodes only in `_physics_process`.
+  - Keep purely visual wobble inside `_draw()`. That's why the turtle's breathing bob moved
+    there.
+  - After a jump (teleport or spawn), call `reset_physics_interpolation()`.
+  - `Camera2D` needs Process Callback set to Physics. Godot printed a warning until this was
+    set, and a test confirmed that the camera then blends between physics frames by itself.
+- **Shaders.** A shader is a tiny program that runs on the graphics card for every pixel at
+  once, which makes it perfect for an endless, animated sea.
+  - `vertex()` runs once per corner of the shape; `fragment()` runs once per pixel and sets
+    its `COLOR`.
+  - A **`varying`** passes values from `vertex()` to `fragment()`. Here it carries each
+    pixel's world position.
+  - A **`uniform`** is a setting you can change in the Inspector under the material's Shader
+    Parameters.
+  - `TIME` counts seconds, for animation.
+  - A shader is attached to a node through a **`ShaderMaterial`**.
+- **A shader gotcha** (a bug found and fixed in this step): `fwidth()` compares a pixel with its
+  neighbors. Inside an `if` that neighboring pixels disagree on, it returns garbage, which
+  drew thin lines along the wave grid. Compute it before any `if`.
+- **Draw order.** Nodes draw in tree order, top to bottom, unless `z_index` says otherwise.
+  The ocean uses `z_index = -100`, so it's always the bottom layer.
+- **`is_instance_valid(node)`** checks whether a node still exists before you use it. Freed
+  nodes crash the game if you touch them.
+
+### Key files
+
+- `scenes/world/game_camera.gd`: follow, look-ahead, `snap_to_target()`
+- `scenes/world/ocean.gdshader`: the sea pattern
+- `scenes/world/main.tscn`: Ocean, then OldBarnacle, then GameCamera (with `target` set)
+- `project.godot`: `physics/common/physics_interpolation = true`
+
+### Before moving on, make sure you understand
+
+- Why the camera is a separate scene rather than a child of the ship.
+- What physics interpolation fixes, and the one rule it imposes: move things only in
+  `_physics_process`.
+- What `vertex()`, `fragment()`, a `uniform` and a `varying` are in a shader.
