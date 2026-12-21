@@ -15,3 +15,14 @@ offset_top = 16.0
 offset_right = -16.0
 offset_bottom = 152.0
 grow_horizontal = 0
+
+[node name="ShipsSunkLabel" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Ships sunk: 0"

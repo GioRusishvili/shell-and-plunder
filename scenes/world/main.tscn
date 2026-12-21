@@ -7,9 +7,11 @@
 [ext_resource type="PackedScene" uid="uid://bxaoe5sibe5b6" path="res://scenes/ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" uid="uid://bmy1fk43s0v7d" path="res://scenes/world/main.gd" id="6_main"]
 [ext_resource type="PackedScene" uid="uid://bkc4ww8b71bpr" path="res://scenes/world/target_barrel.tscn" id="7_barrel"]
+[ext_resource type="PackedScene" uid="uid://dl071p1rudpco" path="res://scenes/enemies/crab_ship.tscn" id="8_crab"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
+crab_scene = ExtResource("8_crab")
 
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 
@@ -30,6 +32,8 @@ position = Vector2(380, -230)
 
 [node name="TargetBarrel3" parent="Targets" instance=ExtResource("7_barrel")]
 position = Vector2(-220, -640)
+
+[node name="Enemies" type="Node2D" parent="."]
 
 [node name="Projectiles" type="Node2D" parent="."]
 

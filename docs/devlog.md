@@ -473,3 +473,73 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
   `damaged` → ship's `damaged` → `main.gd` → camera.
 - Why `main.gd` connects the shake instead of the ship calling the camera itself.
 - Why `set_deferred()` is needed when turning off a hurtbox in the middle of a hit.
+
+---
+
+## Step 6: The crab navy (2026-12-21)
+
+### What was built
+
+- **`BroadsideAI`** (`scripts/components/broadside_ai.gd`): an enemy captain's brain, and
+  a small state machine.
+  - **APPROACH**: far away, sail straight at the target.
+  - **CIRCLE**: within 600 px, circle the target at about 300 px (inside cannon range),
+    turned side-on.
+  - Fires the broadside facing the target once it has stayed lined up for 0.3 s, aiming
+    partly ahead of a moving target (`lead_accuracy` 0.6).
+- **`CrabShip`** (`scenes/enemies/crab_ship.tscn`): a big orange crab with a gun deck and a
+  navy sail on its back.
+  - It is built from the same components as Old Barnacle: `ShipMotor`, two
+    `CannonBattery`s, `Hurtbox`, `Health` and `HitFlash`.
+  - Stats: slower (175 px/s), 50 health, two small cannons a side (6 damage each,
+    3.6 s reload).
+  - When sunk it bursts, gets dizzy spiral eyes, spins, shrinks and fades under foam rings.
+- **Spawning** in `main.gd`: one crab at a time appears 1,100 px away (out of sight) and
+  sails in. After each sinking, the next one comes 3 s later, and the **ships sunk** counter
+  (top-left of the HUD) goes up.
+- New palette colors for the crab navy.
+
+### Concepts
+
+- **A state machine**: an `enum` lists the states, a `state` variable holds the current one,
+  and `match state:` runs that state's behavior. Each state is simple on its own, and the
+  rules for switching are in one place.
+- **Hysteresis**: the crab starts circling below 600 px but only goes back to approaching
+  above 780 px. With a single threshold, a target sitting right at the edge would make it
+  flicker between states every frame.
+- **Same motor, different driver**: the AI writes `throttle` and `steer` exactly as the
+  keyboard does for Old Barnacle, so crabs obey the same physics, momentum and wind as the
+  player.
+- **Steering toward a heading**: `angle_difference(heading, desired)` gives the signed
+  shortest turn. The helm goes hard over when 25° or more off, and proportionally less when
+  closer.
+  - Anticipation eases off early, because turning inertia keeps a turn going for a moment.
+  - The first version circled 60 px too wide. Holding a turn needs a little steering error,
+    so a purely proportional controller always settles a bit off its target (steady-state
+    error). A stronger pull back to the circle fixed it.
+- **Leading a target**: aim at where the target will be when the ball arrives, using its
+  velocity × flight time. Scaling the lead below 1 makes crabs beatable by changing course.
+- **Configuring before `add_child()`**: `main.gd` sets a new crab's `target`, `wind` and
+  `projectile_parent` *before* adding it, so they're ready when its `_ready()` runs. It's the
+  same injection the Inspector does for nodes placed in the editor.
+- **`get_tree().create_timer()`**: a one-off timer without a `Timer` node. Connect its
+  `timeout` to a function.
+  - The second argument, `false`, makes it pause when the game is paused (step 8).
+  - The third, `true`, makes it fire during a physics frame, where spawning belongs.
+- **Balancing through exports**: the first version sank a passive player in 24 s and hit
+  every shot. Reload time, damage, spread and `lead_accuracy` are all Inspector values, so
+  the balance can be tuned without code.
+
+### Key files
+
+- `scripts/components/broadside_ai.gd`: `think()`, `_aim()`, `_steer_toward()`
+- `scenes/enemies/crab_ship.gd`: how the AI's answers drive the motor and batteries; sinking
+- `scenes/enemies/crab_ship_visuals.gd`: the crab's drawing and expressions
+- `scenes/world/main.gd`: `_spawn_crab()`, `_on_crab_sunk()`
+
+### Before moving on, make sure you understand
+
+- The two states, and what switches between them.
+- Why the AI fills in `throttle`/`steer` instead of moving the crab itself.
+- What hysteresis prevents.
+- Why `target`, `wind` and `projectile_parent` are set before `add_child()`.
