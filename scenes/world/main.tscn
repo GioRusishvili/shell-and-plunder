@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" uid="uid://dlkqliv7optf4" path="res://scenes/world/game_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" uid="uid://b86dam0a1fmji" path="res://scenes/world/wind.tscn" id="4_wind"]
 [ext_resource type="PackedScene" uid="uid://bxaoe5sibe5b6" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" uid="uid://bmy1fk43s0v7d" path="res://scenes/world/main.gd" id="6_main"]
+[ext_resource type="PackedScene" uid="uid://bkc4ww8b71bpr" path="res://scenes/world/target_barrel.tscn" id="7_barrel"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("6_main")
 
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 
@@ -16,6 +19,17 @@
 rotation = -1.5707964
 wind = NodePath("../Wind")
 projectile_parent = NodePath("../Projectiles")
+
+[node name="Targets" type="Node2D" parent="."]
+
+[node name="TargetBarrel" parent="Targets" instance=ExtResource("7_barrel")]
+position = Vector2(-360, -40)
+
+[node name="TargetBarrel2" parent="Targets" instance=ExtResource("7_barrel")]
+position = Vector2(380, -230)
+
+[node name="TargetBarrel3" parent="Targets" instance=ExtResource("7_barrel")]
+position = Vector2(-220, -640)
 
 [node name="Projectiles" type="Node2D" parent="."]
 
