@@ -605,3 +605,73 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - Why health is pushed to the HUD but reloads are read by it.
 - Why `main.gd` calls `show_health()` once at the start.
 - What a container does for its children, and what anchors do for the container.
+
+---
+
+## Step 8: Game over, restart and pause (2026-12-22)
+
+### What was built
+
+- **Sinking**: at 0 health Old Barnacle stops answering the controls, lowers its sails and
+  coasts.
+  - It bursts into splinters and spins under, with dizzy spiral eyes, under foam rings.
+  - The crabs lose their target and idle, and no new crabs come.
+- **`GameOverScreen`** (`scenes/ui/game_over_screen.tscn`): "Shipwrecked!" fades in 1.8 s
+  after the sinking, with **ships sunk** and **time afloat**. **R** sets sail again.
+- **`PauseMenu`** (`scenes/ui/pause_menu.tscn`): **Esc** pauses the whole game and shows the
+  controls. Esc resumes, **R** restarts. As decided in step 0, R does nothing during play.
+- **`ui_theme.tres`**: one `Theme` for the screens and the reload gauges' keycaps: a cream
+  panel with a wooden border, ink text, and `Title` and `KeyCap` label styles.
+- **`InputHints`** (`scripts/input_hints.gd`): static helpers that name the keys bound to
+  an action. The gauges, the pause menu's controls table and every "press R" hint use it.
+- `main.gd` runs the game: it counts time afloat, pauses, restarts and shows game over.
+
+### Concepts
+
+- **Pausing**: `get_tree().paused = true` stops `_process`, `_physics_process` and input on
+  every node whose **Process Mode** is Pausable or Inherit (the default).
+  - The pause menu is set to **Always**, so it keeps hearing keys while everything else is
+    frozen.
+  - `main.gd` can open the menu but can't close it: once paused, it hears nothing. So the
+    menu reports `resume_requested`, and `main.gd` unpauses. A paused node's methods still
+    run when *called*; only its callbacks stop.
+- **Restarting**: `get_tree().reload_current_scene()` throws the main scene away and loads
+  a fresh copy, so every node starts from scratch.
+  - The paused flag belongs to the tree, not the scene, and would survive the reload. That's
+    why `_restart()` unpauses first.
+- **Input order and `set_input_as_handled()`**: `_unhandled_input` reaches deeper and later
+  nodes first, so the pause menu sees Esc before `main.gd`.
+  - While closed, the menu ignores Esc and `main.gd` opens it.
+  - While open, the menu takes the key and marks it handled, so nothing else reacts to the
+    same press.
+- **Timers and pause**: `create_timer(delay, false)` doesn't run while paused, so a respawn
+  or game over can't sneak in behind the pause menu. Time afloat is counted in
+  `_physics_process`, so it stops too.
+- **Themes**: a `Theme` resource holds default styles for every kind of `Control` beneath
+  the node it is set on, such as label colors and panel boxes.
+  - A **type variation** (`Title`, `KeyCap`) is a named variant of a type. A `Label` picks one
+    with `theme_type_variation`.
+  - One file styles every screen, instead of overrides on each node.
+- **Unique names (`%Stats`)**: mark a node "Access as Unique Name" and a script finds it
+  with `%Name`, wherever it sits in the scene, so rearranging the layout doesn't break
+  `$Long/Path/To/It`.
+- **Building nodes in code**: the pause menu creates its controls table with `Label.new()`,
+  sets it up and calls `add_child()`. That's the same tree you build in the editor.
+- **`Tween`**: `create_tween().tween_property(node, ^"modulate:a", 1.0, 0.6)` animates a
+  property to a value over time. It's what fades the game-over screen in.
+- **Static helpers**: `InputHints` only has `static func`s. They're called on the class
+  (`InputHints.key_name(&"pause")`), with no node or instance needed.
+
+### Key files
+
+- `scenes/world/main.gd`: `_unhandled_input()`, `_resume()`, `_restart()`, `_on_player_died()`
+- `scenes/ui/pause_menu.gd`, `scenes/ui/game_over_screen.gd`: the screens
+- `scenes/player/old_barnacle.gd`: `_on_died()`, `_sink()`
+- `scenes/ui/ui_theme.tres`, `scripts/input_hints.gd`: shared UI pieces
+
+### Before moving on, make sure you understand
+
+- Why the pause menu, not `main.gd`, handles the Esc that *closes* it.
+- Why `_restart()` unpauses before reloading.
+- What Process Mode Always does, and why only the pause menu has it.
+- What a Theme gives you over per-node overrides.

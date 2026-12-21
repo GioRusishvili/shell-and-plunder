@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://dy7516h4ibwv5"]
+
+[ext_resource type="Script" uid="uid://v0ck26v67omj" path="res://scenes/ui/pause_menu.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11372549, 0.16862746, 0.21176471, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Screen/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Screen/Panel/Content"]
+layout_mode = 2
+text = "Old Barnacle is having a little nap."
+horizontal_alignment = 1
+
+[node name="Controls" type="GridContainer" parent="Screen/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Hints" type="HBoxContainer" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ResumeKey" type="Label" parent="Screen/Panel/Content/Hints"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+text = "Escape"
+horizontal_alignment = 1
+
+[node name="ResumeText" type="Label" parent="Screen/Panel/Content/Hints"]
+layout_mode = 2
+text = "Resume"
+
+[node name="Gap" type="Control" parent="Screen/Panel/Content/Hints"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+
+[node name="RestartKey" type="Label" parent="Screen/Panel/Content/Hints"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+text = "R"
+horizontal_alignment = 1
+
+[node name="RestartText" type="Label" parent="Screen/Panel/Content/Hints"]
+layout_mode = 2
+text = "Restart"

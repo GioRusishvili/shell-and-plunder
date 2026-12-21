@@ -1,0 +1,60 @@
+class_name PauseMenu
+extends CanvasLayer
+## The pause screen: the game dimmed behind a panel with the controls, and how to
+## resume or restart.
+##
+## Its Process Mode is Always, so it keeps working while the rest of the game is
+## paused. It only reports what the player asked for; the main scene does the actual
+## pausing and restarting.
+
+## The player pressed the pause key again to carry on.
+signal resume_requested
+## The player pressed the restart key.
+signal restart_requested
+
+# `%Name` finds a node marked "Access as Unique Name" anywhere in this scene, so the
+# path doesn't break when the layout around it changes.
+@onready var _controls: GridContainer = %Controls
+@onready var _resume_key: Label = %ResumeKey
+@onready var _restart_key: Label = %RestartKey
+
+
+func _ready() -> void:
+	hide()
+	_add_control_row([&"sail_up", &"sail_down"], "Raise / lower the sails")
+	_add_control_row([&"steer_left", &"steer_right"], "Steer")
+	_add_control_row([&"fire_left", &"fire_right"], "Fire the left / right broadside")
+	_resume_key.text = InputHints.key_name(&"pause")
+	_restart_key.text = InputHints.key_name(&"restart")
+
+
+func open() -> void:
+	show()
+
+
+func close() -> void:
+	hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return  # closed: let the main scene see the key and open the menu
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()  # nobody else should react to this press
+		resume_requested.emit()
+	elif event.is_action_pressed(&"restart"):
+		get_viewport().set_input_as_handled()
+		restart_requested.emit()
+
+
+# Adds one row to the controls table: the keys on a keycap, then what they do.
+# Nodes can be built in code just like in the editor: create, set up, add_child().
+func _add_control_row(actions: Array[StringName], description: String) -> void:
+	var keys: Label = Label.new()
+	keys.theme_type_variation = &"KeyCap"
+	keys.text = InputHints.key_names(actions)
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_controls.add_child(keys)
+	var what: Label = Label.new()
+	what.text = description
+	_controls.add_child(what)

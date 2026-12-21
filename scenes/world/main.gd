@@ -1,7 +1,8 @@
 extends Node2D
 ## The main scene's own script. It wires its children together: children report
 ## upward with signals, and this script listens and calls down into the others.
-## It also brings in the crab ships: one at a time, and a new one after each sinking.
+## It also runs the game: crab ships come one at a time, Esc pauses, and when Old
+## Barnacle sinks the game-over screen shows the score. R restarts from either screen.
 
 @export_group("Crab ships")
 ## The enemy ship to spawn.
@@ -19,8 +20,18 @@ extends Node2D
 ## Shake added when a target is destroyed.
 @export_range(0.0, 1.0, 0.05) var target_destroyed_shake: float = 0.55
 
+@export_group("Game over")
+## Seconds between Old Barnacle sinking and the game-over screen, to watch it go under.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var game_over_delay: float = 1.8
+## Shake when Old Barnacle sinks.
+@export_range(0.0, 1.0, 0.05) var player_sunk_shake: float = 0.8
+
 ## How many crab ships have been sunk this run.
 var ships_sunk: int = 0
+## How long this run has lasted. Counted in _physics_process, so pausing stops it.
+var time_afloat: float = 0.0
+
+var _game_over: bool = false
 
 @onready var _camera: GameCamera = $GameCamera
 @onready var _barnacle: OldBarnacle = $OldBarnacle
@@ -29,10 +40,16 @@ var ships_sunk: int = 0
 @onready var _enemies: Node2D = $Enemies
 @onready var _projectiles: Node2D = $Projectiles
 @onready var _hud: HUD = $HUD
+@onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _game_over_screen: GameOverScreen = $GameOverScreen
 
 
 func _ready() -> void:
 	_barnacle.damaged.connect(_on_player_damaged)
+	_barnacle.died.connect(_on_player_died)
+	_pause_menu.resume_requested.connect(_resume)
+	_pause_menu.restart_requested.connect(_restart)
+	_game_over_screen.restart_requested.connect(_restart)
 	# The signal's arguments (current, maximum) match show_health's, so it connects directly.
 	_barnacle.health_changed.connect(_hud.show_health)
 	_hud.show_health(_barnacle.get_health(), _barnacle.get_max_health())
@@ -44,8 +61,34 @@ func _ready() -> void:
 	_spawn_crab()
 
 
+func _physics_process(delta: float) -> void:
+	if not _game_over:
+		time_afloat += delta
+
+
+# Opening the pause menu. Closing it is the menu's job: this script is paused along
+# with the game, so it no longer hears any keys.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause") and not _game_over:
+		get_viewport().set_input_as_handled()
+		get_tree().paused = true
+		_pause_menu.open()
+
+
+func _resume() -> void:
+	_pause_menu.close()
+	get_tree().paused = false
+
+
+func _restart() -> void:
+	# Pausing belongs to the whole scene tree, not to this scene, so it would survive
+	# the reload: unpause first.
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
 func _spawn_crab() -> void:
-	if crab_scene == null:
+	if crab_scene == null or _game_over:
 		return
 	var crab: CrabShip = crab_scene.instantiate() as CrabShip
 	# Call down: hand the new crab everything it needs before it enters the scene.
@@ -72,6 +115,21 @@ func _on_crab_sunk() -> void:
 	# A one-off timer from the scene tree: no Timer node needed. `false` keeps it from
 	# running while the game is paused; `true` makes it fire during a physics frame.
 	get_tree().create_timer(respawn_delay, false, true).timeout.connect(_spawn_crab)
+
+
+func _on_player_died() -> void:
+	_game_over = true
+	_camera.add_trauma(player_sunk_shake)
+	# Nothing left to hunt: the crabs lower their sails and idle.
+	for child: Node in _enemies.get_children():
+		var crab: CrabShip = child as CrabShip
+		if crab != null:
+			crab.set_target(null)
+	get_tree().create_timer(game_over_delay, false).timeout.connect(_show_game_over)
+
+
+func _show_game_over() -> void:
+	_game_over_screen.open(ships_sunk, time_afloat)
 
 
 func _on_target_destroyed() -> void:
