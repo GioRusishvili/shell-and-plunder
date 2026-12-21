@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="tile">
+      <rect x="2" y="2" width="124" height="124" rx="26"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="2" y="2" width="124" height="124" fill="#29a8d6"/>
+    <path d="M12 24 q8 -6 16 0 t16 0" fill="none" stroke="#8fe3ff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M84 16 q8 -6 16 0 t16 0" fill="none" stroke="#8fe3ff" stroke-width="4" stroke-linecap="round"/>
+    <!-- head -->
+    <circle cx="64" cy="56" r="30" fill="#8fdc6a" stroke="#2f6b2a" stroke-width="4"/>
+    <!-- bandana -->
+    <path d="M34 50 C34 16 94 16 94 50 Q64 40 34 50 Z" fill="#e8483f" stroke="#8a2420" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M94 46 l16 4 l-8 10 z" fill="#e8483f" stroke="#8a2420" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="94" cy="46" r="5" fill="#e8483f" stroke="#8a2420" stroke-width="3"/>
+    <circle cx="52" cy="33" r="3" fill="#ffffff"/>
+    <circle cx="70" cy="29" r="3" fill="#ffffff"/>
+    <circle cx="82" cy="38" r="2.5" fill="#ffffff"/>
+    <!-- eyes -->
+    <circle cx="52" cy="59" r="8" fill="#ffffff"/>
+    <circle cx="54" cy="60" r="4.5" fill="#1d2b36"/>
+    <circle cx="55.5" cy="58" r="1.6" fill="#ffffff"/>
+    <circle cx="76" cy="59" r="8" fill="#ffffff"/>
+    <circle cx="78" cy="60" r="4.5" fill="#1d2b36"/>
+    <circle cx="79.5" cy="58" r="1.6" fill="#ffffff"/>
+    <!-- cheeks and smile -->
+    <ellipse cx="43" cy="71" rx="5" ry="3" fill="#ff9fb0"/>
+    <ellipse cx="85" cy="71" rx="5" ry="3" fill="#ff9fb0"/>
+    <path d="M56 72 Q64 80 72 72" fill="none" stroke="#2f6b2a" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- shell -->
+    <ellipse cx="64" cy="114" rx="54" ry="30" fill="#3d9a45" stroke="#2f6b2a" stroke-width="4"/>
+    <polygon points="52,100 58,90 70,90 76,100 70,110 58,110" fill="#5cbf55"/>
+    <polygon points="20,108 26,98 38,98 44,108 38,118 26,118" fill="#5cbf55"/>
+    <polygon points="84,108 90,98 102,98 108,108 102,118 90,118" fill="#5cbf55"/>
+  </g>
+</svg>

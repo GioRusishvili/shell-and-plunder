@@ -1,0 +1,40 @@
+# --- Godot 4 ---
+# Editor cache: imported textures, script cache, editor layout. Rebuilt automatically.
+.godot/
+# Android build template (only appears if Android export is set up).
+/android/
+
+# NOTE: keep *.import and *.uid files in git. They are NOT caches:
+# *.import stores each asset's import settings, *.uid stores a stable ID
+# that scenes use to find scripts and resources even after a file is moved.
+
+# --- Export builds ---
+/build/
+/export/
+*.x86_64
+*.arm64
+*.exe
+*.pck
+*.apk
+*.aab
+*.dmg
+
+# --- C#/Mono (not used, but harmless to ignore) ---
+.mono/
+data_*/
+mono_crash.*.json
+
+# --- Local tool settings ---
+.claude/settings.local.json
+
+# --- OS and editor junk ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.directory
+.Trash-*
+*~
+*.swp
+*.swo
+*.tmp
+*.bak

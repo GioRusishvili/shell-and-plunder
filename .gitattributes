@@ -1,0 +1,2 @@
+# Normalize line endings to LF for all text files; git auto-detects binaries.
+* text=auto eol=lf
