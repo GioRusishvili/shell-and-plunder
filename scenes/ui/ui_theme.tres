@@ -1,0 +1,46 @@
+[gd_resource type="Theme" format=3 uid="uid://dtua27r3e1x57"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(1, 0.95686275, 0.8392157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.56078434, 0.3529412, 0.18039216, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 40.0
+content_margin_top = 28.0
+content_margin_right = 40.0
+content_margin_bottom = 32.0
+bg_color = Color(1, 0.95686275, 0.8392157, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.56078434, 0.3529412, 0.18039216, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
+[resource]
+default_font_size = 20
+KeyCap/base_type = &"Label"
+KeyCap/colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+KeyCap/font_sizes/font_size = 18
+KeyCap/styles/normal = SubResource("StyleBoxFlat_keycap")
+Label/colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+Title/base_type = &"Label"
+Title/colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
+Title/font_sizes/font_size = 46

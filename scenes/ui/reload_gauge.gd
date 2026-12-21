@@ -24,7 +24,7 @@ var _pop: float = 0.0
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
-		_key_label.text = _key_name(action)
+		_key_label.text = InputHints.key_name(action)
 
 
 ## Shows how far the reload has got: 0 just after firing, 1 when loaded.
@@ -73,14 +73,3 @@ func _draw_cannon(alpha: float) -> void:
 	draw_circle(Vector2(12.0 * dir, -1.0), 2.3, Color(Palette.INK, alpha))
 	for x: float in [-5.0, 5.0]:
 		draw_circle(Vector2(x, 9.0), 3.5, Color(Palette.WOOD_DARK, alpha))
-
-
-# The name of the first keyboard key bound to `action_name`, e.g. "Q".
-static func _key_name(action_name: StringName) -> String:
-	if not InputMap.has_action(action_name):
-		return "?"
-	for event: InputEvent in InputMap.action_get_events(action_name):
-		var key: InputEventKey = event as InputEventKey
-		if key != null:
-			return key.as_text_physical_keycode()
-	return "?"
