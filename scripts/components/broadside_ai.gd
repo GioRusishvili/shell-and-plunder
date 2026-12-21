@@ -1,0 +1,137 @@
+class_name BroadsideAI
+extends Node
+## A captain's brain for ships that fight with broadsides.
+##
+## It works like a player holding the controls: every physics frame the ship calls
+## think() with where it is, and the brain answers by filling in `throttle` and
+## `steer` (for the ShipMotor) and `wants_fire_left` / `wants_fire_right`.
+##
+## It is a small state machine with two states:
+## - APPROACH: far from the target, sail straight at it.
+## - CIRCLE: within reach, sail round it at cannon range, turned side-on so one
+##   broadside faces it, and fire when the target is lined up.
+
+enum State { APPROACH, CIRCLE }
+
+## The ship to hunt. The ship hands this over (it gets it from whoever spawned it).
+var target: Node2D
+
+@export_group("Sailing")
+## Closer than this, stop heading straight in and start circling.
+@export_range(0.0, 3000.0, 10.0, "suffix:px") var engage_distance: float = 600.0
+## The distance to keep from the target while circling: inside cannon range.
+@export_range(0.0, 2000.0, 10.0, "suffix:px") var circle_distance: float = 290.0
+## How far off the circle (in or out) counts as "way off", turning the most toward it.
+@export_range(10.0, 1000.0, 10.0, "suffix:px") var distance_tolerance: float = 100.0
+## The sharpest the ship angles in or out to get back to its circle.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var max_correction: float = deg_to_rad(60.0)
+@export_range(0.0, 1.0, 0.05) var approach_throttle: float = 1.0
+@export_range(0.0, 1.0, 0.05) var circle_throttle: float = 0.7
+
+@export_group("Gunnery")
+## How far from exactly side-on the target can be for a broadside to fire.
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var fire_arc: float = deg_to_rad(12.0)
+## How long the target must stay lined up before firing: a moment's warning for the player.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var aim_time: float = 0.3
+## How well it aims ahead of a moving target: 0 aims at where the target is now,
+## 1 at exactly where it will be if it keeps going. Below 1 leaves room to dodge.
+@export_range(0.0, 1.0, 0.05) var lead_accuracy: float = 0.6
+
+## Throttle for the ShipMotor, 0 to 1. Read by the ship every physics frame.
+var throttle: float = 0.0
+## Helm for the ShipMotor, -1 (hard left) to 1 (hard right).
+var steer: float = 0.0
+## True while that broadside should fire (the battery itself waits for its reload).
+var wants_fire_left: bool = false
+var wants_fire_right: bool = false
+
+var state: State = State.APPROACH
+
+var _circle_direction: int = 1  # +1: circle with the target on our left; -1: on our right
+var _lined_up_time: float = 0.0
+# The ship's cannons, for aiming. Handed over by the ship through set_cannons().
+var _shot_speed: float = 500.0
+var _shot_range: float = 400.0
+var _shot_inherit: float = 0.0
+
+
+## Tells the brain how the ship's cannonballs fly, so it knows its range and can aim
+## ahead of a moving target.
+func set_cannons(shot_speed: float, shot_range: float, inherit_velocity: float) -> void:
+	_shot_speed = shot_speed
+	_shot_range = shot_range
+	_shot_inherit = inherit_velocity
+
+
+## Decides this frame's orders. `heading` is the ship's rotation and `turn_rate` the
+## motor's current turn rate (to steer smoothly despite turning inertia).
+func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: float, delta: float) -> void:
+	wants_fire_left = false
+	wants_fire_right = false
+	if not is_instance_valid(target):
+		throttle = 0.0
+		steer = 0.0
+		return
+	var to_target: Vector2 = target.global_position - position
+	var distance: float = to_target.length()
+
+	# Switch states. The gap between the two distances (hysteresis) stops the brain
+	# flickering between states when the target sits right at the edge.
+	if state == State.APPROACH and distance < engage_distance:
+		state = State.CIRCLE
+		_circle_direction = _easier_circle_direction(heading, to_target)
+	elif state == State.CIRCLE and distance > engage_distance * 1.3:
+		state = State.APPROACH
+
+	var desired_heading: float
+	match state:
+		State.APPROACH:
+			throttle = approach_throttle
+			desired_heading = to_target.angle()
+		State.CIRCLE:
+			throttle = circle_throttle
+			# Side-on to the target is 90° away from pointing at it. Angle in a bit when
+			# too far out, and out a bit when too close.
+			var off_circle: float = clampf((distance - circle_distance) / distance_tolerance, -1.0, 1.0)
+			desired_heading = to_target.angle() + _circle_direction * (PI / 2.0 - off_circle * max_correction)
+	steer = _steer_toward(heading, desired_heading, turn_rate)
+	_aim(position, heading, velocity, delta)
+
+
+# Fires the broadside that faces the target once it has stayed lined up for aim_time.
+func _aim(position: Vector2, heading: float, velocity: Vector2, delta: float) -> void:
+	var target_velocity: Vector2 = Vector2.ZERO
+	if target is CharacterBody2D:
+		target_velocity = (target as CharacterBody2D).velocity
+	# Lead the target: where will it be when the ball gets there? The ball also keeps
+	# some of our own speed, so aim from where that carries it.
+	var flight: float = position.distance_to(target.global_position) / _shot_speed
+	var aim_point: Vector2 = target.global_position + (target_velocity - velocity * _shot_inherit) * flight * lead_accuracy
+	var to_aim: Vector2 = aim_point - position
+	# Port (left) is local -Y, starboard (right) is +Y: 90° either side of the nose.
+	var left_off: float = absf(angle_difference(heading - PI / 2.0, to_aim.angle()))
+	var right_off: float = absf(angle_difference(heading + PI / 2.0, to_aim.angle()))
+	var in_range: bool = to_aim.length() < _shot_range * 0.95
+	if in_range and minf(left_off, right_off) < fire_arc:
+		_lined_up_time += delta
+	else:
+		_lined_up_time = 0.0
+	if _lined_up_time >= aim_time:
+		wants_fire_left = left_off < right_off
+		wants_fire_right = not wants_fire_left
+
+
+# Steers toward a heading, easing off early because the turn keeps going for a moment
+# after the helm is centred (the motor's turning inertia).
+func _steer_toward(heading: float, desired: float, turn_rate: float) -> float:
+	const FULL_HELM_ANGLE: float = deg_to_rad(25.0)  # this far off: helm hard over
+	const ANTICIPATION: float = 0.15  # seconds of the current turn to allow for
+	var error: float = angle_difference(heading + turn_rate * ANTICIPATION, desired)
+	return clampf(error / FULL_HELM_ANGLE, -1.0, 1.0)
+
+
+# Circle whichever way needs the smaller turn from where we're heading now.
+func _easier_circle_direction(heading: float, to_target: Vector2) -> int:
+	var turn_for_left: float = absf(angle_difference(heading, to_target.angle() + PI / 2.0))
+	var turn_for_right: float = absf(angle_difference(heading, to_target.angle() - PI / 2.0))
+	return 1 if turn_for_left <= turn_for_right else -1
