@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bxaoe5sibe5b6"]
+
+[ext_resource type="Script" uid="uid://bpamcn3b0a0dr" path="res://scenes/ui/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" uid="uid://dx41b6xla1qyr" path="res://scenes/ui/wind_indicator.tscn" id="2_wind"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="WindIndicator" parent="." instance=ExtResource("2_wind")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -148.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 152.0
+grow_horizontal = 0

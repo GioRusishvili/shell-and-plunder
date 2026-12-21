@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dx41b6xla1qyr"]
+
+[ext_resource type="Script" uid="uid://jxo5sn23p8ar" path="res://scenes/ui/wind_indicator.gd" id="1_indicator"]
+
+[node name="WindIndicator" type="Control"]
+custom_minimum_size = Vector2(132, 136)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 132.0
+offset_bottom = 136.0
+mouse_filter = 2
+script = ExtResource("1_indicator")
+
+[node name="StrengthLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.113725, 0.168627, 0.211765, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Fresh breeze"
+horizontal_alignment = 1

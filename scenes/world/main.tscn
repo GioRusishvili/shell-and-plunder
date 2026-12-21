@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bgyx21y8ki8wm" path="res://scenes/player/old_barnacle.tscn" id="2_barnacle"]
 [ext_resource type="PackedScene" uid="uid://dlkqliv7optf4" path="res://scenes/world/game_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" uid="uid://b86dam0a1fmji" path="res://scenes/world/wind.tscn" id="4_wind"]
+[ext_resource type="PackedScene" uid="uid://bxaoe5sibe5b6" path="res://scenes/ui/hud.tscn" id="5_hud"]
 
 [node name="Main" type="Node2D"]
 
@@ -17,3 +18,6 @@ wind = NodePath("../Wind")
 
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")
+
+[node name="HUD" parent="." node_paths=PackedStringArray("wind") instance=ExtResource("5_hud")]
+wind = NodePath("../Wind")

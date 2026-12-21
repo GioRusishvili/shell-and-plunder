@@ -245,3 +245,67 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - What physics interpolation fixes, and the one rule it imposes: move things only in
   `_physics_process`.
 - What `vertex()`, `fragment()`, a `uniform` and a `varying` are in a shader.
+
+---
+
+## Step 3: Wind and the HUD wind indicator (2026-12-21)
+
+### What was built
+
+- **`Wind`** (`scenes/world/wind.tscn`): a direction and a strength (0 to 1). Every 8–16
+  seconds it picks a new direction (up to 70° away) and strength, then eases toward them over
+  several seconds.
+- **Wind in `ShipMotor`**: a new `wind` input next to `throttle` and `steer`.
+  - Sails are up to 30% faster with full wind straight behind and 30% slower sailing straight
+    into it.
+  - The wind also carries the ship gently downwind (up to 18 px/s), even with the sails
+    furled.
+  - Measured at full sail and full wind: 343 px/s downwind, 157 px/s upwind.
+- **A red pennant** on Old Barnacle's mast streams downwind and flutters faster in strong wind.
+- **The HUD** (`scenes/ui/hud.tscn`): a `CanvasLayer` with a reusable **`WindIndicator`**, a
+  compass badge in the top-right corner.
+  - The arrow points where the wind blows, and gust lines behind it count the strength.
+  - The label names the strength: Light breeze, Fresh breeze, Strong wind, Gale!
+
+### Concepts
+
+- **Where the wind lives.** The wind is a node in the main scene, not an autoload (a global
+  singleton). It belongs to the *sea*: the on-foot island raids won't have wind, and a future
+  level could have a different wind. The ship and the HUD each get it through an exported
+  property, `@export var wind: Wind`, which `main.tscn` fills in.
+- **Signals vs. reading values.** Use a signal for an *event*, something that happens once
+  (`sail_level_changed`, and later `died`). Wind changes a little every frame, so a signal
+  would fire 60 times a second and say nothing new. The ship and the HUD just *read* it each
+  frame instead.
+- **The dot product as "how much is this lined up".** `wind.dot(forward)` is +strength with
+  the wind straight behind, 0 from the side and −strength straight ahead. One line turns that
+  into "faster with it, slower against it".
+- **Local space.** The pennant is drawn in the ship's own coordinates, so the world-space wind
+  is turned into ship space with `.rotated(-rotation)`. If the ship faces east and the wind
+  blows toward the east (from behind the ship), the flag streams forward, along the ship's +X.
+- **`lerp_angle`** eases between angles the short way round the circle. Easing from 350° to
+  10° goes through 0°, not backwards through 180°.
+- **`CanvasLayer`**: a separate drawing layer that ignores the camera. Anything under it
+  stays fixed on the screen. That's what makes a HUD.
+- **`Control` nodes and anchors.** UI nodes (`Control`, `Label`, ...) position themselves with
+  **anchors**: points relative to the parent's edges, 0 = left/top and 1 = right/bottom.
+  The wind badge is anchored to the top-right corner, so it stays there at any window size.
+  The **offsets** say how far from the anchors its edges sit.
+- **Instancing a UI widget.** `WindIndicator` is its own scene, so other screens can reuse it.
+  The HUD *calls down* into it with `show_wind()`.
+
+### Key files
+
+- `scenes/world/wind.gd`: how the wind wanders (`_pick_new_target()`, easing in
+  `_physics_process`)
+- `scripts/components/ship_motor.gd`: the "Wind" group and the `drift` / `wind_factor` lines
+  in `next_velocity()`
+- `scenes/player/old_barnacle_visuals.gd`: `_draw_pennant()`
+- `scenes/ui/wind_indicator.gd`: the badge drawing and the strength names
+
+### Before moving on, make sure you understand
+
+- Why the wind is read each frame instead of sent with a signal.
+- Why the wind is a node in the main scene and not an autoload.
+- What `a.dot(b)` tells you when both are directions.
+- What a `CanvasLayer` does, and what anchors do for a `Control`.
