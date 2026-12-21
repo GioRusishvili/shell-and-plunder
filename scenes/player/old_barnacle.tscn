@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://dx5cfircc5lif" path="res://scenes/player/old_barnacle.gd" id="1_ship"]
 [ext_resource type="Script" uid="uid://b8twew84ur5mw" path="res://scenes/player/old_barnacle_visuals.gd" id="2_visuals"]
 [ext_resource type="Script" uid="uid://odchh27frml1" path="res://scripts/components/ship_motor.gd" id="3_motor"]
+[ext_resource type="Script" uid="uid://xms40ks8axtd" path="res://scripts/components/cannon_battery.gd" id="4_battery"]
+[ext_resource type="PackedScene" uid="uid://b61xgndbpt4la" path="res://scenes/projectiles/cannonball.tscn" id="5_ball"]
+[ext_resource type="PackedScene" uid="uid://c3nhh1sacqk4x" path="res://scenes/effects/muzzle_smoke.tscn" id="6_smoke"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
@@ -22,3 +25,15 @@ shape = SubResource("CapsuleShape2D_hull")
 
 [node name="ShipMotor" type="Node" parent="." unique_id=1159445829]
 script = ExtResource("3_motor")
+
+[node name="LeftBattery" type="Node2D" parent="."]
+rotation = -1.5707964
+script = ExtResource("4_battery")
+projectile_scene = ExtResource("5_ball")
+muzzle_effect_scene = ExtResource("6_smoke")
+
+[node name="RightBattery" type="Node2D" parent="."]
+rotation = 1.5707964
+script = ExtResource("4_battery")
+projectile_scene = ExtResource("5_ball")
+muzzle_effect_scene = ExtResource("6_smoke")

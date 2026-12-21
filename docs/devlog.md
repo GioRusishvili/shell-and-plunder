@@ -309,3 +309,83 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - Why the wind is a node in the main scene and not an autoload.
 - What `a.dot(b)` tells you when both are directions.
 - What a `CanvasLayer` does, and what anchors do for a `Control`.
+
+---
+
+## Step 4: Broadsides, cannonballs and cooldowns (2026-12-21)
+
+### What was built
+
+- **`CannonBattery`** (`scripts/components/cannon_battery.gd`): a reusable component for one
+  side's row of cannons.
+  - `fire()` sets off a rolling volley, three cannons a few hundredths of a second apart in
+    random order, then reloads for 2.2 seconds.
+  - It reports with the signals `fired` and `reloaded`, and offers `get_reload_progress()`
+    for the HUD later.
+  - Which layer its cannonballs are on and what they hit are exported, so the crab ships
+    (step 6) can use the same component and aim at the player instead.
+- **Old Barnacle** has a `LeftBattery` and a `RightBattery`. **Q** fires the left side and
+  **E** the right; hold a button and that side fires each time it has reloaded.
+  - Each broadside kicks the ship gently sideways, away from the shot.
+  - While a side reloads, its barrels are pulled in, and they roll back out when it's ready.
+- **`Cannonball`** (`scenes/projectiles/cannonball.tscn`): an `Area2D` that flies straight
+  for 0.75 s (about 420 px), then drops into the sea with a splash and frees itself.
+  - It is drawn rising and falling in an arc over its shadow, which fakes height in a flat
+    top-down game.
+  - It keeps 60% of the ship's own speed, so shots fired while sailing fast don't trail
+    behind.
+- **Effects** (`scenes/effects/`): `MuzzleSmoke` (a flash and puffs of smoke) and `Splash`
+  (a foam ring and hopping droplets). Each one plays once, then frees itself.
+- The main scene gained a **`Projectiles`** node, a container that all cannonballs and
+  effects are added to.
+
+### Concepts
+
+- **`PackedScene` and `instantiate()`**: spawning at runtime.
+  - A `.tscn` file loaded into an `@export var projectile_scene: PackedScene` is a blueprint.
+  - `instantiate()` builds a fresh copy of the whole scene, and `add_child()` puts it in the
+    game.
+  - That's how every cannonball, puff of smoke and splash is made.
+- **`queue_free()`**: removes a node and its children at the end of the frame. Anything you
+  spawn must eventually free itself, or the game slowly fills up with invisible leftovers.
+  The test checked that `Projectiles` is empty again after the shots finished.
+- **Why a container, not the ship**: a child moves with its parent. If cannonballs were
+  children of Old Barnacle, they would turn and slide with the ship after being fired. They
+  go into `Main/Projectiles`, which the main scene hands to the ship (call down) like `wind`.
+- **`Area2D`**: a physics shape that only *detects* overlaps and never pushes anything.
+  - `monitoring`: does it look for others? The cannonball does.
+  - `monitorable`: can others detect it? Nobody needs to detect a cannonball, so that's off.
+  - Step 5 makes the cannonball do something when it overlaps an enemy's hurtbox.
+- **Collision layers in code**: `@export_flags_2d_physics` shows a checkbox grid of the
+  named layers in the Inspector. The player's batteries put cannonballs on layer 3
+  (`player_projectile`) and mask 2 (`enemy`).
+- **A node's transform as directions**: `global_transform.x` is the node's own +X axis in
+  world space. Each battery is rotated ±90° so that its +X points out of one side of the
+  ship: that is the firing direction. `global_transform * point` turns a point from the
+  node's own space into world space (where the muzzle is).
+- **Signals with extra arguments: `bind()`**. Both batteries emit `fired(direction)`, and
+  the ship connects both to *one* handler: `fired.connect(_on_broadside_fired.bind(-1))`.
+  `bind(-1)` tacks a `side` argument onto every call, so the handler knows which side fired.
+- **A cooldown as a number**: `_reload_time_left` counts down in `_physics_process`, and the
+  battery is ready at 0. A `Timer` node would also work, but a float is easier to read for
+  the reload bar and to pause.
+- **Faking height**: `4·t·(1 − t)` is 0 at the start and end of the flight and 1 in the
+  middle. The visuals lift the ball by that much over its shadow and shrink the shadow,
+  while the actual flight (and hit detection) stays flat.
+
+### Key files
+
+- `scripts/components/cannon_battery.gd`: `fire()`, `_shoot_cannon()`, `_place()`
+- `scenes/projectiles/cannonball.gd`: flight in `_physics_process`, landing in
+  `_land_in_water()`
+- `scenes/player/old_barnacle.gd`: `_ready()` (handing over the container, connecting
+  `fired`), and firing in `_physics_process`
+- `scenes/effects/splash.gd`, `scenes/effects/muzzle_smoke.gd`: small one-shot effects drawn
+  with `_draw()`
+
+### Before moving on, make sure you understand
+
+- The difference between a `PackedScene` (the blueprint) and an instance (one built copy).
+- Why cannonballs are added to `Projectiles` instead of to the ship.
+- What `bind()` adds to a signal connection.
+- Why a cannonball sets `monitorable = false`, and what step 5 will need `monitoring` for.

@@ -5,8 +5,8 @@ extends Node2D
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
-## speed_ratio and local_wind and nothing else, so real sprites can replace these
-## shapes later without touching the ship's logic.
+## play_recoil(), speed_ratio, local_wind, left_reload and right_reload and nothing
+## else, so real sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -49,6 +49,12 @@ var speed_ratio: float = 0.0
 ## The wind in the ship's own space (+X = straight ahead), length 0 to 1. Set by the
 ## ship; the pennant on the mast streams this way.
 var local_wind: Vector2 = Vector2.ZERO
+## How loaded each broadside is, from 0 (just fired) to 1 (ready). Set by the ship;
+## the cannon barrels slide back in while reloading and roll out when ready.
+var left_reload: float = 1.0
+var right_reload: float = 1.0
+
+var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by a broadside
 
 var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
 var _sail_target: float = 0.5
@@ -75,7 +81,13 @@ func _process(delta: float) -> void:
 	# Flippers paddle faster the faster the ship goes.
 	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
 	_update_blink(delta)
+	_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))  # spring back after a shot
 	queue_redraw()
+
+
+## Kicks the drawing sideways, away from a broadside on `side` (-1 left, +1 right).
+func play_recoil(side: int) -> void:
+	_recoil = Vector2(0.0, -side * 6.0)
 
 
 func _update_blink(delta: float) -> void:
@@ -90,7 +102,8 @@ func _draw() -> void:
 	# A slow breathing bob, so the turtle feels alive even when stopped. It scales the
 	# drawing itself, not the node: with physics interpolation on, a node's transform
 	# should only change during physics frames.
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0)))
+	# The recoil kick is drawn the same way.
+	draw_set_transform(_recoil, 0.0, Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0)))
 	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
 	_draw_flippers()
 	_draw_tail()
@@ -172,11 +185,14 @@ func _draw_deck() -> void:
 func _draw_cannons() -> void:
 	# Three cannons per side, pointing sideways: broadsides fire left and right, not forward.
 	for side: float in [-1.0, 1.0]:
+		var reload: float = left_reload if side < 0.0 else right_reload
+		# Barrels are pulled in after firing and roll back out as the crew reloads.
+		var muzzle_y: float = (42.0 - 9.0 * (1.0 - reload)) * side
 		for x: float in CANNON_XS:
 			draw_rect(Rect2(x - 8.0, 24.0 * side - 5.0, 16.0, 10.0), deck_color.darkened(0.45))
-			draw_line(Vector2(x, 22.0 * side), Vector2(x, 42.0 * side), Palette.IRON, 8.0, true)
-			draw_circle(Vector2(x, 42.0 * side), 5.0, Palette.IRON, true, -1.0, true)
-			draw_circle(Vector2(x, 42.0 * side), 2.5, Palette.INK)
+			draw_line(Vector2(x, 22.0 * side), Vector2(x, muzzle_y), Palette.IRON, 8.0, true)
+			draw_circle(Vector2(x, muzzle_y), 5.0, Palette.IRON, true, -1.0, true)
+			draw_circle(Vector2(x, muzzle_y), 2.5, Palette.INK)
 
 
 func _draw_helm_and_captain() -> void:

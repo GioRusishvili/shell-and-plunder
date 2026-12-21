@@ -3,7 +3,8 @@ extends CharacterBody2D
 ## Captain Snap's ship: a huge, sleepy sea turtle with a pirate deck on its shell.
 ##
 ## This script only turns player input into orders. The ShipMotor child does the
-## sailing physics and the Visuals child does all the drawing.
+## sailing physics, the two CannonBattery children fire the broadsides, and the
+## Visuals child does all the drawing.
 
 ## Emitted when the sails are raised or lowered. Level 0 means the sails are furled.
 signal sail_level_changed(level: int, level_count: int)
@@ -15,16 +16,28 @@ signal sail_level_changed(level: int, level_count: int)
 @export var starting_sail_level: int = 0
 ## The wind this ship sails in. Pick it in the Inspector; leave empty for no wind.
 @export var wind: Wind
+## Where this ship's cannonballs and muzzle smoke go. Pick it in the Inspector.
+@export var projectile_parent: Node
+## How hard a broadside shoves the ship sideways, away from the shot.
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 25.0
 
 var sail_level: int = 0
 
 @onready var _motor: ShipMotor = $ShipMotor
 @onready var _visuals: OldBarnacleVisuals = $Visuals
+@onready var _left_battery: CannonBattery = $LeftBattery
+@onready var _right_battery: CannonBattery = $RightBattery
 
 
 func _ready() -> void:
 	sail_level = clampi(starting_sail_level, 0, sail_throttles.size() - 1)
 	_visuals.set_sail_level(sail_level, sail_throttles.size(), true)
+	# Call down: hand the batteries what they need. Signal up: hear when they fire.
+	# bind() adds an extra argument to the call, so one handler serves both sides.
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.projectile_parent = projectile_parent
+	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
+	_right_battery.fired.connect(_on_broadside_fired.bind(1))
 
 
 # Raising or lowering the sails is a one-off event, so it is handled here instead
@@ -42,6 +55,13 @@ func _physics_process(delta: float) -> void:
 	# A gamepad stick gives values in between.
 	_motor.steer = Input.get_axis(&"steer_left", &"steer_right")
 	_motor.wind = _wind_vector()
+	# Fire whenever a side is loaded while its button is held. Tapping works too.
+	_left_battery.carrier_velocity = velocity
+	_right_battery.carrier_velocity = velocity
+	if Input.is_action_pressed(&"fire_left"):
+		_left_battery.fire()
+	if Input.is_action_pressed(&"fire_right"):
+		_right_battery.fire()
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()
@@ -51,6 +71,8 @@ func _process(_delta: float) -> void:
 	_visuals.speed_ratio = velocity.length() / _motor.max_speed
 	# The pennant is drawn in the ship's own space, so turn the wind into that space.
 	_visuals.local_wind = _wind_vector().rotated(-rotation)
+	_visuals.left_reload = _left_battery.get_reload_progress()
+	_visuals.right_reload = _right_battery.get_reload_progress()
 
 
 func _wind_vector() -> Vector2:
@@ -66,3 +88,9 @@ func _change_sail_level(step: int) -> void:
 	sail_level = new_level
 	_visuals.set_sail_level(sail_level, sail_throttles.size())
 	sail_level_changed.emit(sail_level, sail_throttles.size())
+
+
+# `side` is -1 for the left battery and +1 for the right one (bound in _ready).
+func _on_broadside_fired(direction: Vector2, side: int) -> void:
+	velocity -= direction * broadside_recoil  # the kick pushes us away from the shot
+	_visuals.play_recoil(side)

@@ -12,9 +12,12 @@
 
 [node name="Wind" parent="." instance=ExtResource("4_wind")]
 
-[node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind") instance=ExtResource("2_barnacle")]
+[node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind", "projectile_parent") instance=ExtResource("2_barnacle")]
 rotation = -1.5707964
 wind = NodePath("../Wind")
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Projectiles" type="Node2D" parent="."]
 
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")
