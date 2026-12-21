@@ -4,9 +4,9 @@ extends Node2D
 ## Placeholder art for Old Barnacle, drawn with code: a huge, sleepy sea turtle with a
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
-## Only looks live here. The ship talks to this node through set_sail_level() and
-## speed_ratio and nothing else, so real sprites can replace these shapes later
-## without touching the ship's logic.
+## Only looks live here. The ship talks to this node through set_sail_level(),
+## speed_ratio and local_wind and nothing else, so real sprites can replace these
+## shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -46,6 +46,9 @@ const BLINK_DURATION: float = 0.15
 
 ## How fast the ship moves, from 0 (stopped) to 1 (top speed). Set by the ship.
 var speed_ratio: float = 0.0
+## The wind in the ship's own space (+X = straight ahead), length 0 to 1. Set by the
+## ship; the pennant on the mast streams this way.
+var local_wind: Vector2 = Vector2.ZERO
 
 var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
 var _sail_target: float = 0.5
@@ -201,6 +204,29 @@ func _draw_mast_and_sail() -> void:
 	if _sail_amount > 0.3:  # a turtle-shell emblem appears once the sail opens up
 		draw_colored_polygon(_regular_polygon(Vector2(MAST_X + 3.0 + billow * 0.65, 0.0), 8.0 * _sail_amount, 6), shell_color)
 	_draw_disc(Vector2(MAST_X, 0.0), 6.5, Palette.WOOD_DARK, Palette.WOOD_DARK.darkened(0.4), 2.0)
+	_draw_pennant()
+
+
+# A little red swallowtail flag on top of the mast. It streams downwind, longer and
+# flapping faster the stronger the wind, so you can read the wind without the HUD.
+func _draw_pennant() -> void:
+	var wind_strength: float = minf(local_wind.length(), 1.0)
+	var direction: float = local_wind.angle() if wind_strength > 0.01 else PI  # no wind: hang back
+	var flutter: float = sin(_time * lerpf(4.0, 12.0, wind_strength)) * lerpf(0.08, 0.2, wind_strength)
+	var length: float = lerpf(16.0, 30.0, wind_strength)
+	var base: Vector2 = Vector2(MAST_X, 0.0)
+	var along: Vector2 = Vector2.from_angle(direction + flutter)
+	var across: Vector2 = along.orthogonal()
+	var tip: Vector2 = base + along * length
+	var flag: PackedVector2Array = PackedVector2Array([
+		base + across * 6.0,
+		tip + across * 4.0,
+		base + along * (length * 0.72),  # the notch between the two tails
+		tip - across * 4.0,
+		base - across * 6.0,
+	])
+	_draw_shape(flag, Palette.PIRATE_RED, Palette.PIRATE_RED_DARK, 2.0)
+	draw_circle(base, 3.0, Palette.GOLD)  # gold knob on the mast top
 
 
 func _sail_points(billow: float, half_width: float) -> PackedVector2Array:

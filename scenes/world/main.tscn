@@ -3,13 +3,17 @@
 [ext_resource type="PackedScene" uid="uid://ca4hqgo5nfada" path="res://scenes/world/ocean.tscn" id="1_ocean"]
 [ext_resource type="PackedScene" uid="uid://bgyx21y8ki8wm" path="res://scenes/player/old_barnacle.tscn" id="2_barnacle"]
 [ext_resource type="PackedScene" uid="uid://dlkqliv7optf4" path="res://scenes/world/game_camera.tscn" id="3_camera"]
+[ext_resource type="PackedScene" uid="uid://b86dam0a1fmji" path="res://scenes/world/wind.tscn" id="4_wind"]
 
 [node name="Main" type="Node2D"]
 
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 
-[node name="OldBarnacle" parent="." instance=ExtResource("2_barnacle")]
+[node name="Wind" parent="." instance=ExtResource("4_wind")]
+
+[node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind") instance=ExtResource("2_barnacle")]
 rotation = -1.5707964
+wind = NodePath("../Wind")
 
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")

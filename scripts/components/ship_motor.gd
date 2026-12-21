@@ -28,10 +28,20 @@ extends Node
 ## Share of the turn rate left when the ship is stopped: a turtle can still paddle around.
 @export_range(0.0, 1.0, 0.05) var stationary_turn_factor: float = 0.4
 
+@export_group("Wind")
+## How much full-strength wind changes the sailing speed. 0.3 means up to 30% faster
+## with the wind straight behind, and 30% slower sailing straight into it.
+@export_range(0.0, 1.0, 0.01) var wind_speed_effect: float = 0.3
+## How fast full-strength wind pushes the ship downwind, even with the sails furled.
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var wind_drift_speed: float = 18.0
+
 ## How much sail the owner wants, from 0 (none) to 1 (full). Set every frame.
 var throttle: float = 0.0
 ## Helm input from -1 (hard left) to 1 (hard right). Set every frame.
 var steer: float = 0.0
+## The wind as one arrow: direction it blows toward, length 0 (calm) to 1 (strongest).
+## Set every frame; leave at zero for no wind.
+var wind: Vector2 = Vector2.ZERO
 ## The current turn rate in radians per second. The owner can read it but should not set it.
 var turn_rate: float = 0.0
 
@@ -51,12 +61,19 @@ func next_heading(heading: float, current_velocity: Vector2, delta: float) -> fl
 ## at `current_velocity`.
 func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> Vector2:
 	var forward: Vector2 = Vector2.from_angle(heading)
+	# The wind carries the ship along a little, like a gentle current. Work out the
+	# motion through the water first, then add the drift back on at the end.
+	var drift: Vector2 = wind * wind_drift_speed
+	var through_water: Vector2 = current_velocity - drift
 	# Split the motion into "along the nose" and "sliding sideways".
-	var forward_speed: float = current_velocity.dot(forward)
-	var sideways: Vector2 = current_velocity - forward * forward_speed
+	var forward_speed: float = through_water.dot(forward)
+	var sideways: Vector2 = through_water - forward * forward_speed
 
+	# The sails catch more wind when it blows from behind. wind.dot(forward) is
+	# +strength with the wind straight behind, -strength sailing straight into it.
+	var wind_factor: float = 1.0 + wind_speed_effect * wind.dot(forward)
 	# Momentum: forward speed eases toward the throttle's target speed.
-	var target_speed: float = throttle * max_speed
+	var target_speed: float = throttle * max_speed * wind_factor
 	var rate: float = acceleration if forward_speed < target_speed else deceleration
 	forward_speed = move_toward(forward_speed, target_speed, rate * delta)
 
@@ -64,4 +81,4 @@ func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> V
 	# the same at any frame rate.
 	sideways *= exp(-keel_grip * delta)
 
-	return forward * forward_speed + sideways
+	return forward * forward_speed + sideways + drift

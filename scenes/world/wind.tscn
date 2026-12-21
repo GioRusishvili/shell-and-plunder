@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b86dam0a1fmji"]
+
+[ext_resource type="Script" uid="uid://dbt3wr0srn43b" path="res://scenes/world/wind.gd" id="1_wind"]
+
+[node name="Wind" type="Node"]
+script = ExtResource("1_wind")
