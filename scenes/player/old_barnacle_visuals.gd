@@ -5,7 +5,7 @@ extends Node2D
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
-## play_recoil(), speed_ratio, local_wind, left_reload and right_reload and nothing
+## play_recoil(), play_hit(), speed_ratio, local_wind, left_reload and right_reload and nothing
 ## else, so real sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
@@ -43,6 +43,8 @@ const SAIL_ANIM_SPEED: float = 1.5
 ## How much of the eye the heavy, sleepy eyelid covers (1 = closed).
 const SLEEPY_EYELID: float = 0.45
 const BLINK_DURATION: float = 0.15
+## How long the turtle stays wide-eyed after being hit.
+const STARTLED_DURATION: float = 0.8
 
 ## How fast the ship moves, from 0 (stopped) to 1 (top speed). Set by the ship.
 var speed_ratio: float = 0.0
@@ -55,6 +57,7 @@ var left_reload: float = 1.0
 var right_reload: float = 1.0
 
 var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by a broadside
+var _startled_time_left: float = 0.0  # > 0: eyes wide open after a hit
 
 var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
 var _sail_target: float = 0.5
@@ -90,11 +93,20 @@ func play_recoil(side: int) -> void:
 	_recoil = Vector2(0.0, -side * 6.0)
 
 
+## The sleepy turtle wakes up with a start: eyes wide open for a moment.
+func play_hit() -> void:
+	_startled_time_left = STARTLED_DURATION
+
+
 func _update_blink(delta: float) -> void:
+	_startled_time_left = maxf(_startled_time_left - delta, 0.0)
 	_blink_timer -= delta
 	if _blink_timer < 0.0:
 		_blink_timer = randf_range(2.5, 5.0)
-	_eyelid = 1.0 if _blink_timer < BLINK_DURATION else SLEEPY_EYELID
+	if _startled_time_left > 0.0:
+		_eyelid = 0.0
+	else:
+		_eyelid = 1.0 if _blink_timer < BLINK_DURATION else SLEEPY_EYELID
 
 
 # Godot calls _draw() whenever queue_redraw() was requested. Later shapes are drawn on top.
@@ -145,9 +157,12 @@ func _draw_head() -> void:
 func _draw_sleepy_eye(center: Vector2) -> void:
 	const RADIUS: float = 6.5
 	draw_circle(center, RADIUS, Palette.WHITE)
-	draw_circle(center + Vector2(2.0, 0.0), 3.6, Palette.INK)  # pupil, looking ahead
+	var pupil: float = 2.4 if _startled_time_left > 0.0 else 3.6  # startled: tiny pupils
+	draw_circle(center + Vector2(2.0, 0.0), pupil, Palette.INK)  # pupil, looking ahead
 	draw_circle(center + Vector2(3.0, -1.2), 1.3, Palette.WHITE)  # shine
-	if _eyelid >= 0.98:
+	if _eyelid <= 0.02:
+		pass  # wide open: no eyelid to draw
+	elif _eyelid >= 0.98:
 		# Blinking: the lid covers the whole eye, with a line across the middle.
 		draw_circle(center, RADIUS + 0.5, skin_color)
 		draw_line(center + Vector2(0.0, -RADIUS), center + Vector2(0.0, RADIUS), OUTLINE, 2.0, true)

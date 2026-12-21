@@ -389,3 +389,87 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - Why cannonballs are added to `Projectiles` instead of to the ship.
 - What `bind()` adds to a signal connection.
 - Why a cannonball sets `monitorable = false`, and what step 5 will need `monitoring` for.
+
+---
+
+## Step 5: Health, hits and hit feedback (2026-12-21)
+
+### What was built
+
+- **`Health`** (`scripts/components/health.gd`): hit points.
+  - `take_damage()`, `restore()`, `is_dead()` and `get_ratio()`.
+  - Signals: `damaged`, `health_changed` and `died`, which fires exactly once.
+- **`Hurtbox`** (`scripts/components/hurtbox.gd`): the `Area2D` that cannonballs find.
+  - When struck, it emits `hit(damage, direction)` and leaves it to its owner to decide
+    what a hit does.
+- **Cannonballs now hit**: on overlapping a `Hurtbox` they call `take_hit()`, play a
+  **`HitBurst`** (a gold flash, a ring of spray and splinters flying on along the shot) and
+  remove themselves.
+- **`HitFlash`** (`scripts/components/hit_flash.gd` + `hit_flash.gdshader`): flashes a
+  node's drawing white for 0.2 s.
+- **Camera shake**: `GameCamera.add_trauma()`. Hits add "trauma", which fades away; the
+  shake grows with trauma *squared*.
+- **Old Barnacle** has a `Hurtbox`, a `Health` (100) and a `HitFlash`.
+  - When hit, it flashes, gets knocked along the shot's path and the sleepy turtle goes
+    wide-eyed.
+  - It passes `damaged` and `died` on up. (What happens at 0 health is step 8's game over.)
+- **Target barrels** (`scenes/world/target_barrel.tscn`): three floating practice targets
+  with a bullseye and a cheeky face, built from the same components.
+  - They have 40 health (4 hits), flinch and crack when hit, burst apart when broken and
+    pop back up after 5 seconds.
+- **`main.gd`**: the main scene's first script. It connects Old Barnacle's `damaged` and the
+  barrels' `destroyed` to camera shake.
+- The resave tool registers the uids it hands out, so a new scene and the scenes using it can
+  be resaved in one run.
+
+### Concepts
+
+- **Hitbox and hurtbox.** The thing that *deals* damage (the cannonball's shape) looks for the
+  thing that *can take* damage (a `Hurtbox`). They are separate from the ship's body, which
+  is only for bumping into things. That lets a hurtbox be a different size from the hull,
+  and a broken barrel can stop being hittable without changing anything else.
+- **Damage goes through components, not inheritance.** No "Damageable" base class: anything
+  that has a `Hurtbox` and a `Health` can be hit, whether it's a ship, a barrel or later a
+  kraken tentacle.
+  - Each owner wires the two together in its `_ready()` and adds its own reaction (flash,
+    flinch, knockback).
+- **Passing a signal up**: `_health.damaged.connect(damaged.emit)` connects one signal
+  straight to another signal's `emit`. When `Health` reports damage, the ship reports the
+  same thing upward, so `main.gd` only needs to know about the ship, not its insides.
+- **A scene's own script wires its children** (`main.gd`). Children don't know about each
+  other: the ship doesn't know the camera exists. The parent listens to their signals and
+  calls down into the others. That's "call down, signal up" across a whole scene.
+- **When exported values arrive**: a `var x = max_health` line runs *before* the Inspector's
+  values are applied, so it would still see the default. That's why `Health` fills in
+  `current_health` in `_ready()`.
+- **Deferred changes during physics**: hits are reported from inside the physics step, where
+  physics settings (`monitorable`, a shape's `disabled`) can't change. `set_deferred()`
+  applies the change at the end of the frame instead.
+- **`tree_exiting`**: every node emits it when it leaves the scene tree. The cannonball
+  connects its effect's `tree_exiting` to its own `queue_free`: when the effect is done, the
+  ball goes too.
+- **A material of its own**: every `HitFlash` creates a new `ShaderMaterial` for its target.
+  If entities shared one material, flashing one would flash them all.
+- **Trauma-based shake**: hits *add* trauma (0 to 1), which drains away over time. The camera
+  `offset` wobbles by noise × trauma². `FastNoiseLite` gives smooth randomness, so the shake
+  rolls instead of jittering.
+  - `offset` shifts the view without moving the camera node, so it doesn't disturb following.
+- **Inner classes**: `HitBurst` declares `class Splinter` inside its script, a tiny bundle of
+  values used only there.
+
+### Key files
+
+- `scripts/components/health.gd`, `scripts/components/hurtbox.gd`: the damage components
+- `scenes/projectiles/cannonball.gd`: `_on_area_entered()`, `_stop_with()`
+- `scenes/player/old_barnacle.gd`: `_ready()` wiring and `_on_hurtbox_hit()`
+- `scenes/world/target_barrel.gd`: the same components used again, plus breaking and respawning
+- `scenes/world/game_camera.gd`: `add_trauma()`, `_update_shake()`
+- `scenes/world/main.gd`: wiring events to the camera
+
+### Before moving on, make sure you understand
+
+- Why the hurtbox is a separate node from the ship's body.
+- The path a hit takes: cannonball → `Hurtbox.take_hit()` → `hit` → owner → `Health` →
+  `damaged` → ship's `damaged` → `main.gd` → camera.
+- Why `main.gd` connects the shake instead of the ship calling the camera itself.
+- Why `set_deferred()` is needed when turning off a hurtbox in the middle of a hit.

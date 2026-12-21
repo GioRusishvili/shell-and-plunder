@@ -6,10 +6,17 @@
 [ext_resource type="Script" uid="uid://xms40ks8axtd" path="res://scripts/components/cannon_battery.gd" id="4_battery"]
 [ext_resource type="PackedScene" uid="uid://b61xgndbpt4la" path="res://scenes/projectiles/cannonball.tscn" id="5_ball"]
 [ext_resource type="PackedScene" uid="uid://c3nhh1sacqk4x" path="res://scenes/effects/muzzle_smoke.tscn" id="6_smoke"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="7_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="8_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="9_flash"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
 height = 150.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+radius = 58.0
+height = 200.0
 
 [node name="OldBarnacle" type="CharacterBody2D" unique_id=537440216]
 collision_mask = 18
@@ -37,3 +44,20 @@ rotation = 1.5707964
 script = ExtResource("4_battery")
 projectile_scene = ExtResource("5_ball")
 muzzle_effect_scene = ExtResource("6_smoke")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(6, 0)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("8_health")
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("9_flash")
+target = NodePath("../Visuals")

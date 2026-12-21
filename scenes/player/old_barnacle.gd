@@ -2,12 +2,17 @@ class_name OldBarnacle
 extends CharacterBody2D
 ## Captain Snap's ship: a huge, sleepy sea turtle with a pirate deck on its shell.
 ##
-## This script only turns player input into orders. The ShipMotor child does the
-## sailing physics, the two CannonBattery children fire the broadsides, and the
-## Visuals child does all the drawing.
+## This script only turns player input into orders and passes news along. The
+## ShipMotor child does the sailing physics, the two CannonBattery children fire the
+## broadsides, Hurtbox and Health take the hits, and the Visuals child does all the
+## drawing.
 
 ## Emitted when the sails are raised or lowered. Level 0 means the sails are furled.
 signal sail_level_changed(level: int, level_count: int)
+## Emitted each time the ship takes damage.
+signal damaged(amount: int)
+## Emitted once, when the ship's health runs out.
+signal died
 
 ## Throttle (0 to 1) for each sail level, from furled to full sail.
 ## Add entries to get more sail levels.
@@ -20,6 +25,8 @@ signal sail_level_changed(level: int, level_count: int)
 @export var projectile_parent: Node
 ## How hard a broadside shoves the ship sideways, away from the shot.
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 25.0
+## How hard a cannonball hit shoves the ship along the shot's path.
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 30.0
 
 var sail_level: int = 0
 
@@ -27,6 +34,9 @@ var sail_level: int = 0
 @onready var _visuals: OldBarnacleVisuals = $Visuals
 @onready var _left_battery: CannonBattery = $LeftBattery
 @onready var _right_battery: CannonBattery = $RightBattery
+@onready var _hurtbox: Hurtbox = $Hurtbox
+@onready var _health: Health = $Health
+@onready var _hit_flash: HitFlash = $HitFlash
 
 
 func _ready() -> void:
@@ -38,6 +48,11 @@ func _ready() -> void:
 		battery.projectile_parent = projectile_parent
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
 	_right_battery.fired.connect(_on_broadside_fired.bind(1))
+	_hurtbox.hit.connect(_on_hurtbox_hit)
+	# A signal can be connected straight to another signal's emit(): when Health
+	# reports, the ship passes the same news on up to whoever listens to the ship.
+	_health.damaged.connect(damaged.emit)
+	_health.died.connect(died.emit)
 
 
 # Raising or lowering the sails is a one-off event, so it is handled here instead
@@ -94,3 +109,10 @@ func _change_sail_level(step: int) -> void:
 func _on_broadside_fired(direction: Vector2, side: int) -> void:
 	velocity -= direction * broadside_recoil  # the kick pushes us away from the shot
 	_visuals.play_recoil(side)
+
+
+func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
+	_health.take_damage(damage)
+	velocity += direction * hit_knockback
+	_hit_flash.flash()
+	_visuals.play_hit()
