@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bogc60jrbqmn7"]
+
+[ext_resource type="Script" uid="uid://b5hk2lv4ax7tg" path="res://scenes/ui/reload_gauge.gd" id="1_gauge"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(1, 0.95686275, 0.8392157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.56078434, 0.3529412, 0.18039216, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[node name="ReloadGauge" type="Control"]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 76.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("1_gauge")
+
+[node name="KeyLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -18.0
+offset_top = -30.0
+offset_right = 18.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_keycap")
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 1
