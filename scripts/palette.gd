@@ -1,0 +1,34 @@
+@tool
+class_name Palette
+extends RefCounted
+## The game's shared color palette for placeholder art: bright, tropical, friendly.
+## Use these constants instead of typing colors by hand, so everything matches.
+## (@tool lets editor-side drawing scripts read these colors too.)
+
+# Sea
+const OCEAN := Color("29a8d6")
+const OCEAN_DEEP := Color("1e7fb0")
+const FOAM := Color("bff0ff")
+const SHADOW := Color(0.04, 0.2, 0.35, 0.22)
+
+# Turtles
+const TURTLE_SKIN := Color("8fdc6a")
+const SHELL := Color("3d9a45")
+const SHELL_LIGHT := Color("5cbf55")
+const TURTLE_OUTLINE := Color("2f6b2a")
+
+# Ship parts
+const WOOD := Color("c98b4f")
+const WOOD_DARK := Color("8f5a2e")
+const SAIL := Color("fff4d6")
+const SAIL_SHADE := Color("e8d6ab")
+const IRON := Color("3b4552")
+const IRON_LIGHT := Color("6b7b8c")
+
+# Accents
+const PIRATE_RED := Color("e8483f")
+const PIRATE_RED_DARK := Color("8a2420")
+const GOLD := Color("ffc93c")
+const INK := Color("1d2b36")
+const WHITE := Color("ffffff")
+const BLUSH := Color("ff9fb0")
