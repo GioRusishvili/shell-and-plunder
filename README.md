@@ -15,8 +15,23 @@ Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.1.0-dev.** Project setup is done; the v0.1 sailing-and-combat prototype
-is in progress. See the [devlog](docs/devlog.md) for step-by-step progress.
+**Current version: 0.1.0**, a playable sailing-and-combat prototype. Sail with momentum
+and a shifting wind, trade broadsides with crab navy ships, and see how many you can sink
+before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each step was built.
+
+## How to play
+
+- Raise the sails to pick up speed, and steer. Old Barnacle is big and heavy: it takes time
+  to speed up, slow down and turn.
+- Cannons only fire **sideways**. Turn side-on to a target, then fire the left (Q) or right
+  (E) broadside. Each side reloads on its own, shown at the bottom of the screen.
+- The **wind** (top right) speeds you up when it is behind you and slows you down when you
+  sail into it.
+- **Crab navy ships** sail in one at a time, circle you and fire their own broadsides when
+  you are side-on to them. Keep moving and turn hard to make them miss. Sink one and
+  another comes.
+- Three floating **practice barrels** near the start are there to try your aim on.
+- Your score is the number of ships sunk before Old Barnacle sinks.
 
 ## Controls
 
@@ -53,8 +68,8 @@ godot -e --path .     # open the editor
 
 ## Roadmap
 
-- **v0.1:** sailing with momentum, wind, left/right broadsides, a crab ship enemy, HP and hit
-  feedback, HUD, game over / restart / pause
+- **v0.1 (done):** sailing with momentum, wind, left/right broadsides, a crab ship enemy, HP
+  and hit feedback, HUD, game over / restart / pause
 - **v0.2:** enemy waves, gold drops and an upgrade shop between runs
 - **v0.3:** a procedurally generated archipelago with islands to visit
 - **v0.4:** turtle crew members with abilities

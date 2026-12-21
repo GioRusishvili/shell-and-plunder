@@ -625,6 +625,7 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - **`InputHints`** (`scripts/input_hints.gd`): static helpers that name the keys bound to
   an action. The gauges, the pause menu's controls table and every "press R" hint use it.
 - `main.gd` runs the game: it counts time afloat, pauses, restarts and shows game over.
+- The project version is now **0.1.0**, and the README describes how to play.
 
 ### Concepts
 
@@ -675,3 +676,24 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - Why `_restart()` unpauses before reloading.
 - What Process Mode Always does, and why only the pause menu has it.
 - What a Theme gives you over per-node overrides.
+
+---
+
+## v0.1 complete
+
+Eight steps built a small, complete game loop:
+
+- momentum sailing in a shifting wind,
+- broadsides with reloads,
+- health, hits and feedback,
+- an enemy with a state-machine AI,
+- a HUD,
+- game over, restart and pause.
+
+Along the way:
+
+- Nearly everything is built from **components** (`ShipMotor`, `CannonBattery`, `Hurtbox`,
+  `Health`, `HitFlash`, `BroadsideAI`). The crab ship is Old Barnacle's parts with an AI at
+  the helm.
+- Communication follows **call down, signal up**, with `main.gd` wiring the scene together.
+- Every tunable number is an **export**, so balance happens in the Inspector.
