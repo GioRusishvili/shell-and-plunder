@@ -1,7 +1,8 @@
 class_name GameCamera
 extends Camera2D
 ## Follows a target smoothly and looks ahead in the direction it is moving, so you
-## see more of the sea in front of the ship than behind it.
+## see more of the sea in front of the ship than behind it. It can also shake: call
+## add_trauma() when something hits hard.
 ##
 ## The follow runs in _physics_process, 60 times a second like the ships. With physics
 ## interpolation on (Project Settings), Camera2D blends between physics frames by
@@ -17,11 +18,32 @@ extends Camera2D
 ## The look-ahead never goes further than this.
 @export_range(0.0, 1000.0, 1.0, "suffix:px") var max_look_ahead: float = 240.0
 
+@export_group("Shake")
+## How far the view is thrown off at the strongest shake.
+@export_range(0.0, 100.0, 0.5, "suffix:px") var max_shake_offset: float = 28.0
+## How fast a shake calms down: trauma lost per second (trauma goes from 0 to 1).
+@export_range(0.1, 10.0, 0.1, "suffix:/s") var shake_decay: float = 1.6
+## How quickly the view wobbles back and forth while shaking.
+@export_range(1.0, 100.0, 1.0) var shake_speed: float = 22.0
+
+var _trauma: float = 0.0  # 0 = calm, 1 = the strongest shake
+var _shake_time: float = 0.0
+var _noise: FastNoiseLite = FastNoiseLite.new()
+
 
 func _ready() -> void:
 	# Run after the ships have moved each physics frame, so we follow where they are now.
 	process_physics_priority = 100
+	# Smooth random wobble: noise drifts gently between values, unlike randf().
+	_noise.seed = randi()
+	_noise.frequency = 1.0
+	_noise.fractal_type = FastNoiseLite.FRACTAL_NONE
 	snap_to_target()
+
+
+## Shakes the view. Amounts add up, to at most 1 (the strongest shake).
+func add_trauma(amount: float) -> void:
+	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
 
 ## Jumps straight to the target without smoothing, e.g. at the start or after a respawn.
@@ -34,6 +56,7 @@ func snap_to_target() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_shake(delta)
 	if not is_instance_valid(target):
 		return  # The target is gone (e.g. sunk): stay where we are.
 	var goal: Vector2 = target.global_position + _look_ahead()
@@ -46,3 +69,12 @@ func _look_ahead() -> Vector2:
 	if body == null:
 		return Vector2.ZERO
 	return (body.velocity * look_ahead_time).limit_length(max_look_ahead)
+
+
+func _update_shake(delta: float) -> void:
+	_trauma = maxf(_trauma - shake_decay * delta, 0.0)
+	_shake_time += shake_speed * delta
+	# Squared, so small knocks stay gentle while hits that add up shake hard.
+	var strength: float = _trauma * _trauma * max_shake_offset
+	# `offset` shifts the view without moving the camera node, so following isn't disturbed.
+	offset = Vector2(_noise.get_noise_2d(_shake_time, 0.0), _noise.get_noise_2d(_shake_time, 100.0)) * strength
