@@ -1,10 +1,7 @@
 class_name Splash
 extends Node2D
 ## A little splash in the sea: a ring of foam spreading out and droplets hopping away.
-## It plays once, emits `finished`, then removes itself.
-
-## Emitted when the splash has finished playing.
-signal finished
+## It plays once, then removes itself.
 
 ## How long the splash lasts.
 @export_range(0.05, 5.0, 0.05, "suffix:s") var duration: float = 0.7
@@ -24,7 +21,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if _age >= duration:
-		finished.emit()
 		queue_free()
 		return
 	queue_redraw()
