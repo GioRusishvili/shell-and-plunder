@@ -25,6 +25,11 @@ func _initialize() -> void:
 			err = ResourceSaver.set_uid(path, uid)
 		if err == OK:
 			_assigned_uids[path] = uid
+			# Register it now, so scenes later in this run can load files that use it.
+			if ResourceUID.has_id(uid):
+				ResourceUID.set_id(uid, path)
+			else:
+				ResourceUID.add_id(uid, path)
 			err = _match_editor_format(path)
 		if err != OK:
 			printerr("resave_scenes: failed on ", path, ": ", error_string(err))
