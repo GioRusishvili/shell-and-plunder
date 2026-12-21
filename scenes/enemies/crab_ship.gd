@@ -50,6 +50,12 @@ func _ready() -> void:
 	_health.died.connect(_on_died)
 
 
+## Changes who this crab hunts. With no target (null) it lowers its sails and idles.
+func set_target(new_target: Node2D) -> void:
+	target = new_target
+	_ai.target = new_target
+
+
 func _physics_process(delta: float) -> void:
 	if _sinking_time_left >= 0.0:
 		_sink(delta)

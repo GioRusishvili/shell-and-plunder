@@ -13,7 +13,7 @@ signal sail_level_changed(level: int, level_count: int)
 signal damaged(amount: int)
 ## Emitted whenever the ship's health changes (for health bars).
 signal health_changed(current: int, maximum: int)
-## Emitted once, when the ship's health runs out.
+## Emitted once, when the ship's health runs out and it starts to sink.
 signal died
 
 ## Throttle (0 to 1) for each sail level, from furled to full sail.
@@ -29,8 +29,18 @@ signal died
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 25.0
 ## How hard a cannonball hit shoves the ship along the shot's path.
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 30.0
+## How long the sinking animation takes once health runs out.
+@export_range(0.1, 10.0, 0.1, "suffix:s") var sink_time: float = 2.0
+## The burst of splinters played when the ship sinks.
+@export var sink_burst_scene: PackedScene
+## The splash played when the ship sinks.
+@export var sink_splash_scene: PackedScene
 
 var sail_level: int = 0
+## True once health has run out: the controls stop working and the ship goes under.
+var is_sunk: bool = false
+
+var _sink_age: float = 0.0
 
 @onready var _motor: ShipMotor = $ShipMotor
 @onready var _visuals: OldBarnacleVisuals = $Visuals
@@ -39,6 +49,7 @@ var sail_level: int = 0
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _hull_shape: CollisionShape2D = $HullShape
 
 
 func _ready() -> void:
@@ -55,12 +66,14 @@ func _ready() -> void:
 	# reports, the ship passes the same news on up to whoever listens to the ship.
 	_health.damaged.connect(damaged.emit)
 	_health.health_changed.connect(health_changed.emit)
-	_health.died.connect(died.emit)
+	_health.died.connect(_on_died)
 
 
 # Raising or lowering the sails is a one-off event, so it is handled here instead
 # of being checked every frame.
 func _unhandled_input(event: InputEvent) -> void:
+	if is_sunk:
+		return
 	if event.is_action_pressed(&"sail_up"):
 		_change_sail_level(1)
 	elif event.is_action_pressed(&"sail_down"):
@@ -68,11 +81,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_sunk:
+		_sink(delta)
+	else:
+		_read_controls()
+	_motor.wind = _wind_vector()
+	rotation = _motor.next_heading(rotation, velocity, delta)
+	velocity = _motor.next_velocity(velocity, rotation, delta)
+	move_and_slide()
+
+
+func _read_controls() -> void:
 	_motor.throttle = sail_throttles[sail_level]
 	# Steering is held down, so it is read every physics frame: -1 (left) to 1 (right).
 	# A gamepad stick gives values in between.
 	_motor.steer = Input.get_axis(&"steer_left", &"steer_right")
-	_motor.wind = _wind_vector()
 	# Fire whenever a side is loaded while its button is held. Tapping works too.
 	_left_battery.carrier_velocity = velocity
 	_right_battery.carrier_velocity = velocity
@@ -80,9 +103,14 @@ func _physics_process(delta: float) -> void:
 		_left_battery.fire()
 	if Input.is_action_pressed(&"fire_right"):
 		_right_battery.fire()
-	rotation = _motor.next_heading(rotation, velocity, delta)
-	velocity = _motor.next_velocity(velocity, rotation, delta)
-	move_and_slide()
+
+
+# Sinking: sails down, helm loose, coasting to a stop while the visuals go under.
+func _sink(delta: float) -> void:
+	_motor.throttle = 0.0
+	_motor.steer = 0.0
+	_sink_age += delta
+	_visuals.sink_progress = minf(_sink_age / sink_time, 1.0)
 
 
 func _process(_delta: float) -> void:
@@ -134,3 +162,31 @@ func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
 	velocity += direction * hit_knockback
 	_hit_flash.flash()
 	_visuals.play_hit()
+
+
+func _on_died() -> void:
+	is_sunk = true
+	# Physics settings can't change mid-hit, so these wait for the end of the frame.
+	_hull_shape.set_deferred(&"disabled", true)
+	_hurtbox.set_active(false)
+	_visuals.set_sail_level(0, sail_throttles.size())
+	if sink_burst_scene != null:
+		var burst: HitBurst = sink_burst_scene.instantiate() as HitBurst
+		burst.power = 3.0
+		burst.splinter_count = 22
+		burst.splinter_colors = PackedColorArray([Palette.WOOD, Palette.WOOD_DARK, Palette.SHELL, Palette.SAIL])
+		_place_effect(burst)
+	if sink_splash_scene != null:
+		var splash: Splash = sink_splash_scene.instantiate() as Splash
+		splash.ring_radius = 130.0
+		splash.duration = 1.4
+		_place_effect(splash)
+	died.emit()
+
+
+# Sinking effects go in the world container, so they stay where the ship went down.
+func _place_effect(effect: Node2D) -> void:
+	var container: Node = projectile_parent if is_instance_valid(projectile_parent) else get_tree().root
+	container.add_child(effect)
+	effect.global_position = global_position
+	effect.reset_physics_interpolation()

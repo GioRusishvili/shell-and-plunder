@@ -5,7 +5,7 @@ extends Node2D
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
-## play_recoil(), play_hit(), speed_ratio, local_wind, left_reload and right_reload and nothing
+## play_recoil(), play_hit(), speed_ratio, local_wind, left_reload, right_reload and sink_progress and nothing
 ## else, so real sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
@@ -55,6 +55,15 @@ var local_wind: Vector2 = Vector2.ZERO
 ## the cannon barrels slide back in while reloading and roll out when ready.
 var left_reload: float = 1.0
 var right_reload: float = 1.0
+
+## How far the ship has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
+var sink_progress: float = 0.0:
+	set(value):
+		sink_progress = value
+		# Color and see-through-ness aren't transforms, so they can change any frame.
+		var p: float = clampf(value, 0.0, 1.0)
+		modulate = Color.WHITE.lerp(Color(0.45, 0.7, 0.95), p)
+		modulate.a = 1.0 - p * p
 
 var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by a broadside
 var _startled_time_left: float = 0.0  # > 0: eyes wide open after a hit
@@ -114,8 +123,10 @@ func _draw() -> void:
 	# A slow breathing bob, so the turtle feels alive even when stopped. It scales the
 	# drawing itself, not the node: with physics interpolation on, a node's transform
 	# should only change during physics frames.
-	# The recoil kick is drawn the same way.
-	draw_set_transform(_recoil, 0.0, Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0)))
+	# The recoil kick and sinking (a slow spin as it shrinks) are drawn the same way.
+	var sink: float = sink_progress * sink_progress
+	var size: float = (1.0 + 0.012 * sin(_time * 2.0)) * lerpf(1.0, 0.5, sink)
+	draw_set_transform(_recoil, sink * 1.2, Vector2.ONE * size)
 	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
 	_draw_flippers()
 	_draw_tail()
@@ -125,6 +136,19 @@ func _draw() -> void:
 	_draw_cannons()
 	_draw_helm_and_captain()
 	_draw_mast_and_sail()
+	draw_set_transform(Vector2.ZERO)
+	if sink_progress > 0.0:
+		_draw_bubbles()
+
+
+func _draw_bubbles() -> void:
+	# Rings of foam spreading over the spot where the turtle goes under.
+	for i: int in 3:
+		var t: float = fposmod(sink_progress * 1.6 - i * 0.3, 1.0)
+		draw_circle(Vector2.ZERO, lerpf(30.0, 130.0, t), Color(Palette.FOAM, (1.0 - t) * 0.7), false, 3.0, true)
+	for i: int in 8:
+		var at: Vector2 = Vector2.from_angle(i * 0.8 + _time) * (40.0 + 14.0 * sin(_time * 3.0 + i))
+		draw_circle(at, 5.0 + 2.0 * sin(_time * 5.0 + i), Color(Palette.FOAM, 0.8))
 
 
 func _draw_flippers() -> void:
@@ -156,6 +180,15 @@ func _draw_head() -> void:
 
 func _draw_sleepy_eye(center: Vector2) -> void:
 	const RADIUS: float = 6.5
+	if sink_progress > 0.0:
+		# Dizzy spiral eyes while sinking.
+		draw_circle(center, RADIUS, Palette.WHITE)
+		var spiral: PackedVector2Array = PackedVector2Array()
+		for i: int in 16:
+			spiral.append(center + Vector2.from_angle(i * 0.8 + _time * 8.0) * (0.35 * i))
+		draw_polyline(spiral, Palette.INK, 1.5, true)
+		draw_circle(center, RADIUS, OUTLINE, false, 2.0, true)
+		return
 	draw_circle(center, RADIUS, Palette.WHITE)
 	var pupil: float = 2.4 if _startled_time_left > 0.0 else 3.6  # startled: tiny pupils
 	draw_circle(center + Vector2(2.0, 0.0), pupil, Palette.INK)  # pupil, looking ahead
