@@ -11,22 +11,22 @@ extends Node
 
 @export_group("Speed")
 ## Top speed at full throttle, in pixels per second.
-@export_range(0.0, 1000.0, 1.0, "suffix:px/s") var max_speed: float = 240.0
+@export_range(0.0, 1000.0, 1.0, "suffix:px/s") var max_speed: float = 250.0
 ## How quickly the ship picks up speed when the throttle asks for more.
-@export_range(0.0, 1000.0, 1.0, "suffix:px/s²") var acceleration: float = 70.0
+@export_range(0.0, 1000.0, 1.0, "suffix:px/s²") var acceleration: float = 95.0
 ## How quickly water drag slows the ship when it is faster than the throttle wants.
-@export_range(0.0, 1000.0, 1.0, "suffix:px/s²") var deceleration: float = 45.0
+@export_range(0.0, 1000.0, 1.0, "suffix:px/s²") var deceleration: float = 65.0
 ## How strongly the keel stops sideways sliding after a turn.
 ## Low values make the ship drift wide through turns; high values make it grip.
-@export_range(0.0, 20.0, 0.1) var keel_grip: float = 2.5
+@export_range(0.0, 20.0, 0.1) var keel_grip: float = 3.0
 
 @export_group("Turning")
 ## Fastest turn rate, reached at full speed with the helm hard over.
-@export_range(0.0, 360.0, 1.0, "radians_as_degrees") var max_turn_rate: float = deg_to_rad(65.0)
+@export_range(0.0, 360.0, 1.0, "radians_as_degrees") var max_turn_rate: float = deg_to_rad(75.0)
 ## How quickly the turn rate builds up and dies down. Lower values = more turning inertia.
-@export_range(0.0, 720.0, 1.0, "radians_as_degrees") var turn_acceleration: float = deg_to_rad(120.0)
+@export_range(0.0, 720.0, 1.0, "radians_as_degrees") var turn_acceleration: float = deg_to_rad(180.0)
 ## Share of the turn rate left when the ship is stopped: a turtle can still paddle around.
-@export_range(0.0, 1.0, 0.05) var stationary_turn_factor: float = 0.35
+@export_range(0.0, 1.0, 0.05) var stationary_turn_factor: float = 0.4
 
 ## How much sail the owner wants, from 0 (none) to 1 (full). Set every frame.
 var throttle: float = 0.0

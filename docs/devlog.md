@@ -91,10 +91,15 @@ it uses, the key files and what to understand before moving on. Newest entries a
   billows open, and Captain Snap in a tricorn at the wheel.
 - **`Palette`** (`scripts/palette.gd`): shared colors, so all placeholder art matches.
 
-Default tuning, measured in a test run: 0 → top speed (240 px/s) in about 3.3 s. A hard
-180° turn at full sail takes about 3.2 s with a turn radius of about 170 px. Letting go of
-the helm, the ship keeps turning for half a second. Furling the sails, it glides about 440 px
-before stopping.
+Default tuning, measured in a test run (retuned after the first playtest to feel more
+responsive): 0 → top speed (250 px/s) in about 2.5 s. A hard 180° turn at full sail takes
+about 2.7 s with a turn radius of about 170 px. Letting go of the helm, the ship keeps turning
+for 0.4 s. Furling the sails, it glides about 380 px before stopping.
+
+**Tuning lesson from the playtest:** a value you change in the Inspector is saved in the
+`.tscn` and *overrides* the script's default for that scene. To change the default for every
+ship, change the number in the script. To change just one scene or instance, use the
+Inspector. The ↺ (revert) icon next to a property removes the override.
 
 ### Concepts
 
