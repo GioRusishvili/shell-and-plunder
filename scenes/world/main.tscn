@@ -40,5 +40,6 @@ position = Vector2(-220, -640)
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")
 
-[node name="HUD" parent="." node_paths=PackedStringArray("wind") instance=ExtResource("5_hud")]
+[node name="HUD" parent="." node_paths=PackedStringArray("wind", "player") instance=ExtResource("5_hud")]
 wind = NodePath("../Wind")
+player = NodePath("../OldBarnacle")

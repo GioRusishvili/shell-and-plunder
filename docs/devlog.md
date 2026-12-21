@@ -543,3 +543,65 @@ Inspector. The ↺ (revert) icon next to a property removes the override.
 - Why the AI fills in `throttle`/`steer` instead of moving the crab itself.
 - What hysteresis prevents.
 - Why `target`, `wind` and `projectile_parent` are set before `add_child()`.
+
+---
+
+## Step 7: The HUD: health and broadside reloads (2026-12-22)
+
+### What was built
+
+- **`HealthBar`** (`scenes/ui/health_bar.tscn`): a reusable widget in the top-left corner.
+  - A shell badge, a rounded bar and "70 / 100" on it.
+  - The bar is green above half health, gold below, and red and pulsing below 30%.
+  - On a hit it drops at once, but a pale **chip** shows the part just lost and drains
+    away after half a second. The bar flashes and shakes.
+- **`ReloadGauge`** (`scenes/ui/reload_gauge.tscn`): one per broadside, bottom-centre.
+  - A badge with a cannon pointing to its side, and a blue ring filling up while the crew
+    reloads.
+  - It turns gold and pops when loaded, with the key that fires it (Q / E) on a keycap
+    underneath.
+- Old Barnacle passes `health_changed` on up and offers `get_health()`, `get_max_health()`
+  and `get_reload_progress(side)` for displays.
+- "Ships sunk" moved under the health bar.
+
+### Concepts
+
+- **Two ways to feed a HUD**, following the events-vs-state rule:
+  - Health changes now and then, so `main.gd` connects the ship's `health_changed` to the
+    HUD's `show_health()`.
+  - Reloads change every frame, so the HUD reads them from the ship each frame through its
+    exported `player` reference, like the wind.
+- **A signal straight into a method**: `_barnacle.health_changed.connect(_hud.show_health)`
+  needs no handler in between, because the signal's arguments `(current, maximum)` match
+  the method's parameters.
+- **Signals only report changes**: nothing is emitted at the start, so `main.gd` shows the
+  starting health once itself, with `get_health()`.
+- **`StyleBoxFlat`**: Godot's description of a box, with a fill color, rounded corners and
+  borders. It's what buttons and panels are drawn with.
+  - `draw_style_box()` draws one inside `_draw()`, which is how the health bar gets its
+    rounded ends.
+  - A `Label`'s `theme_override_styles/normal` puts one behind the text, which is how the
+    Q/E keycaps are made.
+- **Containers**: an `HBoxContainer` lays its children out in a row, with
+  `theme_override_constants/separation` between them.
+  - Children of a container don't place themselves (`layout_mode = 2`).
+  - Its `alignment` centres the gauges in the bottom-centre anchored box.
+- **Reading the Input Map at runtime**: `InputMap.action_get_events(&"fire_left")` lists the
+  inputs bound to an action. The gauge shows the first key's name, so the HUD stays right if
+  the controls are ever rebound.
+- **The "delayed chip" health bar**: two values, the real health and a trailing one that
+  waits, then catches up. That's a common game-UI trick for making the size of a hit
+  readable.
+
+### Key files
+
+- `scenes/ui/health_bar.gd`: `show_health()`, the chip in `_process()`, `_fill_color()`
+- `scenes/ui/reload_gauge.gd`: `show_reload()`, the ring in `_draw()`, `_key_name()`
+- `scenes/ui/hud.gd`: what is pushed in, and what is read every frame
+- `scenes/world/main.gd`: connecting `health_changed` to the HUD
+
+### Before moving on, make sure you understand
+
+- Why health is pushed to the HUD but reloads are read by it.
+- Why `main.gd` calls `show_health()` once at the start.
+- What a container does for its children, and what anchors do for the container.

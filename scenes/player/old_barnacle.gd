@@ -11,6 +11,8 @@ extends CharacterBody2D
 signal sail_level_changed(level: int, level_count: int)
 ## Emitted each time the ship takes damage.
 signal damaged(amount: int)
+## Emitted whenever the ship's health changes (for health bars).
+signal health_changed(current: int, maximum: int)
 ## Emitted once, when the ship's health runs out.
 signal died
 
@@ -52,6 +54,7 @@ func _ready() -> void:
 	# A signal can be connected straight to another signal's emit(): when Health
 	# reports, the ship passes the same news on up to whoever listens to the ship.
 	_health.damaged.connect(damaged.emit)
+	_health.health_changed.connect(health_changed.emit)
 	_health.died.connect(died.emit)
 
 
@@ -88,6 +91,21 @@ func _process(_delta: float) -> void:
 	_visuals.local_wind = _wind_vector().rotated(-rotation)
 	_visuals.left_reload = _left_battery.get_reload_progress()
 	_visuals.right_reload = _right_battery.get_reload_progress()
+
+
+## Current health, e.g. for a display that starts up after the ship.
+func get_health() -> int:
+	return _health.current_health
+
+
+func get_max_health() -> int:
+	return _health.max_health
+
+
+## How loaded a broadside is (`side` -1 = left, 1 = right): 0 just fired, 1 ready.
+func get_reload_progress(side: int) -> float:
+	var battery: CannonBattery = _left_battery if side < 0 else _right_battery
+	return battery.get_reload_progress()
 
 
 func _wind_vector() -> Vector2:

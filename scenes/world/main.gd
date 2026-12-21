@@ -33,6 +33,9 @@ var ships_sunk: int = 0
 
 func _ready() -> void:
 	_barnacle.damaged.connect(_on_player_damaged)
+	# The signal's arguments (current, maximum) match show_health's, so it connects directly.
+	_barnacle.health_changed.connect(_hud.show_health)
+	_hud.show_health(_barnacle.get_health(), _barnacle.get_max_health())
 	for child: Node in _targets.get_children():
 		var barrel: TargetBarrel = child as TargetBarrel
 		if barrel != null:
