@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://dl071p1rudpco"]
+
+[ext_resource type="Script" uid="uid://set3nvg54r7" path="res://scenes/enemies/crab_ship.gd" id="1_crab"]
+[ext_resource type="Script" uid="uid://cvfnk8bynb65k" path="res://scenes/enemies/crab_ship_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://odchh27frml1" path="res://scripts/components/ship_motor.gd" id="3_motor"]
+[ext_resource type="Script" uid="uid://cqbks8xg0q1j6" path="res://scripts/components/broadside_ai.gd" id="4_ai"]
+[ext_resource type="Script" uid="uid://xms40ks8axtd" path="res://scripts/components/cannon_battery.gd" id="5_battery"]
+[ext_resource type="PackedScene" uid="uid://b61xgndbpt4la" path="res://scenes/projectiles/cannonball.tscn" id="6_ball"]
+[ext_resource type="PackedScene" uid="uid://c3nhh1sacqk4x" path="res://scenes/effects/muzzle_smoke.tscn" id="7_smoke"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="9_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="10_flash"]
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="11_burst"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="12_splash"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
+radius = 46.0
+height = 112.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+radius = 52.0
+height = 124.0
+
+[node name="CrabShip" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 19
+motion_mode = 1
+script = ExtResource("1_crab")
+sink_burst_scene = ExtResource("11_burst")
+sink_splash_scene = ExtResource("12_splash")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="HullShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_hull")
+
+[node name="ShipMotor" type="Node" parent="."]
+script = ExtResource("3_motor")
+max_speed = 175.0
+acceleration = 70.0
+deceleration = 55.0
+max_turn_rate = 1.2217305
+turn_acceleration = 2.7925268
+stationary_turn_factor = 0.5
+
+[node name="BroadsideAI" type="Node" parent="."]
+script = ExtResource("4_ai")
+
+[node name="LeftBattery" type="Node2D" parent="."]
+rotation = -1.5707964
+script = ExtResource("5_battery")
+cannon_count = 2
+cannon_spacing = 24.0
+muzzle_distance = 48.0
+shot_stagger = 0.1
+cooldown = 3.6
+projectile_scene = ExtResource("6_ball")
+muzzle_effect_scene = ExtResource("7_smoke")
+projectile_speed = 450.0
+flight_time = 0.8
+spread = 0.12217305
+projectile_layer = 8
+projectile_mask = 1
+damage = 6
+
+[node name="RightBattery" type="Node2D" parent="."]
+rotation = 1.5707964
+script = ExtResource("5_battery")
+cannon_count = 2
+cannon_spacing = 24.0
+muzzle_distance = 48.0
+shot_stagger = 0.1
+cooldown = 3.6
+projectile_scene = ExtResource("6_ball")
+muzzle_effect_scene = ExtResource("7_smoke")
+projectile_speed = 450.0
+flight_time = 0.8
+spread = 0.12217305
+projectile_layer = 8
+projectile_mask = 1
+damage = 6
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("8_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(8, 0)
+shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("9_health")
+max_health = 50
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("10_flash")
+target = NodePath("../Visuals")

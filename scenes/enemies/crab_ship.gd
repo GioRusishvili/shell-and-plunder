@@ -1,0 +1,128 @@
+class_name CrabShip
+extends CharacterBody2D
+## A crab-navy warship: a big crab carrying a gun deck on its back.
+##
+## Built from the same components as Old Barnacle. The only difference is who holds
+## the controls: here a BroadsideAI fills in the ShipMotor's throttle and steer, and
+## decides when to fire, instead of the keyboard.
+
+## Emitted when the crab's health runs out and it starts to sink.
+signal sunk
+
+## The ship to hunt. Whoever spawns the crab hands this over.
+@export var target: Node2D
+## The wind this ship sails in.
+@export var wind: Wind
+## Where this ship's cannonballs and muzzle smoke go.
+@export var projectile_parent: Node
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 20.0
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 40.0
+## How long the sinking animation plays before the crab is removed.
+@export_range(0.1, 10.0, 0.1, "suffix:s") var sink_time: float = 1.6
+## The burst of splinters played when the crab is sunk.
+@export var sink_burst_scene: PackedScene
+## The splash played when the crab is sunk.
+@export var sink_splash_scene: PackedScene
+
+var _sinking_time_left: float = -1.0  # below 0 while afloat
+
+@onready var _motor: ShipMotor = $ShipMotor
+@onready var _ai: BroadsideAI = $BroadsideAI
+@onready var _visuals: CrabShipVisuals = $Visuals
+@onready var _left_battery: CannonBattery = $LeftBattery
+@onready var _right_battery: CannonBattery = $RightBattery
+@onready var _hurtbox: Hurtbox = $Hurtbox
+@onready var _health: Health = $Health
+@onready var _hit_flash: HitFlash = $HitFlash
+@onready var _hull_shape: CollisionShape2D = $HullShape
+
+
+func _ready() -> void:
+	# Call down: hand the components what they need.
+	_ai.target = target
+	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.projectile_parent = projectile_parent
+	# Signal up: hear what they report.
+	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
+	_right_battery.fired.connect(_on_broadside_fired.bind(1))
+	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_health.died.connect(_on_died)
+
+
+func _physics_process(delta: float) -> void:
+	if _sinking_time_left >= 0.0:
+		_sink(delta)
+	else:
+		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
+		_motor.throttle = _ai.throttle
+		_motor.steer = _ai.steer
+		_left_battery.carrier_velocity = velocity
+		_right_battery.carrier_velocity = velocity
+		if _ai.wants_fire_left:
+			_left_battery.fire()
+		if _ai.wants_fire_right:
+			_right_battery.fire()
+	_motor.wind = wind.get_vector() if is_instance_valid(wind) else Vector2.ZERO
+	rotation = _motor.next_heading(rotation, velocity, delta)
+	velocity = _motor.next_velocity(velocity, rotation, delta)
+	move_and_slide()
+
+
+func _process(_delta: float) -> void:
+	_visuals.speed_ratio = velocity.length() / _motor.max_speed
+	_visuals.sail_amount = _motor.throttle
+	_visuals.left_reload = _left_battery.get_reload_progress()
+	_visuals.right_reload = _right_battery.get_reload_progress()
+
+
+# Sinking: the sails are down, the crab coasts to a stop, and the visuals go under.
+func _sink(delta: float) -> void:
+	_motor.throttle = 0.0
+	_motor.steer = 0.0
+	_sinking_time_left -= delta
+	_visuals.sink_progress = 1.0 - _sinking_time_left / sink_time
+	if _sinking_time_left <= 0.0:
+		queue_free()
+
+
+func _on_broadside_fired(direction: Vector2, side: int) -> void:
+	velocity -= direction * broadside_recoil
+	_visuals.play_recoil(side)
+
+
+func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
+	if _health.is_dead():
+		return
+	_health.take_damage(damage)
+	velocity += direction * hit_knockback
+	_hit_flash.flash()
+	_visuals.play_hit()
+
+
+func _on_died() -> void:
+	_sinking_time_left = sink_time
+	# Physics settings can't change mid-hit, so these wait for the end of the frame.
+	_hull_shape.set_deferred(&"disabled", true)
+	_hurtbox.set_active(false)
+	if sink_burst_scene != null:
+		var burst: HitBurst = sink_burst_scene.instantiate() as HitBurst
+		burst.power = 2.6
+		burst.splinter_count = 18
+		burst.splinter_colors = PackedColorArray([Palette.WOOD, Palette.WOOD_DARK, Palette.CRAB, Palette.NAVY])
+		_place_effect(burst)
+	if sink_splash_scene != null:
+		var splash: Splash = sink_splash_scene.instantiate() as Splash
+		splash.ring_radius = 90.0
+		splash.duration = 1.2
+		_place_effect(splash)
+	sunk.emit()
+
+
+# Sinking effects go in the world container, so they stay where the crab went down
+# instead of drifting along with it.
+func _place_effect(effect: Node2D) -> void:
+	var container: Node = projectile_parent if is_instance_valid(projectile_parent) else get_tree().root
+	container.add_child(effect)
+	effect.global_position = global_position
+	effect.reset_physics_interpolation()

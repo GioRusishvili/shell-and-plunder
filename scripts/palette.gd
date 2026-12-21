@@ -17,6 +17,13 @@ const SHELL := Color("3d9a45")
 const SHELL_LIGHT := Color("5cbf55")
 const TURTLE_OUTLINE := Color("2f6b2a")
 
+# Crab navy
+const CRAB := Color("ff7a4d")
+const CRAB_LIGHT := Color("ffb08a")
+const CRAB_DARK := Color("b8422a")
+const NAVY := Color("3d5fc4")
+const NAVY_DARK := Color("27397a")
+
 # Ship parts
 const WOOD := Color("c98b4f")
 const WOOD_DARK := Color("8f5a2e")
