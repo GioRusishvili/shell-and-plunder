@@ -1,0 +1,254 @@
+@tool
+class_name OldBarnacleVisuals
+extends Node2D
+## Placeholder art for Old Barnacle, drawn with code: a huge, sleepy sea turtle with a
+## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
+##
+## Only looks live here. The ship talks to this node through set_sail_level() and
+## speed_ratio and nothing else, so real sprites can replace these shapes later
+## without touching the ship's logic.
+## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
+
+@export_group("Colors")
+@export var skin_color: Color = Palette.TURTLE_SKIN:
+	set(value):
+		skin_color = value
+		queue_redraw()
+@export var shell_color: Color = Palette.SHELL:
+	set(value):
+		shell_color = value
+		queue_redraw()
+@export var deck_color: Color = Palette.WOOD:
+	set(value):
+		deck_color = value
+		queue_redraw()
+@export var sail_color: Color = Palette.SAIL:
+	set(value):
+		sail_color = value
+		queue_redraw()
+
+const OUTLINE: Color = Palette.TURTLE_OUTLINE
+const OUTLINE_WIDTH: float = 3.0
+const SHELL_RADII: Vector2 = Vector2(75.0, 58.0)
+const HEAD_CENTER: Vector2 = Vector2(82.0, 0.0)
+const HEAD_RADIUS: float = 24.0
+const DECK_RECT: Rect2 = Rect2(-50.0, -34.0, 98.0, 68.0)
+const DECK_CORNER_RADIUS: float = 18.0
+const CANNON_XS: Array[float] = [-26.0, 0.0, 26.0]
+const MAST_X: float = 8.0
+const YARD_HALF_LENGTH: float = 50.0
+const SAIL_HALF_WIDTH: float = 45.0
+## How fast the sail animates between levels (full range per second).
+const SAIL_ANIM_SPEED: float = 1.5
+## How much of the eye the heavy, sleepy eyelid covers (1 = closed).
+const SLEEPY_EYELID: float = 0.45
+const BLINK_DURATION: float = 0.15
+
+## How fast the ship moves, from 0 (stopped) to 1 (top speed). Set by the ship.
+var speed_ratio: float = 0.0
+
+var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
+var _sail_target: float = 0.5
+var _paddle_phase: float = 0.0
+var _time: float = 0.0
+var _blink_timer: float = 3.0
+var _eyelid: float = SLEEPY_EYELID
+
+
+## Shows the sails at `level` out of `level_count` levels (0 = furled).
+## The sail animates to its new shape unless `instant` is true.
+func set_sail_level(level: int, level_count: int, instant: bool = false) -> void:
+	_sail_target = float(level) / float(maxi(level_count - 1, 1))
+	if instant:
+		_sail_amount = _sail_target
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return  # In the editor, stay still and only redraw when a color changes.
+	_time += delta
+	_sail_amount = move_toward(_sail_amount, _sail_target, SAIL_ANIM_SPEED * delta)
+	# Flippers paddle faster the faster the ship goes.
+	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
+	_update_blink(delta)
+	# A slow breathing bob, so the turtle feels alive even when stopped.
+	scale = Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0))
+	queue_redraw()
+
+
+func _update_blink(delta: float) -> void:
+	_blink_timer -= delta
+	if _blink_timer < 0.0:
+		_blink_timer = randf_range(2.5, 5.0)
+	_eyelid = 1.0 if _blink_timer < BLINK_DURATION else SLEEPY_EYELID
+
+
+# Godot calls _draw() whenever queue_redraw() was requested. Later shapes are drawn on top.
+func _draw() -> void:
+	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
+	_draw_flippers()
+	_draw_tail()
+	_draw_head()
+	_draw_shell()
+	_draw_deck()
+	_draw_cannons()
+	_draw_helm_and_captain()
+	_draw_mast_and_sail()
+
+
+func _draw_flippers() -> void:
+	var swing: float = sin(_paddle_phase) * lerpf(0.12, 0.5, speed_ratio)
+	for side: float in [-1.0, 1.0]:  # -1 = left (port), +1 = right (starboard)
+		# Big front flippers swept back, small rear flippers paddling in the opposite rhythm.
+		_draw_flipper(Vector2(44.0, 46.0 * side), Vector2(28.0, 11.0), side * (deg_to_rad(125.0) + swing))
+		_draw_flipper(Vector2(-50.0, 40.0 * side), Vector2(17.0, 9.0), side * (deg_to_rad(150.0) - swing))
+
+
+func _draw_flipper(pivot: Vector2, radii: Vector2, angle: float) -> void:
+	var center: Vector2 = pivot + Vector2.from_angle(angle) * radii.x * 0.7
+	_draw_shape(_ellipse_points(center, radii, angle, 20), skin_color, OUTLINE)
+
+
+func _draw_tail() -> void:
+	var wag: float = sin(_paddle_phase * 0.5) * 4.0
+	_draw_shape(PackedVector2Array([Vector2(-70.0, -8.0), Vector2(-92.0, wag), Vector2(-70.0, 8.0)]), skin_color, OUTLINE)
+
+
+func _draw_head() -> void:
+	_draw_disc(HEAD_CENTER, HEAD_RADIUS, skin_color, OUTLINE)
+	# The face is seen from above, with "down" pointing forward: eyes, rosy cheeks, a little smile.
+	for side: float in [-1.0, 1.0]:
+		draw_colored_polygon(_ellipse_points(Vector2(95.0, 15.0 * side), Vector2(3.0, 5.0), 0.0, 12), Palette.BLUSH)
+		_draw_sleepy_eye(Vector2(88.0, 10.0 * side))
+	draw_arc(Vector2(96.0, 0.0), 6.0, -1.0, 1.0, 12, OUTLINE, 2.5, true)
+
+
+func _draw_sleepy_eye(center: Vector2) -> void:
+	const RADIUS: float = 6.5
+	draw_circle(center, RADIUS, Palette.WHITE)
+	draw_circle(center + Vector2(2.0, 0.0), 3.6, Palette.INK)  # pupil, looking ahead
+	draw_circle(center + Vector2(3.0, -1.2), 1.3, Palette.WHITE)  # shine
+	if _eyelid >= 0.98:
+		# Blinking: the lid covers the whole eye, with a line across the middle.
+		draw_circle(center, RADIUS + 0.5, skin_color)
+		draw_line(center + Vector2(0.0, -RADIUS), center + Vector2(0.0, RADIUS), OUTLINE, 2.0, true)
+	else:
+		# The eyelid covers the back part of the eye, like a cut-off circle.
+		# `edge` is the angle where the lid's edge meets the eye's rim.
+		var edge: float = acos(clampf(2.0 * _eyelid - 1.0, -1.0, 1.0))
+		var lid: PackedVector2Array = PackedVector2Array()
+		for i: int in 13:
+			lid.append(center + Vector2.from_angle(lerpf(edge, TAU - edge, i / 12.0)) * (RADIUS + 0.5))
+		draw_colored_polygon(lid, skin_color)
+		draw_line(center + Vector2.from_angle(edge) * RADIUS, center + Vector2.from_angle(-edge) * RADIUS, OUTLINE, 2.0, true)
+	draw_circle(center, RADIUS, OUTLINE, false, 2.0, true)
+
+
+func _draw_shell() -> void:
+	_draw_shape(_ellipse_points(Vector2.ZERO, SHELL_RADII, 0.0, 48), shell_color, OUTLINE, 4.0)
+	# A ring of lighter shell plates peeking out around the deck.
+	for i: int in 8:
+		var angle: float = TAU * i / 8.0
+		var plate_center: Vector2 = Vector2(cos(angle) * SHELL_RADII.x, sin(angle) * SHELL_RADII.y) * 0.8
+		draw_colored_polygon(_regular_polygon(plate_center, 9.0, 6), shell_color.lightened(0.2))
+
+
+func _draw_deck() -> void:
+	var deck: PackedVector2Array = _rounded_rect_points(DECK_RECT, DECK_CORNER_RADIUS)
+	draw_colored_polygon(deck, deck_color)
+	for y: float in [-17.0, 0.0, 17.0]:  # plank seams
+		draw_line(Vector2(DECK_RECT.position.x + 4.0, y), Vector2(DECK_RECT.end.x - 4.0, y), deck_color.darkened(0.2), 2.0, true)
+	var railing: PackedVector2Array = deck.duplicate()
+	railing.append(deck[0])
+	draw_polyline(railing, deck_color.darkened(0.35), 4.0, true)
+
+
+func _draw_cannons() -> void:
+	# Three cannons per side, pointing sideways: broadsides fire left and right, not forward.
+	for side: float in [-1.0, 1.0]:
+		for x: float in CANNON_XS:
+			draw_rect(Rect2(x - 8.0, 24.0 * side - 5.0, 16.0, 10.0), deck_color.darkened(0.45))
+			draw_line(Vector2(x, 22.0 * side), Vector2(x, 42.0 * side), Palette.IRON, 8.0, true)
+			draw_circle(Vector2(x, 42.0 * side), 5.0, Palette.IRON, true, -1.0, true)
+			draw_circle(Vector2(x, 42.0 * side), 2.5, Palette.INK)
+
+
+func _draw_helm_and_captain() -> void:
+	var helm: Vector2 = Vector2(-24.0, 0.0)
+	for i: int in 4:
+		var spoke: Vector2 = Vector2.from_angle(i * PI / 4.0) * 11.0
+		draw_line(helm - spoke, helm + spoke, Palette.WOOD_DARK, 2.0, true)
+	draw_circle(helm, 8.0, Palette.WOOD_DARK, false, 3.0, true)
+	# Captain Snap: a small turtle in a black tricorn hat, at the wheel.
+	var snap: Vector2 = Vector2(-38.0, 0.0)
+	_draw_disc(snap, 8.0, skin_color, OUTLINE, 2.0)
+	var hat: PackedVector2Array = PackedVector2Array([snap + Vector2(4.0, 0.0), snap + Vector2(-9.0, -10.0), snap + Vector2(-9.0, 10.0)])
+	_draw_shape(hat, Palette.INK, Palette.INK, 2.0)
+	draw_circle(snap + Vector2(-4.0, 0.0), 2.0, Palette.GOLD)
+
+
+func _draw_mast_and_sail() -> void:
+	draw_line(Vector2(MAST_X, -YARD_HALF_LENGTH), Vector2(MAST_X, YARD_HALF_LENGTH), Palette.WOOD_DARK, 5.0, true)
+	# Seen from above, the sail is a curve that bellies forward as the wind fills it.
+	# Furled, it is just a thin roll of cloth along the yard.
+	var billow: float = lerpf(3.0, 26.0, _sail_amount)
+	var sail: PackedVector2Array = _sail_points(billow, lerpf(0.9, 1.0, _sail_amount) * SAIL_HALF_WIDTH)
+	_draw_shape(sail, sail_color, sail_color.darkened(0.25), 2.0)
+	draw_colored_polygon(_sail_points(billow * 0.45, SAIL_HALF_WIDTH * 0.8), Palette.SAIL_SHADE)
+	if _sail_amount > 0.3:  # a turtle-shell emblem appears once the sail opens up
+		draw_colored_polygon(_regular_polygon(Vector2(MAST_X + 3.0 + billow * 0.65, 0.0), 8.0 * _sail_amount, 6), shell_color)
+	_draw_disc(Vector2(MAST_X, 0.0), 6.5, Palette.WOOD_DARK, Palette.WOOD_DARK.darkened(0.4), 2.0)
+
+
+func _sail_points(billow: float, half_width: float) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	const STEPS: int = 16
+	for i: int in STEPS + 1:
+		var t: float = lerpf(-1.0, 1.0, float(i) / STEPS)
+		points.append(Vector2(MAST_X + 3.0 + billow * (1.0 - t * t), t * half_width))
+	return points
+
+
+# --- Small shape helpers -------------------------------------------------------
+
+func _draw_shape(points: PackedVector2Array, fill: Color, outline: Color, width: float = OUTLINE_WIDTH) -> void:
+	draw_colored_polygon(points, fill)
+	var loop: PackedVector2Array = points.duplicate()
+	loop.append(points[0])
+	draw_polyline(loop, outline, width, true)  # antialiased outline hides the jagged fill edge
+
+
+func _draw_disc(center: Vector2, radius: float, fill: Color, outline: Color, width: float = OUTLINE_WIDTH) -> void:
+	draw_circle(center, radius, fill)
+	draw_circle(center, radius, outline, false, width, true)
+
+
+func _ellipse_points(center: Vector2, radii: Vector2, angle: float = 0.0, segments: int = 32) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in segments:
+		var a: float = TAU * i / segments
+		points.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y).rotated(angle))
+	return points
+
+
+func _regular_polygon(center: Vector2, radius: float, sides: int) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in sides:
+		points.append(center + Vector2.from_angle(TAU * i / sides) * radius)
+	return points
+
+
+func _rounded_rect_points(rect: Rect2, radius: float, corner_segments: int = 6) -> PackedVector2Array:
+	var corner_centers: Array[Vector2] = [
+		Vector2(rect.end.x - radius, rect.end.y - radius),
+		Vector2(rect.position.x + radius, rect.end.y - radius),
+		Vector2(rect.position.x + radius, rect.position.y + radius),
+		Vector2(rect.end.x - radius, rect.position.y + radius),
+	]
+	var points: PackedVector2Array = PackedVector2Array()
+	for corner: int in 4:
+		for i: int in corner_segments + 1:
+			var angle: float = (corner + float(i) / corner_segments) * PI / 2.0
+			points.append(corner_centers[corner] + Vector2.from_angle(angle) * radius)
+	return points

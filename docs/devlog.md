@@ -70,3 +70,100 @@ it uses, the key files and what to understand before moving on. Newest entries a
 - What a node is and what a scene is, and that the main scene is what F5 runs.
 - Why code uses action names (`sail_up`) and not keys (`W`).
 - The difference between a collision **layer** and a collision **mask**.
+
+---
+
+## Step 1: Old Barnacle and momentum sailing (2026-12-21)
+
+### What was built
+
+- **`ShipMotor`**, a reusable component with the sailing physics. Speed eases toward a target
+  set by the sails, turning builds up and dies down gradually, and sideways drift after a turn
+  fades out. The crab ships in step 6 will reuse it.
+- **Old Barnacle** (`scenes/player/old_barnacle.tscn`): a `CharacterBody2D` with three children:
+  - `Visuals` (the drawing)
+  - `HullShape` (its collision capsule)
+  - `ShipMotor` (the physics)
+- **Sail levels:** W/S step between Furled, Half and Full sail (`sail_throttles` = 0, 0.5, 1).
+  A/D steer.
+- **Placeholder art drawn in code:** a sleepy-eyed sea turtle that blinks, with paddling
+  flippers, a wagging tail, a wooden deck, 3 cannons per side, a mast and a sail that
+  billows open, and Captain Snap in a tricorn at the wheel.
+- **`Palette`** (`scripts/palette.gd`): shared colors, so all placeholder art matches.
+
+Default tuning, measured in a test run: 0 → top speed (240 px/s) in about 3.3 s. A hard
+180° turn at full sail takes about 3.2 s with a turn radius of about 170 px. Letting go of
+the helm, the ship keeps turning for half a second. Furling the sails, it glides about 440 px
+before stopping.
+
+### Concepts
+
+- **The three main 2D physics nodes.**
+  - `CharacterBody2D`: *you* decide its velocity in code, then `move_and_slide()` moves it and
+    handles collisions. Best when you want full control over how something moves, like our
+    boat physics.
+  - `RigidBody2D`: the *physics engine* moves it with forces and impulses. Realistic, but hard
+    to make feel exactly the way you want.
+  - `Area2D`: doesn't move by itself or collide. It only reports overlaps ("something entered
+    me"). Cannonballs and hurtboxes will be areas.
+
+  Old Barnacle uses **motion mode Floating**: there's no floor or gravity at sea, so every
+  collision is just a wall.
+- **`_physics_process(delta)` vs `_process(delta)`.**
+  - `_physics_process` runs at a fixed 60 times per second, the same on every computer. Use it
+    for movement and gameplay.
+  - `_process` runs once per drawn frame, which varies with the monitor. Use it for visuals
+    only (here, passing the speed to the flipper animation).
+  - `delta` is the time since the last call, in seconds. Multiplying by it makes "units per
+    second" correct at any frame rate.
+- **Scenes inside scenes.** `main.tscn` contains an *instance* of `old_barnacle.tscn`.
+  Changing the ship scene changes every instance of it. Values set on the instance in Main
+  (position, rotation) only affect that one copy.
+- **`class_name`** registers a script as a new type (`ShipMotor`, `OldBarnacle`). You can use
+  it in type hints, and it appears in the editor's "Add Node" list.
+- **`@export`** puts a variable in the Inspector.
+  - `@export_range(min, max, step, hints)` adds a slider. The `"suffix:px/s"` hint shows units,
+    and `"radians_as_degrees"` lets you edit an angle in degrees while the code uses radians.
+  - `@export_group` groups variables under a heading.
+  - `##` comments above a variable become its Inspector tooltip.
+- **`@onready var x = $Child`** looks up a child node right before `_ready()` runs. `$Name` is
+  shorthand for `get_node("Name")`.
+- **Signals.** `signal sail_level_changed(level, level_count)` declares an announcement, and
+  `sail_level_changed.emit(...)` sends it. The ship doesn't know or care who listens. The HUD
+  will listen to this one in step 7.
+- **Two ways to read input:**
+  - `_unhandled_input(event)` is called once per input *event*. That's ideal for one-off
+    presses like raising the sails, and menus can catch the event first.
+  - `Input.get_axis(&"steer_left", &"steer_right")` *checks the current state* every frame,
+    which is right for held controls. It returns -1 to 1, and gamepad sticks give the values
+    in between.
+- **Drawing with code.**
+  - `_draw()` paints shapes (`draw_circle`, `draw_colored_polygon`, `draw_polyline`, ...).
+    Godot only calls it after `queue_redraw()`, so the visuals call that every frame to animate.
+  - `@tool` makes the script run inside the editor too, which is why you can see the turtle in
+    the 2D view. `Engine.is_editor_hint()` lets the script behave differently there; here, it
+    doesn't animate in the editor.
+- **Local directions.** Rotation 0 faces right (+X). `Vector2.from_angle(rotation)` is the
+  ship's "forward" arrow. `velocity.dot(forward)` measures how much of the motion goes that
+  way, and the rest is sideways drift. A ship's left side is local −Y, its right side +Y.
+- **Easing values.**
+  - `move_toward(a, b, step)` moves `a` toward `b` by at most `step`. That's how speed and turn
+    rate build up gradually: that's momentum.
+  - `x *= exp(-k * delta)` shrinks `x` by the same share every second, whatever the frame rate.
+    The keel uses it to fade out drift.
+
+### Key files
+
+- `scripts/components/ship_motor.gd`: the sailing physics (pure math, no input, no drawing)
+- `scenes/player/old_barnacle.gd`: input → sail level and steering → motor → `move_and_slide()`
+- `scenes/player/old_barnacle_visuals.gd`: all of the art, plus `set_sail_level()` and
+  `speed_ratio`
+- `scenes/player/old_barnacle.tscn`: the node tree that combines them
+
+### Before moving on, make sure you understand
+
+- Why the ship is a `CharacterBody2D` and not a `RigidBody2D`.
+- Why movement goes in `_physics_process` and why we multiply by `delta`.
+- How the ship (parent) *calls down* into `ShipMotor` and `Visuals`, while announcing changes
+  upward with a signal.
+- What `move_toward` does, and how it creates momentum.
