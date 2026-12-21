@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://b61xgndbpt4la"]
+
+[ext_resource type="Script" uid="uid://b37vb4ik5xjr6" path="res://scenes/projectiles/cannonball.gd" id="1_ball"]
+[ext_resource type="Script" uid="uid://dt4c8d8utdq7f" path="res://scenes/projectiles/cannonball_visuals.gd" id="2_visuals"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="3_splash"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ball"]
+radius = 8.5
+
+[node name="Cannonball" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_ball")
+splash_scene = ExtResource("3_splash")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_ball")

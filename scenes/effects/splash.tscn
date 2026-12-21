@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bea57v86yraxm"]
+
+[ext_resource type="Script" uid="uid://cjjgmo5wni5vx" path="res://scenes/effects/splash.gd" id="1_splash"]
+
+[node name="Splash" type="Node2D"]
+script = ExtResource("1_splash")
