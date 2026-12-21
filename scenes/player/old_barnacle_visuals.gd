@@ -72,8 +72,6 @@ func _process(delta: float) -> void:
 	# Flippers paddle faster the faster the ship goes.
 	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
 	_update_blink(delta)
-	# A slow breathing bob, so the turtle feels alive even when stopped.
-	scale = Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0))
 	queue_redraw()
 
 
@@ -86,6 +84,10 @@ func _update_blink(delta: float) -> void:
 
 # Godot calls _draw() whenever queue_redraw() was requested. Later shapes are drawn on top.
 func _draw() -> void:
+	# A slow breathing bob, so the turtle feels alive even when stopped. It scales the
+	# drawing itself, not the node: with physics interpolation on, a node's transform
+	# should only change during physics frames.
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (1.0 + 0.012 * sin(_time * 2.0)))
 	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
 	_draw_flippers()
 	_draw_tail()
