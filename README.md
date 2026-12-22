@@ -31,6 +31,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   (E) broadside. Each side reloads on its own, shown at the bottom of the screen.
 - **Hide in the shell** when a volley is about to hit: for a second and a half, cannonballs bounce off.
   Meanwhile you can't steer or fire, and afterwards Old Barnacle needs eight seconds of rest.
+- **Dive** for as long as the air lasts, about four seconds. Cannonballs and crab ships pass overhead, but
+  the crabs still see your shadow. Under water you are slower and can't fire or pick up gold, and islands
+  are as solid as ever.
 - The **wind** (top right) speeds you up when it is behind you and slows you down when you
   sail into it.
 - **Crab navy ships** attack in **waves**, each bigger than the last. They circle you, then
@@ -74,6 +77,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Fire right broadside | E | RB / RT |
 | Return to the cove (after a run) / give up (pause screen) | R | Back / Select |
 | Hide in the shell | Space | A |
+| Dive (hold) | Shift | B |
 | Call a crew member | 1 / 2 | X / Y |
 | Pause | Esc | Start |
 | Sound on / off | M | |

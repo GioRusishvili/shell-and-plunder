@@ -13,12 +13,20 @@
 [ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="11_splash"]
 [ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="12_magnet"]
 [ext_resource type="Script" uid="uid://5hg5clwnwne5" path="res://scripts/components/shell_tuck.gd" id="13_tuck"]
+[ext_resource type="Script" uid="uid://bpkmn3i340esk" path="res://scripts/components/dive.gd" id="14_dive"]
+[ext_resource type="Script" uid="uid://plt6ha1y624e" path="res://scenes/player/air_meter.gd" id="15_air"]
+[ext_resource type="Texture2D" uid="uid://b6p4abrqhpgo3" path="res://assets/sprites/effects/bubble.svg" id="16_bubble"]
 [ext_resource type="AudioStream" uid="uid://bcod1fnx4mblc" path="res://assets/audio/bounce.wav" id="s_bounce"]
 [ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="s_coin"]
 [ext_resource type="Script" uid="uid://cyylayolb3i1v" path="res://scripts/components/coin_sound.gd" id="s_coinscript"]
+[ext_resource type="AudioStream" uid="uid://7sq6qbti25b6" path="res://assets/audio/dive.wav" id="s_dive"]
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
 [ext_resource type="AudioStream" uid="uid://dtyr7vgaxwtbv" path="res://assets/audio/sail.wav" id="s_sail"]
 [ext_resource type="AudioStream" uid="uid://br6ucwuwkms1d" path="res://assets/audio/tuck.wav" id="s_tuck"]
+
+[sub_resource type="Gradient" id="Gradient_bubbles"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.7, 1, 1, 1, 0)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
@@ -36,10 +44,31 @@ collision_mask = 18
 motion_mode = 1
 script = ExtResource("1_ship")
 sink_burst_scene = ExtResource("10_burst")
-sink_splash_scene = ExtResource("11_splash")
+splash_scene = ExtResource("11_splash")
 
 [node name="Visuals" type="Node2D" parent="." unique_id=282482427]
 script = ExtResource("2_visuals")
+
+[node name="Bubbles" type="CPUParticles2D" parent="."]
+emitting = false
+texture = ExtResource("16_bubble")
+amount = 28
+lifetime = 1.4
+randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 55.0
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 5.0
+initial_velocity_max = 30.0
+scale_amount_min = 0.25
+scale_amount_max = 0.7
+color_ramp = SubResource("Gradient_bubbles")
+
+[node name="AirMeter" type="Node2D" parent="."]
+visible = false
+script = ExtResource("15_air")
 
 [node name="HullShape" type="CollisionShape2D" parent="." unique_id=466390307]
 rotation = 1.5707964
@@ -85,6 +114,9 @@ script = ExtResource("8_health")
 [node name="ShellTuck" type="Node" parent="."]
 script = ExtResource("13_tuck")
 
+[node name="Dive" type="Node" parent="."]
+script = ExtResource("14_dive")
+
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("9_flash")
 target = NodePath("../Visuals")
@@ -113,6 +145,14 @@ max_polyphony = 3
 bus = &"Effects"
 script = ExtResource("s_effect")
 pitch_variation = 0.12
+
+[node name="DiveSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_dive")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.08
 
 [node name="CoinSound" type="AudioStreamPlayer" parent="."]
 volume_db = -8.0

@@ -43,6 +43,7 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _passenger_face: TextureRect = $Passenger/Face
 @onready var _passenger_label: Label = $Passenger/WordsLabel
 @onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
+@onready var _dive_badge: AbilityBadge = $MoveRow/DiveBadge
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
@@ -52,6 +53,7 @@ var _crew_badges: Array[AbilityBadge] = []
 func _ready() -> void:
 	if is_instance_valid(player):
 		player.get_shell_tuck().refused.connect(_tuck_badge.shake)
+		player.get_dive().refused.connect(_dive_badge.shake)
 
 
 func _process(delta: float) -> void:
@@ -62,6 +64,8 @@ func _process(delta: float) -> void:
 		_left_gauge.show_reload(player.get_reload_progress(-1))
 		_right_gauge.show_reload(player.get_reload_progress(1))
 		_tuck_badge.show_progress(player.get_shell_tuck().get_progress())
+		var dive: Dive = player.get_dive()
+		_dive_badge.show_supply(dive.get_air(), dive.is_under() or dive.can_go_under())
 		_minimap.show_ships(player.global_position, player.rotation, _find_crabs())
 		# The canvas transform is what the camera does: it turns a spot in the world into one on
 		# the screen.

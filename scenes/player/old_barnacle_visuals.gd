@@ -6,8 +6,8 @@ extends Node2D
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
 ## show_crew(), play_recoil(), play_hit(), play_block(), play_cheer(), play_work(), speed_ratio,
-## local_wind, left_reload, right_reload, is_tucked and sink_progress and nothing else, so real
-## sprites can replace these shapes later without touching the ship's logic.
+## local_wind, left_reload, right_reload, is_tucked, is_under and sink_progress and nothing else, so
+## real sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -50,6 +50,9 @@ const BLINK_DURATION: float = 0.15
 const STARTLED_DURATION: float = 0.8
 ## How fast head and flippers go into the shell and come out (all the way, per second).
 const TUCK_SPEED: float = 8.0
+## How fast it goes down and comes up (all the way, per second), and what it looks like down there.
+const DIVE_SPEED: float = 4.0
+const UNDER_WATER: Color = Color(0.45, 0.75, 0.95, 0.55)
 ## How long the spark stays where a cannonball bounced off.
 const SPARK_TIME: float = 0.3
 
@@ -64,6 +67,12 @@ var left_reload: float = 1.0
 var right_reload: float = 1.0
 ## Whether head, flippers and tail are inside the shell. Set by the ship.
 var is_tucked: bool = false
+## Whether the ship is under water. Set by the ship.
+var is_under: bool = false:
+	set(value):
+		is_under = value
+		# Below everything that floats, coins too, but still above the sea floor (the ocean is at -100).
+		z_index = -1 if value else 0
 
 ## How far the ship has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
 var sink_progress: float = 0.0:
@@ -79,6 +88,7 @@ var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by
 var _startled_time_left: float = 0.0  # > 0: eyes wide open after a hit
 
 var _tuck_amount: float = 0.0  # 0 = everything out, 1 = everything in
+var _depth: float = 0.0  # 0 = at the surface, 1 = under water
 var _spark_spot: Vector2 = Vector2.ZERO
 var _spark_time_left: float = 0.0
 var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
@@ -102,14 +112,18 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return  # In the editor, stay still and only redraw when a color changes.
 	_time += delta
-	_sail_amount = move_toward(_sail_amount, _sail_target, SAIL_ANIM_SPEED * delta)
+	# Under water the sail comes down fast.
+	_sail_amount = move_toward(_sail_amount, 0.0 if is_under else _sail_target, SAIL_ANIM_SPEED * (2.0 if is_under else 1.0) * delta)
 	_tuck_amount = move_toward(_tuck_amount, 1.0 if is_tucked else 0.0, TUCK_SPEED * delta)
+	if sink_progress <= 0.0:
+		_depth = move_toward(_depth, 1.0 if is_under else 0.0, DIVE_SPEED * delta)
+		modulate = Color.WHITE.lerp(UNDER_WATER, _depth)
 	_spark_time_left = maxf(_spark_time_left - delta, 0.0)
 	# Flippers paddle faster the faster the ship goes.
 	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
 	_update_blink(delta)
 	for hand: DeckHand in _hands:
-		if is_tucked:
+		if is_tucked or is_under:
 			hand.set_mood(DeckHand.Mood.DUCKING)
 		hand.update(delta)
 	_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))  # spring back after a shot
@@ -174,10 +188,10 @@ func _draw() -> void:
 	# should only change during physics frames.
 	# The recoil kick and sinking (a slow spin as it shrinks) are drawn the same way.
 	var sink: float = sink_progress * sink_progress
-	var size: float = (1.0 + 0.012 * sin(_time * 2.0)) * lerpf(1.0, 0.5, sink)
+	var size: float = (1.0 + 0.012 * sin(_time * 2.0)) * lerpf(1.0, 0.5, sink) * lerpf(1.0, 0.86, _depth)
 	var ship: Transform2D = Transform2D(sink * 1.2, Vector2.ONE * size, 0.0, _recoil)
 	draw_set_transform_matrix(ship)
-	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
+	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Color(Palette.SHADOW, Palette.SHADOW.a * (1.0 - _depth)))
 	_draw_flippers()
 	_draw_tail()
 	_draw_head()

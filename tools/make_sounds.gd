@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_save("aboard", _make_aboard(), 0.6)
 	_save("tuck", _make_tuck(), 0.7)
 	_save("bounce", _make_bounce(), 0.8)
+	_save("dive", _make_dive(), 0.7)
 	quit()
 
 
@@ -56,6 +57,19 @@ func _make_bounce() -> PackedFloat32Array:
 	_mix(sound, _tone(1010.0, 900.0, 0.25, 26.0), 0.0, 0.45)
 	_mix(sound, _tone(1720.0, 1650.0, 0.12, 45.0), 0.0, 0.25)
 	_mix(sound, _noise(0.05, 7000.0, 3000.0, 80.0), 0.0, 0.6)
+	return sound
+
+
+# Going under: a gulp, and bubbles that come up slower and slower.
+func _make_dive() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.3)
+	_mix(sound, _tone(300.0, 90.0, 0.3, 9.0), 0.0, 1.0)
+	_mix(sound, _swell(_noise(0.9, 900.0, 200.0, 4.0), 0.06), 0.0, 0.7)
+	var at: float = 0.12
+	for i: int in 9:
+		var pitch: float = _random.randf_range(240.0, 520.0)
+		_mix(sound, _tone(pitch, pitch * 2.1, 0.08, 26.0), at, 0.45 * (1.0 - at * 0.6))
+		at += 0.06 + 0.014 * i
 	return sound
 
 

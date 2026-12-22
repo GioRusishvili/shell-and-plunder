@@ -4,8 +4,8 @@ extends CharacterBody2D
 ##
 ## This script only turns player input into orders and passes news along. The
 ## ShipMotor child does the sailing physics, the two CannonBattery children fire the
-## broadsides, Hurtbox and Health take the hits, ShellTuck times the hiding, PickupMagnet pulls in
-## gold, and the Visuals child does all the drawing.
+## broadsides, Hurtbox and Health take the hits, ShellTuck times the hiding, Dive counts the air
+## under water, PickupMagnet pulls in gold, and the Visuals child does all the drawing.
 
 ## Emitted when the sails are raised or lowered. Level 0 means the sails are furled.
 signal sail_level_changed(level: int, level_count: int)
@@ -37,12 +37,16 @@ signal died
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 25.0
 ## How hard a cannonball hit shoves the ship along the shot's path.
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 30.0
+## Under water the sails are no use. The flippers alone give at most this share of the top speed.
+@export_range(0.0, 1.0, 0.05) var dive_throttle: float = 0.6
+## How hard this ship and one right above it push each other aside when this one comes up.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var emerge_push: float = 700.0
 ## How long the sinking animation takes once health runs out.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var sink_time: float = 2.0
 ## The burst of splinters played when the ship sinks.
 @export var sink_burst_scene: PackedScene
-## The splash played when the ship sinks.
-@export var sink_splash_scene: PackedScene
+## The splash played when the ship sinks, dives or comes up.
+@export var splash_scene: PackedScene
 
 var sail_level: int = 0
 ## True once health has run out: the controls stop working and the ship goes under.
@@ -58,6 +62,9 @@ var is_in_smoke: bool = false
 const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
 
 var _sink_age: float = 0.0
+var _surface_layer: int = 0  # the collision layer and mask at the surface, filled in by _ready()
+var _surface_mask: int = 0
+var _is_emerging: bool = false  # up again, but not solid yet
 var _crew: Array[CrewAbility] = []
 var _on_deck: Array[CrewMember] = []  # the crew and maybe a passenger
 
@@ -69,15 +76,21 @@ var _on_deck: Array[CrewMember] = []  # the crew and maybe a passenger
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _shell_tuck: ShellTuck = $ShellTuck
+@onready var _dive: Dive = $Dive
+@onready var _air_meter: AirMeter = $AirMeter
+@onready var _bubbles: CPUParticles2D = $Bubbles
 @onready var _pickup_magnet: PickupMagnet = $PickupMagnet
 @onready var _hull_shape: CollisionShape2D = $HullShape
 @onready var _sail_sound: EffectSound = $SailSound
 @onready var _coin_sound: CoinSound = $CoinSound
 @onready var _tuck_sound: EffectSound = $TuckSound
 @onready var _bounce_sound: EffectSound = $BounceSound
+@onready var _dive_sound: EffectSound = $DiveSound
 
 
 func _ready() -> void:
+	_surface_layer = collision_layer
+	_surface_mask = collision_mask
 	sail_level = clampi(starting_sail_level, 0, sail_throttles.size() - 1)
 	_visuals.set_sail_level(sail_level, sail_throttles.size(), true)
 	# Call down: hand the batteries what they need. Signal up: hear when they fire.
@@ -90,6 +103,8 @@ func _ready() -> void:
 	_hurtbox.blocked.connect(_on_hurtbox_blocked)
 	_shell_tuck.tucked_in.connect(_on_tuck_changed.bind(true))
 	_shell_tuck.came_out.connect(_on_tuck_changed.bind(false))
+	_dive.went_under.connect(_on_dive_changed.bind(true))
+	_dive.surfaced.connect(_on_dive_changed.bind(false))
 	# A signal can be connected straight to another signal's emit(): when Health
 	# reports, the ship passes the same news on up to whoever listens to the ship.
 	_health.damaged.connect(damaged.emit)
@@ -110,6 +125,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_sail_level(-1)
 	elif event.is_action_pressed(&"tuck"):
 		_shell_tuck.tuck()
+	elif event.is_action_pressed(&"dive"):
+		_dive.go_under()
 	for ability: CrewAbility in _crew:
 		if event.is_action_pressed(ability.action):
 			ability.use()
@@ -120,6 +137,8 @@ func _physics_process(delta: float) -> void:
 		_sink(delta)
 	elif not is_moored:
 		_read_controls()
+	if _is_emerging:
+		_make_room(delta)
 	_motor.wind = _wind_vector()
 	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
@@ -131,7 +150,13 @@ func _physics_process(delta: float) -> void:
 
 
 func _read_controls() -> void:
+	# Diving lasts as long as the key is held. Asking every frame also notices when it was let go
+	# during a pause.
+	if _dive.is_under() and not Input.is_action_pressed(&"dive"):
+		_dive.surface()
 	_motor.throttle = sail_throttles[sail_level]
+	if _dive.is_under():
+		_motor.throttle = minf(_motor.throttle, dive_throttle)
 	_left_battery.carrier_velocity = velocity
 	_right_battery.carrier_velocity = velocity
 	if _shell_tuck.is_tucked():
@@ -140,6 +165,8 @@ func _read_controls() -> void:
 	# Steering is held down, so it is read every physics frame: -1 (left) to 1 (right).
 	# A gamepad stick gives values in between.
 	_motor.steer = Input.get_axis(&"steer_left", &"steer_right")
+	if _dive.is_under():
+		return  # wet gunpowder
 	# Fire whenever a side is loaded while its button is held. Tapping works too.
 	if Input.is_action_pressed(&"fire_left"):
 		_left_battery.fire()
@@ -161,6 +188,7 @@ func _process(_delta: float) -> void:
 	_visuals.local_wind = _wind_vector().rotated(-rotation)
 	_visuals.left_reload = _left_battery.get_reload_progress()
 	_visuals.right_reload = _right_battery.get_reload_progress()
+	_air_meter.show_air(_dive.get_air(), _dive.is_under())
 
 
 ## Current health, e.g. for a display that starts up after the ship.
@@ -228,6 +256,11 @@ func get_shell_tuck() -> ShellTuck:
 	return _shell_tuck
 
 
+## The dive, e.g. for a display of the air that is left.
+func get_dive() -> Dive:
+	return _dive
+
+
 ## The abilities of everyone aboard.
 func get_crew() -> Array[CrewAbility]:
 	return _crew
@@ -241,8 +274,7 @@ func repair(amount: int) -> void:
 ## Ends the voyage in the harbour: sails down, helm loose, and out of harm's way.
 func moor() -> void:
 	is_moored = true
-	_stop_crew()
-	_shell_tuck.stop()
+	_stop_moves()
 	while sail_level > 0:
 		_change_sail_level(-1)
 	_motor.throttle = 0.0
@@ -263,12 +295,17 @@ func _welcome(member: CrewMember) -> void:
 	_visuals.play_cheer()
 
 
-func _stop_crew() -> void:
+# The voyage is over: whatever the crew or the turtle itself is doing ends now.
+func _stop_moves() -> void:
 	for ability: CrewAbility in _crew:
 		ability.stop()
+	_shell_tuck.stop()
+	_dive.surface()
 
 
 func _wind_vector() -> Vector2:
+	if _dive.is_under():
+		return Vector2.ZERO  # it only blows above the water
 	if tail_wind > 0.0:
 		return Vector2.from_angle(rotation) * tail_wind
 	if is_instance_valid(wind):
@@ -312,12 +349,52 @@ func _on_tuck_changed(is_tucked: bool) -> void:
 	_hurtbox.is_armored = is_tucked
 	_visuals.is_tucked = is_tucked
 	_tuck_sound.play_varied(1.0 if is_tucked else 1.3)
+	if is_tucked:
+		_dive.surface()  # one thing at a time
+
+
+# `is_under` was bound in _ready: true when going under, false when coming up.
+func _on_dive_changed(is_under: bool) -> void:
+	# Under water the ship is on no layer, so crab ships sail over it. It still finds land itself.
+	# Coming up, it stays that way until there is room.
+	collision_layer = 0
+	collision_mask = OpenWater.LAND_LAYER
+	_is_emerging = not is_under
+	_hurtbox.set_active(not is_under)
+	_pickup_magnet.set_active(not is_under)
+	_visuals.is_under = is_under
+	_bubbles.emitting = is_under
+	_splash(100.0, 0.9)
+	if is_under:
+		_dive_sound.play_varied()
+		_shell_tuck.stop()  # one thing at a time
+
+
+# Coming up right under another ship: two solid bodies in one spot would jump apart at once. So they
+# push each other aside first, and this ship only becomes solid again when nobody is in the way.
+func _make_room(delta: float) -> void:
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = _hull_shape.shape
+	query.transform = _hull_shape.global_transform
+	query.collision_mask = _surface_mask & ~OpenWater.LAND_LAYER  # everything solid except land
+	var in_the_way: Array[Dictionary] = get_world_2d().direct_space_state.intersect_shape(query)
+	if in_the_way.is_empty():
+		_is_emerging = false
+		collision_layer = _surface_layer
+		collision_mask = _surface_mask
+		return
+	for found: Dictionary in in_the_way:
+		var other: Node2D = found.collider as Node2D
+		var push: Vector2 = global_position.direction_to(other.global_position) * emerge_push * delta
+		velocity -= push
+		var other_ship: CharacterBody2D = other as CharacterBody2D
+		if other_ship != null:
+			other_ship.velocity += push
 
 
 func _on_died() -> void:
 	is_sunk = true
-	_stop_crew()
-	_shell_tuck.stop()
+	_stop_moves()
 	# Physics settings can't change mid-hit, so these wait for the end of the frame.
 	_hull_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_active(false)
@@ -329,15 +406,20 @@ func _on_died() -> void:
 		burst.splinter_count = 22
 		burst.splinter_colors = PackedColorArray([Palette.WOOD, Palette.WOOD_DARK, Palette.SHELL, Palette.SAIL])
 		_place_effect(burst)
-	if sink_splash_scene != null:
-		var splash: Splash = sink_splash_scene.instantiate() as Splash
-		splash.ring_radius = 130.0
-		splash.duration = 1.4
-		_place_effect(splash)
+	_splash(130.0, 1.4)
 	died.emit()
 
 
-# Sinking effects go in the world container, so they stay where the ship went down.
+func _splash(ring_radius: float, duration: float) -> void:
+	if splash_scene == null:
+		return
+	var splash: Splash = splash_scene.instantiate() as Splash
+	splash.ring_radius = ring_radius
+	splash.duration = duration
+	_place_effect(splash)
+
+
+# Effects go in the world container, so they stay where the ship was.
 func _place_effect(effect: Node2D) -> void:
 	var container: Node = projectile_parent if is_instance_valid(projectile_parent) else get_tree().root
 	container.add_child(effect)

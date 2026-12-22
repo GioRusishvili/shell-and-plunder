@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://cepqrxgbwa2yh" path="res://scenes/ui/dock_prompt.tscn" id="8_dock"]
 [ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="PackedScene" uid="uid://cnajc4m7hacu0" path="res://scenes/ui/crew_shout.tscn" id="c_shout"]
+[ext_resource type="Texture2D" uid="uid://bkpwe42ayyqm" path="res://assets/sprites/moves/dive.svg" id="m_dive"]
 [ext_resource type="Texture2D" uid="uid://c0kp46uw5022m" path="res://assets/sprites/moves/tuck.svg" id="m_tuck"]
 [ext_resource type="AudioStream" uid="uid://43mu32oik2u3" path="res://assets/audio/wave_cleared.wav" id="s_wave_cleared"]
 [ext_resource type="AudioStream" uid="uid://n4tc0nmp4jl1" path="res://assets/audio/wave_started.wav" id="s_wave_started"]
@@ -156,7 +157,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -198.0
+offset_left = -286.0
 offset_top = -118.0
 offset_right = -122.0
 offset_bottom = -14.0
@@ -164,6 +165,11 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 12
+
+[node name="DiveBadge" parent="MoveRow" instance=ExtResource("c_badge")]
+layout_mode = 2
+picture = ExtResource("m_dive")
+action = &"dive"
 
 [node name="TuckBadge" parent="MoveRow" instance=ExtResource("c_badge")]
 layout_mode = 2
