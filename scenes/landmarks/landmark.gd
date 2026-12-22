@@ -1,7 +1,7 @@
 class_name Landmark
 extends Node2D
 ## What stands in the middle of an island and makes it worth a visit: a treasure chest, a
-## shipwright, a crab fort.
+## shipwright, a crab fort, a castaway.
 ##
 ## This is the base class. The island and the map ask every landmark the same questions, and
 ## each kind answers in its own way by overriding the functions below.
@@ -10,7 +10,7 @@ extends Node2D
 signal announced(title: String, detail: String)
 
 ## How the map shows it.
-enum Symbol { NONE, TREASURE, REPAIR, FORT, HOME }
+enum Symbol { NONE, TREASURE, REPAIR, FORT, HOME, CASTAWAY }
 
 ## Room it needs in the middle of the island, free of palms.
 @export_range(0.0, 1000.0, 5.0, "suffix:px") var clearing: float = 80.0

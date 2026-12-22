@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bjngmq5ragyv0"]
+
+[ext_resource type="Script" uid="uid://1sfsqsubo7xh" path="res://scenes/landmarks/castaway.gd" id="1_castaway"]
+[ext_resource type="Script" uid="uid://be5i7n2305ejn" path="res://scenes/landmarks/castaway_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="3_effect"]
+[ext_resource type="AudioStream" uid="uid://c2mv4hf8gl5xn" path="res://assets/audio/aboard.wav" id="4_aboard"]
+[ext_resource type="Texture2D" uid="uid://bxoqlnpnkpqru" path="res://assets/sprites/crew/boomer.svg" id="5_portrait"]
+
+[node name="Castaway" type="Node2D"]
+script = ExtResource("1_castaway")
+clearing = 150.0
+dock_hint = "Slow down to help"
+docking_hint = "Climbing aboard..."
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+portrait = ExtResource("5_portrait")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-130, -290, 270, 410)
+
+[node name="AboardSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_aboard")
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("3_effect")

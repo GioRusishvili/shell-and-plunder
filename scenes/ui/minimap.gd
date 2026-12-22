@@ -5,7 +5,8 @@ extends Control
 ##
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
-## yet is only a question mark; a pale one has nothing left to give.
+## yet is only a question mark; a pale one has nothing left to give. A castaway's smoke can be
+## seen from anywhere, so that island is marked from the start.
 
 const CHART_RADIUS: float = 92.0
 const RIM: float = 5.0
@@ -55,6 +56,8 @@ func _draw() -> void:
 	for island: Island in _islands:
 		if island.is_discovered:
 			_draw_island(island)
+		elif _get_symbol(island) == Landmark.Symbol.CASTAWAY:
+			_draw_symbol(Landmark.Symbol.CASTAWAY, _to_chart(island.position))
 		else:
 			_draw_question_mark(_to_chart(island.position))
 	for crab_position: Vector2 in _crab_positions:
@@ -68,10 +71,14 @@ func _draw_island(island: Island) -> void:
 	if not _outlines.has(island):
 		_outlines[island] = _make_outline(island)
 	var outline: PackedVector2Array = _outlines[island]
-	var symbol: Landmark.Symbol = island.landmark.get_symbol() if island.landmark != null else Landmark.Symbol.NONE
+	var symbol: Landmark.Symbol = _get_symbol(island)
 	draw_colored_polygon(outline, Palette.SAIL_SHADE if symbol == Landmark.Symbol.NONE else Palette.GRASS)
 	draw_polyline(outline + PackedVector2Array([outline[0]]), Palette.WOOD_DARK, 1.5, true)
 	_draw_symbol(symbol, _to_chart(island.position))
+
+
+func _get_symbol(island: Island) -> Landmark.Symbol:
+	return island.landmark.get_symbol() if island.landmark != null else Landmark.Symbol.NONE
 
 
 func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
@@ -88,6 +95,11 @@ func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
 			draw_rect(Rect2(at - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Palette.PIRATE_RED)
 		Landmark.Symbol.HOME:
 			_draw_home(at)
+		Landmark.Symbol.CASTAWAY:  # an exclamation mark: help!
+			draw_circle(at, 9.0, Palette.PIRATE_RED, true, -1.0, true)
+			draw_circle(at, 9.0, Palette.WHITE, false, 2.0, true)
+			draw_line(at + Vector2(0.0, -5.0), at + Vector2(0.0, 1.0), Palette.WHITE, 3.0, true)
+			draw_circle(at + Vector2(0.0, 4.5), 1.8, Palette.WHITE, true, -1.0, true)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.

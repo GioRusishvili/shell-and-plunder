@@ -11,8 +11,10 @@ signal announced(title: String, detail: String)
 signal fort_destroyed
 ## Old Barnacle has docked in the home harbour.
 signal came_home
+## A castaway has climbed aboard.
+signal castaway_came_aboard(member: CrewMember)
 
-enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR }
+enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY }
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
@@ -41,6 +43,12 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR }
 @export_range(0.0, 20000.0, 50.0, "suffix:px") var fort_distance: float = 2200.0
 ## Forts stand on islands of this size: small enough for their cannons to cover all shores.
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var fort_island_radius: float = 210.0
+@export var castaway_scene: PackedScene
+## A castaway is stranded at least this far from the start.
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var castaway_distance: float = 1800.0
+## A castaway's island has this size: small enough to see the camp from any shore.
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var castaway_island_radius: float = 220.0
+
 @export_group("Treasure")
 ## Gold on an island right beside the start. Islands farther out hold more.
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
@@ -70,20 +78,23 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR }
 @export_range(1, 100, 1) var tries_per_island: int = 20
 
 var _islands: Array[Island] = []
+var _castaway: CrewMember
 
 
-## Makes the islands of a round map with its middle at (0, 0).
-func generate(map_radius: float) -> void:
+## Makes the islands of a round map with its middle at (0, 0). `castaway` is stranded on one of
+## them; null means nobody is.
+func generate(map_radius: float, castaway: CrewMember = null) -> void:
+	_castaway = castaway
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
 	_add_harbour()
-	for i: int in island_count:
-		var kind: Kind = _pick_kind(i)
+	var kinds: Array[Kind] = _list_kinds()
+	for i: int in kinds.size():
+		var kind: Kind = kinds[i]
 		var island: Island = island_scene.instantiate() as Island
-		island.radius = fort_island_radius if kind == Kind.FORT else random.randf_range(min_island_radius, max_island_radius)
+		island.radius = _pick_radius(random, kind)
 		island.shape_seed = random.randi()
-		var nearest: float = fort_distance if kind == Kind.FORT else start_clearance
-		island.position = _first_spot(random, island) if i == 0 else _find_spot(random, island, nearest, map_radius)
+		island.position = _first_spot(random, island) if i == 0 else _find_spot(random, island, _get_nearest(kind), map_radius)
 		if _open_water_around(island.position, island.get_reach()) < min_channel:
 			island.free()  # never entered the scene tree, so no need to wait with queue_free()
 			continue
@@ -129,16 +140,42 @@ func _add_harbour() -> void:
 	_add_island(island, _make_landmark(Kind.HARBOUR, 0.0))
 
 
-# The first island, close to the start, always has a chest. Then come the special ones, while
-# there is still plenty of room to choose from.
-func _pick_kind(index: int) -> Kind:
-	if index == 0:
-		return Kind.CHEST
-	if index <= fort_count:
-		return Kind.FORT
-	if index <= fort_count + shipwright_count:
-		return Kind.SHIPWRIGHT
-	return Kind.CHEST
+# What stands on the islands, in the order they are placed. The first one, close to the start,
+# always has a chest. Then come the special ones, while there is still plenty of room to choose
+# from, and all the others have chests.
+func _list_kinds() -> Array[Kind]:
+	var kinds: Array[Kind] = [Kind.CHEST]
+	if _castaway != null:
+		kinds.append(Kind.CASTAWAY)
+	for i: int in fort_count:
+		kinds.append(Kind.FORT)
+	for i: int in shipwright_count:
+		kinds.append(Kind.SHIPWRIGHT)
+	while kinds.size() < island_count:
+		kinds.append(Kind.CHEST)
+	kinds.resize(island_count)  # in case there are fewer islands than special ones
+	return kinds
+
+
+func _pick_radius(random: RandomNumberGenerator, kind: Kind) -> float:
+	match kind:
+		Kind.FORT:
+			return fort_island_radius
+		Kind.CASTAWAY:
+			return castaway_island_radius
+		_:
+			return random.randf_range(min_island_radius, max_island_radius)
+
+
+# How close to the start an island of this kind may be.
+func _get_nearest(kind: Kind) -> float:
+	match kind:
+		Kind.FORT:
+			return fort_distance
+		Kind.CASTAWAY:
+			return castaway_distance
+		_:
+			return start_clearance
 
 
 # Makes a landmark and hands it everything it needs before it enters the scene. `farness` is 0
@@ -156,6 +193,11 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			var harbour: Harbour = harbour_scene.instantiate() as Harbour
 			harbour.came_home.connect(came_home.emit)
 			landmark = harbour
+		Kind.CASTAWAY:
+			var camp: Castaway = castaway_scene.instantiate() as Castaway
+			camp.member = _castaway
+			camp.came_aboard.connect(castaway_came_aboard.emit)
+			landmark = camp
 		_:
 			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
 			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
