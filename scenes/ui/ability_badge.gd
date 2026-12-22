@@ -14,6 +14,7 @@ const POP_TIME: float = 0.35
 const SHAKE_TIME: float = 0.4
 
 var _progress: float = 1.0
+var _is_usable: bool = true
 var _pop: float = 0.0
 var _shake: float = 0.0
 
@@ -33,9 +34,15 @@ func show_member(member: CrewMember, crew_action: StringName) -> void:
 
 ## Shows how far the ability is on the way to being ready, 0 to 1. Call it every frame.
 func show_progress(progress: float) -> void:
-	if progress >= 1.0 and _progress < 1.0:
+	show_supply(progress, progress >= 1.0)
+
+
+## The same for something that works before it is full: how much there is, and whether that is enough.
+func show_supply(share: float, is_usable: bool) -> void:
+	if is_usable and not _is_usable:
 		_pop = 1.0
-	_progress = progress
+	_progress = share
+	_is_usable = is_usable
 
 
 func shake() -> void:
@@ -55,7 +62,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	const RING_RADIUS: float = 28.0
 	var center: Vector2 = Vector2(size.x * 0.5, BADGE_RADIUS + 4.0)
-	var is_ready_now: bool = _progress >= 1.0 and picture != null
+	var is_ready_now: bool = _is_usable and picture != null
 	center.x += 6.0 * _shake * sin(_shake * TAU * 3.0)
 	draw_set_transform(center, 0.0, Vector2.ONE * (1.0 + 0.2 * sin(_pop * PI)))
 	draw_circle(Vector2(0.0, 3.0), BADGE_RADIUS, Color(0.0, 0.0, 0.0, 0.18))
@@ -68,7 +75,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, BADGE_RADIUS, Palette.WOOD_DARK, false, 4.0, true)
 	# The ring: an empty track, then the filled part, clockwise from the top.
 	draw_arc(Vector2.ZERO, RING_RADIUS, 0.0, TAU, 48, Color(Palette.INK, 0.15), 5.0, true)
-	if is_ready_now:
+	if is_ready_now and _progress >= 1.0:
 		draw_arc(Vector2.ZERO, RING_RADIUS, 0.0, TAU, 48, Palette.GOLD, 5.0, true)
 	elif _progress > 0.0 and picture != null:
 		draw_arc(Vector2.ZERO, RING_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * _progress, 48, Palette.OCEAN_DEEP, 5.0, true)
