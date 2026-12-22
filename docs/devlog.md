@@ -1881,3 +1881,46 @@ The first step of v0.5, which gives Old Barnacle two ways to defend itself and a
 - Which phases `ShellTuck` goes through, and what makes it move on.
 - How the ball finds out that it has to bounce.
 - Why the ball's mask is changed with `set_deferred()`.
+
+---
+
+## Step 30: the dive (2026-12-22)
+
+### What was built
+
+- **Dive** by holding Shift (gamepad B). Cannonballs fly over, and crab ships sail over. Full lungs last 4
+  seconds and take 8 seconds to fill again.
+- **The price:** at most 60% of the top speed, no firing and no picking up gold. Islands still stop the ship, and
+  crabs still see its shadow.
+- **The air** is a row of bubbles over the ship that pop one by one. The last one trembles and turns red. The
+  badge on the left shows how the lungs fill up again.
+- **Coming up under a crab ship** pushes both apart, instead of making them jump.
+- **One move ends the other:** Space under water brings the ship up and into its shell, and Shift lets a tucked
+  turtle dive at once.
+
+### Concepts
+
+- **Layer and mask, switched during the game.** The *layer* is how others find the ship, the *mask* is what the ship
+  finds. Under water it is on no layer, so crabs sail through. Its mask keeps only `world`, so islands
+  still stop it.
+- **Pressed or held.** Going under is an *event*: it happens once, when the key goes down
+  (`_unhandled_input()`). Staying under is a *state*, so it is asked every frame (`Input.is_action_pressed()`).
+  Waiting for a "let go" event would go wrong if you let go of the key during a pause.
+- **A threshold against flickering.** Diving takes at least 25% air. Without that, an exhausted turtle
+  would go down and come up again many times a second.
+- **Asking the physics engine a question.** `intersect_shape()` tells which bodies are in a shape's way right now.
+  As long as there is one, the ship isn't solid yet and pushes it aside.
+- **`z_index`.** Decides what is drawn on top, no matter where a node is in the tree. Under water it is -1: below
+  coins and ships, but above the ocean (-100).
+
+### Key files
+
+- `scripts/components/dive.gd`: the air
+- `scenes/player/old_barnacle.gd`: `_on_dive_changed()`, `_make_room()`, `_read_controls()`
+- `scenes/player/air_meter.gd`: the bubbles
+
+### Before moving on, make sure you understand
+
+- Why the ship's layer *and* its mask change.
+- Why going under is an event, but staying under is asked every frame.
+- What would happen without `_make_room()`.
