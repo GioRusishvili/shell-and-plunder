@@ -37,6 +37,9 @@ var neighbours: Array[Node2D] = []
 @export_range(0.0, 1.0, 0.05) var approach_throttle: float = 1.0
 @export_range(0.0, 1.0, 0.05) var circle_throttle: float = 0.7
 @export_range(0.0, 1.0, 0.05) var attack_throttle: float = 0.8
+## After circling this long with loaded guns but no shot, swing round and circle the other
+## way. Without it, two ships can chase each other in the same circle forever.
+@export_range(0.5, 60.0, 0.5, "suffix:s") var patience: float = 4.0
 
 @export_group("Keeping apart")
 ## Starts steering away from neighbours closer than this.
@@ -65,6 +68,7 @@ var state: State = State.APPROACH
 
 var _circle_direction: int = 1  # +1: circle with the target on our left; -1: on our right
 var _lined_up_time: float = 0.0
+var _waiting_time: float = 0.0  # circling, loaded, but not getting a shot
 # The ship's cannons, for aiming. Handed over by the ship through set_cannons().
 var _shot_speed: float = 500.0
 var _shot_range: float = 400.0
@@ -90,7 +94,7 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 		return
 	var to_target: Vector2 = target.global_position - position
 	var to_aim: Vector2 = _aim_point(position, velocity) - position
-	_update_state(heading, to_target, to_aim)
+	_update_state(heading, to_target, to_aim, delta)
 
 	var desired_heading: float
 	match state:
@@ -114,7 +118,7 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 
 # Switches states. Each way in is stricter than the way out (hysteresis), which stops the
 # brain flickering between two states when the target sits right at the edge.
-func _update_state(heading: float, to_target: Vector2, to_aim: Vector2) -> void:
+func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: float) -> void:
 	var distance: float = to_target.length()
 	match state:
 		State.APPROACH:
@@ -128,6 +132,12 @@ func _update_state(heading: float, to_target: Vector2, to_aim: Vector2) -> void:
 			elif to_aim.length() < _shot_range * 0.9 and _is_loaded(facing):
 				state = State.ATTACK
 				_circle_direction = facing
+				_waiting_time = 0.0
+			elif _is_loaded(_circle_direction):
+				_waiting_time += delta
+				if _waiting_time >= patience:
+					_waiting_time = 0.0
+					_circle_direction = -_circle_direction
 		State.ATTACK:
 			if to_aim.length() > _shot_range or not _is_loaded(_circle_direction):
 				state = State.CIRCLE
