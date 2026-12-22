@@ -1681,3 +1681,55 @@ never uses the smoke to get away or the wind to dodge. The final tuning comes in
 - What happens when a save without a `[crew]` section is loaded.
 - Why the save holds `gale` and not the whole crew member.
 - Which part belongs to `CrewCard`, which to `CrewBoard` and which to `GameState`.
+
+---
+
+## Step 26: castaways (2026-12-22)
+
+### What was built
+
+- **`Castaway`** (`scenes/landmarks/castaway.tscn`): a new kind of landmark. A turtle jumps up and down
+  beside a fire and an SOS made of stones. Dock there, and the turtle climbs aboard.
+- **A goal on the map.** Smoke can be seen from anywhere, so this island is a **!** on the map from the
+  start of the run.
+- **Bringing them home.** Only docking in the harbour makes a crew member of the castaway, who takes an
+  empty place on the ship right away. Sinking or giving up strands them on another island.
+- **News in all the right places**: a line under the gold while someone is aboard, what giving up
+  would cost on the pause screen, and what became of the castaway in the summary.
+- **The crew board** shows who is still missing as a dark shape.
+- The crew is no longer free: everyone starts out stranded. The save remembers who was rescued.
+
+### Concepts
+
+- **A new kind of an old thing.** The island, the docking, the sign and the map already worked with any
+  `Landmark`. The castaway only overrides `visit()` and `get_symbol()`, and all of that came for free.
+- **Signals that carry something.** `came_aboard(member)` hands the crew member along. The camp tells the
+  `Archipelago`, which tells `main.gd`. Nobody has to go looking for who it was.
+- **Default values for parameters.** `generate(map_radius, castaway = null)`: leave out the second one, and
+  it is `null`. Everything that called `generate()` before still works.
+- **Undo by not doing.** `main.gd` remembers the passenger, and `GameState.rescue()` is only called at the
+  harbour. Sinking, giving up and closing the game need no code to take anybody away. The gold at
+  risk works the same way.
+- **A list of kinds.** Which island gets what used to be worked out from its number. Now a list is
+  made first and then followed, so a new kind is one more line.
+- **`pick_random()`** takes a random element of an array. It complains about an empty one, so ask
+  `is_empty()` first.
+
+### Measured
+
+- On 300 maps, every one that should have a castaway has one, about 13 seconds of full sail from home.
+- A bot that sails straight there and back brought someone home in 27 of 32 runs, in about a minute.
+  That may be too easy; see step 28.
+
+### Key files
+
+- `scenes/landmarks/castaway.gd`
+- `scenes/world/archipelago.gd`: `_list_kinds()`, `_make_landmark()`
+- `scenes/world/main.gd`: `_pick_castaway()`, `_on_castaway_came_aboard()`, `_on_came_home()`
+- `scripts/game_state.gd`: `rescue()`
+
+### Before moving on, make sure you understand
+
+- The way of `came_aboard` from the camp to the sign under the gold.
+- Why there is no code that takes the castaway away when the ship sinks.
+- What you would write to make a new kind of landmark.
