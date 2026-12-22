@@ -20,6 +20,14 @@ extends CanvasLayer
 @export var enemies: Node
 ## The islands, for the hint beside one where the ship can dock. Pick it in the Inspector.
 @export var archipelago: Archipelago
+## The badge shown for each crew member.
+@export var crew_badge_scene: PackedScene
+
+## How far above the middle of the ship the crew's shouts appear, in pixels on the screen.
+const SHOUT_HEIGHT: float = 95.0
+
+var _crew: Array[CrewAbility] = []
+var _crew_badges: Array[CrewBadge] = []
 
 @onready var _health_bar: HealthBar = $HealthBar
 @onready var _ships_sunk_label: Label = $ShipsSunkLabel
@@ -31,11 +39,13 @@ extends CanvasLayer
 @onready var _dock_prompt: DockPrompt = $DockPrompt
 @onready var _left_gauge: ReloadGauge = $Broadsides/LeftGauge
 @onready var _right_gauge: ReloadGauge = $Broadsides/RightGauge
+@onready var _crew_row: HBoxContainer = $CrewRow
+@onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
 @onready var _wave_cleared_sound: AudioStreamPlayer = $WaveClearedSound
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# The wind changes a little every frame, so the HUD simply reads it each frame.
 	if is_instance_valid(wind):
 		_wind_indicator.show_wind(wind.get_direction(), wind.strength)
@@ -43,6 +53,12 @@ func _process(_delta: float) -> void:
 		_left_gauge.show_reload(player.get_reload_progress(-1))
 		_right_gauge.show_reload(player.get_reload_progress(1))
 		_minimap.show_ships(player.global_position, player.rotation, _find_crabs())
+		# The canvas transform is what the camera does: it turns a spot in the world into one on
+		# the screen.
+		var on_screen: Vector2 = player.get_canvas_transform() * player.global_position
+		_crew_shout.follow(on_screen + Vector2.UP * SHOUT_HEIGHT, delta)
+	for i: int in _crew.size():
+		_crew_badges[i].show_progress(_crew[i].get_progress())
 	if is_instance_valid(waves):
 		_show_wave_status()
 	if is_instance_valid(archipelago):
@@ -52,6 +68,18 @@ func _process(_delta: float) -> void:
 ## Puts a new map in the corner. Called by the main scene once the islands are there.
 func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
+
+
+## Shows a badge for everyone aboard. `actions[i]` calls `crew[i]`.
+func show_crew(crew: Array[CrewAbility], actions: Array[StringName]) -> void:
+	_crew = crew
+	for i: int in crew.size():
+		var badge: CrewBadge = crew_badge_scene.instantiate() as CrewBadge
+		_crew_row.add_child(badge)
+		badge.show_member(crew[i].member, actions[i])
+		_crew_badges.append(badge)
+		crew[i].used.connect(_crew_shout.say.bind(crew[i].member))
+		crew[i].refused.connect(badge.shake)
 
 
 ## Shows the player's health. Called by the main scene whenever it changes.

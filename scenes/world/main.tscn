@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://bsb8n0tfdbxby" path="res://scenes/landmarks/shipwright.tscn" id="20_shipwright"]
 [ext_resource type="PackedScene" uid="uid://c0wy1ft65l7k0" path="res://scenes/landmarks/crab_fort.tscn" id="21_fort"]
 [ext_resource type="PackedScene" uid="uid://b4w81mcxuk1v" path="res://scenes/landmarks/harbour.tscn" id="22_harbour"]
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="23_member"]
+[ext_resource type="Resource" uid="uid://b8a0hbv1ilveh" path="res://data/crew/boomer.tres" id="24_boomer"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -30,6 +32,7 @@ hull_upgrade = ExtResource("12_hull")
 sails_upgrade = ExtResource("13_sails")
 reload_upgrade = ExtResource("14_reload")
 cannons_upgrade = ExtResource("15_cannons")
+crew = Array[ExtResource("23_member")]([ExtResource("24_boomer")])
 
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 

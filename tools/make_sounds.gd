@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_save("came_home", _make_came_home(), 0.7)
 	_save("shipwrecked", _make_shipwrecked(), 0.5)
 	_save("sea", _make_sea(), 0.6)
+	_save("load", _make_load(), 0.8)
 	quit()
 
 
@@ -160,6 +161,18 @@ func _make_sea() -> PackedFloat32Array:
 			foam_now = foam_now * sqrt(fade_in) + foam[i + SECONDS * RATE] * sqrt(1.0 - fade_in)
 		sound[i] = deep_now * (0.45 + 0.55 * roll) * 1.6 + foam_now * (0.08 + 0.5 * hiss * hiss) * 0.45
 	return sound
+
+
+# Cannonballs rolling in and two heavy iron clunks.
+func _make_load() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.6)
+	for i: int in 5:
+		_mix(sound, _tone(150.0 + 25.0 * i, 110.0, 0.05, 45.0), 0.035 * i, 0.5)
+	for at: float in [0.2, 0.32]:
+		_mix(sound, _tone(230.0, 90.0, 0.2, 20.0), at, 1.0)
+		_mix(sound, _bell(610.0, 0.2, 26.0), at, 0.5)
+		_mix(sound, _noise(0.05, 5000.0, 1500.0, 70.0), at, 0.8)
+	return _overdrive(sound, 1.4)
 
 
 func _silence(seconds: float) -> PackedFloat32Array:

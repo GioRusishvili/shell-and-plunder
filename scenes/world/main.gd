@@ -21,6 +21,10 @@ extends Node2D
 ## The shop upgrade that adds cannon damage.
 @export var cannons_upgrade: Upgrade
 
+@export_group("Crew")
+## Who is aboard, in the order of their keys. The ship has keys for two.
+@export var crew: Array[CrewMember] = []
+
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
 ## Barnacle sinks or the run is given up.
@@ -79,6 +83,9 @@ func _ready() -> void:
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
 	_apply_upgrades()
+	for member: CrewMember in crew:
+		_barnacle.take_aboard(member)
+	_hud.show_crew(_barnacle.get_crew(), OldBarnacle.CREW_ACTIONS)
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
 	_pause_menu.resume_requested.connect(_resume)

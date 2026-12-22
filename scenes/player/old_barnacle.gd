@@ -46,7 +46,11 @@ var is_sunk: bool = false
 ## True once the ship lies safe in the harbour: the controls stop working and nothing can hurt it.
 var is_moored: bool = false
 
+## The Input Map actions that call the crew, in the order they came aboard.
+const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
+
 var _sink_age: float = 0.0
+var _crew: Array[CrewAbility] = []
 
 @onready var _motor: ShipMotor = $ShipMotor
 @onready var _visuals: OldBarnacleVisuals = $Visuals
@@ -89,6 +93,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_sail_level(1)
 	elif event.is_action_pressed(&"sail_down"):
 		_change_sail_level(-1)
+	for i: int in mini(_crew.size(), CREW_ACTIONS.size()):
+		if event.is_action_pressed(CREW_ACTIONS[i]):
+			_crew[i].use()
 
 
 func _physics_process(delta: float) -> void:
@@ -166,6 +173,26 @@ func shorten_reload(seconds: float) -> void:
 func add_cannon_damage(amount: int) -> void:
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.damage += amount
+
+
+## Loads both broadsides at once.
+func load_cannons() -> void:
+	_left_battery.load_now()
+	_right_battery.load_now()
+
+
+## Takes a crew member aboard. The first one answers to `crew_1`, the second to `crew_2`.
+func take_aboard(member: CrewMember) -> void:
+	var ability: CrewAbility = member.ability_scene.instantiate() as CrewAbility
+	ability.member = member
+	ability.ship = self
+	add_child(ability)
+	_crew.append(ability)
+
+
+## The abilities of everyone aboard, in the order of their keys.
+func get_crew() -> Array[CrewAbility]:
+	return _crew
 
 
 ## Patches up the hull by `amount` health, up to the maximum.

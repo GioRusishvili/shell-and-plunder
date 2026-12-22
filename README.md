@@ -46,6 +46,8 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
   sails there to end the run with all your gold. If Old Barnacle sinks or you give up, a quarter
   of the run's gold is lost. The treasure from earlier runs is always safe.
+- Your **crew** helps when you call. **Boomer**, the gunner, loads both broadsides at once. The badge
+  beside the cannons shows when a crew member is ready again.
 - Three floating **practice barrels** near the start are there to try your aim on.
 
 ## Controls
@@ -58,6 +60,7 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
 | Fire left broadside | Q | LB / LT |
 | Fire right broadside | E | RB / RT |
 | Return to the cove (after a run) / give up (pause screen) | R | Back / Select |
+| Call a crew member | 1 / 2 | X / Y |
 | Pause | Esc | Start |
 | Sound on / off | M | |
 | In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
@@ -97,9 +100,9 @@ godot -e --path .     # open the editor
 ## Project layout
 
 ```
-scenes/    one folder per feature: cove, player, enemies, landmarks, projectiles, pickups, ui, world, effects
+scenes/    one folder per feature: cove, player, crew, enemies, landmarks, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
-data/      what things cost and do, as resource files (upgrades/)
+data/      what things cost and do, as resource files (upgrades/, crew/)
 assets/    sprites, audio, fonts (the sounds are made by tools/make_sounds.gd)
 tools/     editor/dev helpers, not part of the game
 docs/      devlog.md, the learning log for each development step

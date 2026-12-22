@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CrewMember" format=3 uid="uid://b8a0hbv1ilveh"]
+
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="1_member"]
+[ext_resource type="Texture2D" uid="uid://bxoqlnpnkpqru" path="res://assets/sprites/crew/boomer.svg" id="2_portrait"]
+[ext_resource type="PackedScene" uid="uid://biidi6isk7esr" path="res://scenes/crew/double_load.tscn" id="3_ability"]
+
+[resource]
+script = ExtResource("1_member")
+id = &"boomer"
+name = "Boomer"
+job = "Gunner"
+portrait = ExtResource("2_portrait")
+ability_name = "Double load"
+description = "Loads both broadsides at once."
+shout = "Fire again!"
+ability_scene = ExtResource("3_ability")

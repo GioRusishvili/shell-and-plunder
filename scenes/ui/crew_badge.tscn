@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://cx7bb1yha0jn8"]
+
+[ext_resource type="Script" uid="uid://durn51dmtdlm3" path="res://scenes/ui/crew_badge.gd" id="1_badge"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+
+[node name="CrewBadge" type="Control"]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 76.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_badge")
+
+[node name="KeyLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -18.0
+offset_top = -30.0
+offset_right = 18.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"KeyCap"
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1

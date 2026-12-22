@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cnajc4m7hacu0"]
+
+[ext_resource type="Script" uid="uid://b51bpirxd4lxf" path="res://scenes/ui/crew_shout.gd" id="1_shout"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+
+[node name="CrewShout" type="PanelContainer"]
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"Sign"
+script = ExtResource("1_shout")
+
+[node name="Line" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Face" type="TextureRect" parent="Line"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WordsLabel" type="Label" parent="Line"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Fire again!"
