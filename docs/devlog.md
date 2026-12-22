@@ -1472,3 +1472,54 @@ The bot learned to visit islands, storm forts, get repairs and turn for home whe
 - Why closing the window in the middle of a run costs exactly as much as sinking.
 - Why the harbour says no at the start of a run.
 - Where you would change how much is at risk.
+
+---
+
+## Step 22: Sound (2026-12-22)
+
+The first step of v0.4. The crew comes next, but the game was still silent.
+
+### What was built
+
+- **14 placeholder sounds**, made by code (`tools/make_sounds.gd`) the way the placeholder art is drawn
+  by code. To use a recording instead, replace the file in `assets/audio/` and keep its name.
+- **`EffectSound`** (`scripts/components/effect_sound.gd`): a sound with a place in the world. It sits in
+  the cannon smoke, the hit burst and the splash, so everything that uses those effects can be heard:
+  Old Barnacle, crabs, forts and barrels.
+- **`CoinSound`**: coins that come aboard quickly climb up a scale.
+- A seashell horn for each wave, a tune when it is cleared, and one for each ending of a run.
+- **M** switches all sound on or off, and the choice is saved.
+
+### Concepts
+
+- **What a sound is.** A list of numbers: where the loudspeaker is, 44100 times a second. A smooth
+  wave is a tone and random numbers are noise. A cannon is noise that quickly gets duller, plus a low
+  tone that falls.
+- **Three kinds of players.** `AudioStreamPlayer2D` has a place: far away is quieter, and left is left.
+  `AudioStreamPlayer` is the same everywhere, for the screen and the tunes. An `AudioStreamPolyphonic`
+  plays several sounds in one player, each at its own pitch.
+- **Buses** are like the sliders of a mixing desk (the Audio tab at the bottom of the editor). Every
+  player sends its sound to `Effects` or `Ambience`, and both run into `Master`. Muting `Master` mutes
+  everything. A **limiter** sits there too, so ten cannons at once don't distort.
+- **Never the same twice.** The same bang over and over sounds like a machine, so each one is up to 12%
+  higher or lower. Bigger bursts use the same file, slower and deeper.
+- **An effect must outlive its picture.** Smoke is gone after 0.6 s, but the bang takes 1.1 s. Removing
+  the node would cut the sound off, so the effect hides first and frees itself later.
+
+### Good to know
+
+Sounds that are still playing when the program quits make Godot print `ObjectDB instances were leaked
+at exit` and `resources still in use at exit`. It is harmless: the computer takes everything back anyway.
+
+### Key files
+
+- `tools/make_sounds.gd`: start with `_make_cannon()`
+- `scripts/components/effect_sound.gd`, `coin_sound.gd`
+- `scripts/game_state.gd`: `set_sound_on()`
+- `default_bus_layout.tres`: the mixing desk
+
+### Before moving on, make sure you understand
+
+- Which sounds have a place in the world, and which don't.
+- Why the cannon's sound is in the smoke and not in the ship.
+- What a bus is good for.
