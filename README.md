@@ -15,10 +15,11 @@ Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.3.0**, a roguelite loop in an archipelago that is new every run. Sail with
+**Current version: 0.4.0**, a roguelite loop in an archipelago that is new every run. Sail with
 momentum and a shifting wind, fight waves of crab navy ships, plunder islands, storm crab forts,
-and decide when to turn for home. Gold buys permanent upgrades at the home cove that carry you
-further next time. See the [devlog](docs/devlog.md) for how each step was built.
+and decide when to turn for home. Rescue stranded turtles, and they join your crew with abilities of
+their own. Gold buys permanent upgrades at the home cove that carry you further next time. See the
+[devlog](docs/devlog.md) for how each step was built.
 
 ## How to play
 
@@ -42,7 +43,9 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
   - a **shipwright**, who repairs half of your hull
   - a **crab fort**, which fires at you until you shoot it to pieces, and guards the most gold
   - a **castaway**: a turtle who wants to join your crew. Smoke marks the island with a **!** on the
-    map from the start. Take the turtle aboard and sail home, or the next wreck strands them again
+    map from the start. Crab ships lie at anchor around it and wake up when you come near, more of
+    them for each turtle you have already rescued. Take the castaway aboard and sail home: if you sink
+    or give up, the turtle is stranded again
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -52,7 +55,7 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
   **Crew**. They stand on deck, cheer at good news and duck when you are hit. At sea, the badges beside
   the cannons show when they are ready again:
   - **Boomer**, the gunner, loads both broadsides at once
-  - **Patch**, the carpenter, patches up 25 health over a few seconds
+  - **Patch**, the carpenter, patches up 20 health over a few seconds
   - **Gale**, the navigator, brings a strong wind from behind, whichever way you sail
   - **Misty**, the smoke maker, hides the ship in smoke: crabs and forts lose sight of you until it
     clears or you fire
@@ -101,7 +104,7 @@ godot -e --path .     # open the editor
 - **v0.2 (done):** enemy waves, gold drops, saving, and a home cove with an upgrade shop
 - **v0.3 (done):** a random archipelago with treasure, shipwrights and crab forts, a minimap, and
   a harbour to sail home to
-- **v0.4 (in progress):** sound, and turtle crew members with abilities, rescued from the islands
+- **v0.4 (done):** sound, and turtle crew members with abilities, rescued from the islands
 - **v0.5:** shell-tuck, dive and seagull enemies
 - **v0.6:** on-foot island raids
 
