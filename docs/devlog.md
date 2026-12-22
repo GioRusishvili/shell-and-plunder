@@ -1266,3 +1266,49 @@ island. The average over all runs looked fine. One run out of six showed it.
 - Why the feeler is a circle and not a line.
 - What would happen without `_side`.
 - When feelers are not enough, and you need real pathfinding.
+
+---
+
+## Step 18: The minimap (2026-12-22)
+
+### What was built
+
+- **`Minimap`** (`scenes/ui/minimap.tscn`): a round sea chart in the bottom-right corner with the
+  whole map on it. A green arrow is Old Barnacle, red dots are crab ships, and the pirate flag is
+  where the run began. The harbour will be there in step 21.
+- **Exploring**: every island is a "?" until the ship has been within 600 px of its shore. From then
+  on the map shows its real outline.
+- Crabs show up on the whole map, so the last one of a wave can't hide. A sinking crab disappears
+  from it at once.
+
+### Concepts
+
+- **From world to chart.** The world is 8,800 px wide, the chart 184. Multiply every position by
+  the same factor (`CHART_RADIUS / _map_radius`), add the chart's middle, and you have the spot on
+  the chart. A minimap is that one line, used for everything.
+- **Drawing or a second camera.** Godot can also film the world from high up with a `SubViewport`
+  and a second `Camera2D`. That shows the real picture, but tiny: the turtle would be 4 px long. A
+  chart drawn with symbols can show what matters, and leave out what you don't know yet.
+- **Knowing is part of the world.** `is_discovered` belongs to the island, not to the map on the
+  screen. The `Archipelago` decides it, the minimap only shows it. Docking can use it too.
+- **A widget that knows nothing about the game.** `show_map()` once, `show_ships()` every frame.
+  It is the split from step 3 again: what changes rarely is pushed, what changes all the time is
+  read.
+- **`limit_length()`** shortens a vector that is too long and leaves the others alone. It keeps a
+  ship past the edge of the map on the rim of the chart.
+- **A typed `Dictionary`** (`Dictionary[Island, PackedVector2Array]`) looks something up by a key.
+  Here it remembers the outline of each island, so it is worked out once and not 60 times a second.
+- **`draw_string()`** writes text inside `_draw()`. Text stands on its *baseline*, the line under
+  the letters, so centring it takes a small shift down.
+
+### Key files
+
+- `scenes/ui/minimap.gd`: `_to_chart()`, `_draw()`
+- `scenes/world/archipelago.gd`: `_physics_process()`
+- `scenes/ui/hud.gd`: `show_map()`, `_find_crabs()`
+
+### Before moving on, make sure you understand
+
+- How a position in the world becomes a position on the chart.
+- Why the island remembers that it was discovered, and not the minimap.
+- Why the map draws symbols and doesn't film the world.
