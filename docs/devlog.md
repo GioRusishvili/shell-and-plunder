@@ -1733,3 +1733,43 @@ never uses the smoke to get away or the wind to dodge. The final tuning comes in
 - The way of `came_aboard` from the camp to the sign under the gold.
 - Why there is no code that takes the castaway away when the ship sinks.
 - What you would write to make a new kind of landmark.
+
+---
+
+## Step 27: the crew on deck (2026-12-22)
+
+### What was built
+
+- **`DeckHand`** (`scripts/deck_hand.gd`): one little turtle on deck, seen from above, with a hat in its own
+  color. There is room for two crew members and a passenger beside the captain.
+- **Moods.** They look around, **cheer** at good news, **duck** when the ship is hit and **get busy** when
+  the captain calls them.
+- **Words.** After a beaten wave one of them says something, and a castaway says thank you.
+- **In the cove** they stand on deck as well, and cheer when someone comes aboard.
+
+### Concepts
+
+- **An object that isn't a node.** `DeckHand` extends `RefCounted`: no place in the scene tree, no
+  `_process()`, and it disappears by itself when nobody uses it any more. `OldBarnacleVisuals` keeps a list,
+  and calls `update()` and `draw()`. As child nodes they would always be drawn on top of the sail.
+- **`_init()`.** The function that runs on `DeckHand.new(member, spot)`. It gets what is in the brackets.
+- **A small state machine.** One `Mood` at a time, and a clock that brings back `CALM`. New news simply
+  replaces the old mood, so nobody ducks and cheers at once.
+- **Transforms on top of each other.** `ship * own` means: first place the turtle on the deck, then
+  do whatever the ship does. That is how the crew sways, kicks back and sinks along with it.
+- **`unbind(2)`.** `announced` sends a title and a detail, and `cheer()` takes nothing. `unbind(2)` drops
+  the last two arguments, so the signal can be connected directly.
+- **Out of step.** Each one starts its clock at a random time. With the same clock, they would move
+  like one turtle.
+
+### Key files
+
+- `scripts/deck_hand.gd`: `set_mood()`, `draw()`
+- `scenes/player/old_barnacle_visuals.gd`: `show_crew()`, `play_cheer()`, `play_work()`
+- `scenes/world/main.gd`: everything that calls `cheer()`
+
+### Before moving on, make sure you understand
+
+- Why `DeckHand` isn't a node, and who calls its `update()`.
+- What happens to a cheering turtle when a cannonball hits.
+- What `ship * own` does, and what you would see with only `own`.
