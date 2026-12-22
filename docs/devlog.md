@@ -1012,3 +1012,82 @@ The whole loop works: sail → sink → summary → cove → upgrade → sail ou
 - What is stored in `hull.tres`, and what is stored in the save file.
 - Why the two scenes hold each other's path rather than a `PackedScene`.
 - Why `GameState` checks the price although the button is already disabled.
+
+---
+
+## Step 14: Three more upgrades and the balance of v0.2 (2026-12-22)
+
+### What was built
+
+- **Three new upgrades**, each a `.tres` file with an icon in `data/upgrades/`:
+
+| Upgrade | Per level | Start → level 5 | Prices |
+|---|---|---|---|
+| Sturdier shell | +20 health | 100 → 200 | 30, 60, 100, 160, 230 |
+| Bigger sails | +15 px/s | 250 → 325 px/s | 40, 70, 110, 160, 220 |
+| Drilled crew | −0.22 s | 2.2 → 1.1 s | 30, 50, 80, 120, 170 |
+| Heavier cannonballs | +3 damage | 10 → 25 | 60, 110, 170, 240, 320 |
+
+- **Bigger sails improve everything about sailing.** `ShipMotor.add_speed()` raises acceleration,
+  braking and turning by the same share as the top speed.
+- **Crabs charge.** A crab that loses its patience now sails straight in, instead of turning
+  round as in step 10.
+- Version **0.2.0**.
+
+### Balance, by simulation
+
+Scripted players played whole careers: run, shop, run again, until everything was bought.
+
+- Without upgrades they reach waves 2 to 5, with everything waves 7 to 11. Waves never stop
+  growing, so even a maxed ship sinks in the end.
+- Buying everything took good players about 40 minutes of sailing: 12 long runs or 24 short ones.
+- The first version had two problems. Damage alone was worth 3 waves, so it became more
+  expensive. Reload alone was worth almost nothing, so it became stronger and cheaper. The
+  scripted players shoot once and drift off, so they probably underrate it.
+
+### Concepts
+
+- **The second time is cheap.** Hull health took a resource type, a shop, cards and saving. The
+  next three upgrades each needed a file, an icon, a method on the ship and one line in
+  `_apply_upgrades()`. When adding something is this easy, the structure fits.
+- **An upgrade must never feel worse.** Turn radius = speed ÷ turn rate. Raising only the speed
+  would have made every turn 30% wider. Scaling everything together makes turns a bit tighter
+  instead: 184 px without the upgrade, 161 px at level 5.
+- **Breakpoints.** A crab has 50 health. 10 damage needs 5 hits, 13 needs 4, 17 needs 3. At +2 per
+  level, the first level (12) would still need 5 hits: paid for, and no difference. Damage only
+  matters when it saves a whole hit.
+- **Two dials: strength and price.** Something too strong can be made weaker or more expensive. A
+  strong upgrade is fun, so damage kept its strength and the price went up.
+- **Test the far end too.** A maxed ship was so fast that it and the last crab circled each other
+  for minutes. Nobody would have seen that by testing a new game.
+
+### Key files
+
+- `data/upgrades/*.tres`: prices and strengths
+- `scripts/components/ship_motor.gd`: `add_speed()`
+- `scenes/player/old_barnacle.gd`: `add_max_health()`, `add_speed()`, `shorten_reload()`,
+  `add_cannon_damage()`
+- `scenes/world/main.gd`: `_apply_upgrades()`
+- `scripts/components/broadside_ai.gd`: `_is_charging`
+
+### Before moving on, make sure you understand
+
+- Everything you would have to add for a fifth upgrade.
+- Why `add_speed()` changes five values and not one.
+- Why +3 damage is worth buying at level 1 and +2 is not.
+
+---
+
+## v0.2 complete
+
+Steps 9 to 14 turned a single fight into a game that keeps going:
+
+- crabs that fight properly, in waves that grow,
+- gold to fetch, at some risk,
+- a treasure and upgrades that are saved,
+- a home cove to spend it in,
+- and a reason for one more run.
+
+New building blocks for later versions: the **`GameState`** autoload, **custom resources** for
+game data, **`LootDrop`** and **`PickupMagnet`** for anything worth plundering, and a
+**`WaveSpawner`** that knows nothing about the rest of the game.

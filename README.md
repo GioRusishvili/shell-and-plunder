@@ -8,21 +8,21 @@ broadsides with the **crab navy**, dodge the dive-bombing **seagull air force**,
 **frog pirates**, and someday face the **kraken**.
 
 **Run loop:** sail out → fight ships and raid islands → collect gold → eventually sink → keep
-part of the gold → buy permanent upgrades and new turtle crew at the **home cove** → sail
+your gold → buy permanent upgrades and new turtle crew at the **home cove** → sail
 out again, stronger.
 
 Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.1.0**, a playable sailing-and-combat prototype. Sail with momentum
-and a shifting wind, trade broadsides with crab navy ships, and see how many you can sink
-before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each step was built.
+**Current version: 0.2.0**, a small but complete roguelite loop. Sail with momentum and a
+shifting wind, fight waves of crab navy ships, plunder their gold, and spend it at the home
+cove on permanent upgrades that carry you further next time. See the [devlog](docs/devlog.md) for how each step was built.
 
 ## How to play
 
-- The game opens in your **home cove**. Spend gold there on permanent upgrades, then press
-  **Set sail!** to start a run.
+- The game opens in your **home cove**. Spend gold there on permanent upgrades (health, sailing
+  speed, reload time and cannon damage), then press **Set sail!** to start a run.
 - Raise the sails to pick up speed, and steer. Old Barnacle is big and heavy: it takes time
   to speed up, slow down and turn.
 - Cannons only fire **sideways**. Turn side-on to a target, then fire the left (Q) or right
@@ -78,7 +78,7 @@ godot -e --path .     # open the editor
 
 - **v0.1 (done):** sailing with momentum, wind, left/right broadsides, a crab ship enemy, HP
   and hit feedback, HUD, game over / restart / pause
-- **v0.2:** enemy waves, gold drops and an upgrade shop between runs
+- **v0.2 (done):** enemy waves, gold drops, saving, and a home cove with an upgrade shop
 - **v0.3:** a procedurally generated archipelago with islands to visit
 - **v0.4:** turtle crew members with abilities
 - **v0.5:** shell-tuck, dive and seagull enemies
