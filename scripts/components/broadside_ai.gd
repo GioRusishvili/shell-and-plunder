@@ -37,8 +37,8 @@ var neighbours: Array[Node2D] = []
 @export_range(0.0, 1.0, 0.05) var approach_throttle: float = 1.0
 @export_range(0.0, 1.0, 0.05) var circle_throttle: float = 0.7
 @export_range(0.0, 1.0, 0.05) var attack_throttle: float = 0.8
-## After circling this long with loaded guns but no shot, swing round and circle the other
-## way. Without it, two ships can chase each other in the same circle forever.
+## After circling this long with loaded guns but no shot, charge straight in until the
+## target is within circle_distance. Without it, two ships can circle each other forever.
 @export_range(0.5, 60.0, 0.5, "suffix:s") var patience: float = 4.0
 
 @export_group("Keeping apart")
@@ -69,6 +69,7 @@ var state: State = State.APPROACH
 var _circle_direction: int = 1  # +1: circle with the target on our left; -1: on our right
 var _lined_up_time: float = 0.0
 var _waiting_time: float = 0.0  # circling, loaded, but not getting a shot
+var _is_charging: bool = false  # approaching because it lost patience, so go in closer
 # The ship's cannons, for aiming. Handed over by the ship through set_cannons().
 var _shot_speed: float = 500.0
 var _shot_range: float = 400.0
@@ -122,8 +123,9 @@ func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: f
 	var distance: float = to_target.length()
 	match state:
 		State.APPROACH:
-			if distance < engage_distance:
+			if distance < (circle_distance if _is_charging else engage_distance):
 				state = State.CIRCLE
+				_is_charging = false
 				_circle_direction = _easier_circle_direction(heading, to_target)
 		State.CIRCLE:
 			var facing: int = _easier_circle_direction(heading, to_aim)
@@ -137,7 +139,8 @@ func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: f
 				_waiting_time += delta
 				if _waiting_time >= patience:
 					_waiting_time = 0.0
-					_circle_direction = -_circle_direction
+					_is_charging = true
+					state = State.APPROACH
 		State.ATTACK:
 			if to_aim.length() > _shot_range or not _is_loaded(_circle_direction):
 				state = State.CIRCLE
