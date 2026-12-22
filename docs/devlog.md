@@ -1205,3 +1205,64 @@ each other. A test that counted the stopped balls showed it: 0 of 12.
 - Why each island tries several spots, and what more or fewer tries would change.
 - What you would do to play the same map twice.
 - Why the current gets stronger little by little.
+
+---
+
+## Step 17: Smarter crabs (2026-12-22)
+
+### What was built
+
+- **`CourseFinder`** (`scripts/components/course_finder.gd`): give it the heading you want, and it
+  answers with the nearest one that isn't blocked by land.
+- **Crabs sail around islands.** With land between them and Old Barnacle, they hold their fire and
+  come round first.
+- **Coins always land in the water.** Before, 17% of the coins from a wreck beside a beach landed on
+  the sand.
+- **`OpenWater`** (`scripts/open_water.gd`): one small helper that answers "is this spot free of
+  land?". The wave spawner and the coins both ask it.
+
+With the ship parked right behind an island, measured over 10 runs of a minute:
+
+| | Before | After |
+|---|---|---|
+| Crab gets its first hit in | 6 to 50 s, and 3 of 10 never did | 7 to 11 s |
+| Time spent scraping along the shore | 44 to 98% | 0 to 5% |
+
+### Concepts
+
+- **`ShapeCast2D`** slides a shape along a line and tells what it would hit. A `RayCast2D` does the
+  same with a line that has no width, so it sees gaps a ship doesn't fit through. Here it is a circle
+  a bit wider than the crab.
+- **Feelers.** Try the wanted course. If it is blocked, try 12° to each side, then 24°, and so on.
+  The first clear one wins. The crab doesn't plan a route: it takes the best next bit, 60 times a
+  second, and that adds up to a route.
+- **Stay with your choice.** Once a crab goes round one side, it looks at that side first.
+  Otherwise it could change its mind in front of the island, again and again. The three states of
+  the brain use the same idea (hysteresis, step 6).
+- **Wishes in layers.** The state says where to go, the neighbours bend that course a little, and
+  the `CourseFinder` has the last word: land always wins.
+- **Pathfinding, and why not.** Godot also has a `NavigationAgent2D`, which plans the whole route
+  over a map of where ships can go. That is the right tool for mazes. Our islands are far apart and
+  round, so feelers are enough, and nothing has to be worked out when a new map is made.
+- **Sharing a question.** When a second place needed "is this open water?", the code moved into a
+  helper, so there is one answer to keep right.
+
+### A bug worth remembering
+
+At first, some crabs sailed into a beach and stayed there, nose against the sand. A cast **ignores
+what it starts inside of**. With the circle already touching the shore, the "am I touching land?"
+check never said yes, every course looked blocked, and "then turn round" pointed the crab at the
+island. The average over all runs looked fine. One run out of six showed it.
+
+### Key files
+
+- `scripts/components/course_finder.gd`: `find_heading()`, `_detours()`
+- `scripts/components/broadside_ai.gd`: `think()`, `_target_is_hidden`
+- `scripts/open_water.gd`
+- `scripts/components/loot_drop.gd`: `_find_landing()`
+
+### Before moving on, make sure you understand
+
+- Why the feeler is a circle and not a line.
+- What would happen without `_side`.
+- When feelers are not enough, and you need real pathfinding.
