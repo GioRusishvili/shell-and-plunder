@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://ds2tlvdbq3xgf"]
 
 [ext_resource type="Script" uid="uid://du3ow728mujry" path="res://scenes/effects/hit_burst.gd" id="1_burst"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://do1vfwhj3rg5g" path="res://assets/audio/hit.wav" id="s_hit"]
 
 [node name="HitBurst" type="Node2D"]
 script = ExtResource("1_burst")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_hit")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.15

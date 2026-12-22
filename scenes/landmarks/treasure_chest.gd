@@ -7,11 +7,13 @@ extends Landmark
 
 @onready var _visuals: TreasureChestVisuals = $Visuals
 @onready var _loot_drop: LootDrop = $LootDrop
+@onready var _open_sound: EffectSound = $OpenSound
 
 
 func visit() -> void:
 	is_used = true
 	_visuals.is_open = true
+	_open_sound.play_varied()
 	_loot_drop.gold = gold
 	_loot_drop.pickup_parent = pickup_parent
 	_loot_drop.throw(global_position, player.global_position)

@@ -24,6 +24,8 @@ signal go_home_requested
 @onready var _tip: Label = %Tip
 @onready var _treasure: GoldCounter = %Treasure
 @onready var _go_home_key: Label = %GoHomeKey
+@onready var _came_home_sound: AudioStreamPlayer = $CameHomeSound
+@onready var _shipwrecked_sound: AudioStreamPlayer = $ShipwreckedSound
 
 
 func _ready() -> void:
@@ -37,9 +39,11 @@ func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, go
 	if came_home:
 		_title.text = "Home safe!"
 		_subtitle.text = "Old Barnacle is back at the pier... and fell fast asleep."
+		_came_home_sound.play()
 	else:
 		_title.text = "Shipwrecked!"
 		_subtitle.text = "Old Barnacle sank to the sea floor... and fell fast asleep."
+		_shipwrecked_sound.play()
 	_wave.text = str(wave)
 	_ships.text = str(ships_sunk)
 	_time.text = _format_time(seconds_afloat)

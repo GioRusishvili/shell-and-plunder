@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bihwplfmhtl4r" path="res://scenes/landmarks/treasure_chest_visuals.gd" id="2_visuals"]
 [ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="3_loot"]
 [ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="4_coin"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://kjpllyfahine" path="res://assets/audio/treasure.wav" id="s_treasure"]
 
 [node name="TreasureChest" type="Node2D"]
 script = ExtResource("1_chest")
@@ -15,3 +17,11 @@ script = ExtResource("2_visuals")
 script = ExtResource("3_loot")
 coin_scene = ExtResource("4_coin")
 coin_count = 8
+
+[node name="OpenSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_treasure")
+volume_db = -4.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.0

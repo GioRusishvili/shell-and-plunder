@@ -12,6 +12,10 @@
 [ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="10_burst"]
 [ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="11_splash"]
 [ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="12_magnet"]
+[ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="s_coin"]
+[ext_resource type="Script" uid="uid://cyylayolb3i1v" path="res://scripts/components/coin_sound.gd" id="s_coinscript"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://dtyr7vgaxwtbv" path="res://assets/audio/sail.wav" id="s_sail"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
@@ -78,3 +82,17 @@ script = ExtResource("8_health")
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("9_flash")
 target = NodePath("../Visuals")
+
+[node name="SailSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_sail")
+volume_db = -6.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.1
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0
+bus = &"Effects"
+script = ExtResource("s_coinscript")
+coin_stream = ExtResource("s_coin")

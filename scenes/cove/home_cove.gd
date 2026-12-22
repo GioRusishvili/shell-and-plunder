@@ -16,6 +16,8 @@ var _cards: Array[UpgradeCard] = []
 @onready var _gold_counter: GoldCounter = %GoldCounter
 @onready var _card_list: VBoxContainer = %CardList
 @onready var _set_sail_button: Button = %SetSailButton
+@onready var _tick_sound: AudioStreamPlayer = $TickSound
+@onready var _buy_sound: AudioStreamPlayer = $BuySound
 
 
 func _ready() -> void:
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_set_sail_button.pressed.connect(_on_set_sail_pressed)
 	# Keyboards and gamepads need a starting point: the button that has the focus.
 	_set_sail_button.grab_focus()
+	# From here on, a tick for every move from button to button.
+	get_viewport().gui_focus_changed.connect(_tick_sound.play.unbind(1))
 
 
 # Every purchase changes the gold, and with it what else can be bought, so show it all again.
@@ -43,6 +47,7 @@ func _refresh() -> void:
 
 func _on_buy_requested(upgrade: Upgrade) -> void:
 	if GameState.buy_upgrade(upgrade):
+		_buy_sound.play()
 		_refresh()
 
 

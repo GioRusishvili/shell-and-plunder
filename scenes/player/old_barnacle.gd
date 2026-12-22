@@ -57,6 +57,8 @@ var _sink_age: float = 0.0
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _pickup_magnet: PickupMagnet = $PickupMagnet
 @onready var _hull_shape: CollisionShape2D = $HullShape
+@onready var _sail_sound: EffectSound = $SailSound
+@onready var _coin_sound: CoinSound = $CoinSound
 
 
 func _ready() -> void:
@@ -75,6 +77,7 @@ func _ready() -> void:
 	_health.health_changed.connect(health_changed.emit)
 	_health.died.connect(_on_died)
 	_pickup_magnet.gold_collected.connect(gold_collected.emit)
+	_pickup_magnet.gold_collected.connect(_coin_sound.ring.unbind(1))  # it needs no amount
 
 
 # Raising or lowering the sails is a one-off event, so it is handled here instead
@@ -198,6 +201,7 @@ func _change_sail_level(step: int) -> void:
 	if new_level == sail_level:
 		return
 	sail_level = new_level
+	_sail_sound.play_varied(1.15 if step > 0 else 0.85)
 	_visuals.set_sail_level(sail_level, sail_throttles.size())
 	sail_level_changed.emit(sail_level, sail_throttles.size())
 

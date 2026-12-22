@@ -17,6 +17,10 @@ run/main_scene="res://scenes/cove/home_cove.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+general/2d_panning_strength=1.5
+
 [autoload]
 
 GameState="*res://scripts/game_state.gd"

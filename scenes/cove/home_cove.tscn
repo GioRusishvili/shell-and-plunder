@@ -12,6 +12,8 @@
 [ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="10_sails"]
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
+[ext_resource type="AudioStream" uid="uid://mrwdrt71str6" path="res://assets/audio/buy.wav" id="s_buy"]
+[ext_resource type="AudioStream" uid="uid://babl6ffgjpnkr" path="res://assets/audio/tick.wav" id="s_tick"]
 
 [node name="HomeCove" type="Node2D"]
 script = ExtResource("1_cove")
@@ -111,3 +113,13 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="TickSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_tick")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="BuySound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_buy")
+volume_db = -4.0
+bus = &"Effects"

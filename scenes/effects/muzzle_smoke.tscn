@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://c3nhh1sacqk4x"]
 
 [ext_resource type="Script" uid="uid://ctbdmqri312f6" path="res://scenes/effects/muzzle_smoke.gd" id="1_smoke"]
+[ext_resource type="AudioStream" uid="uid://bprowfficrj6d" path="res://assets/audio/cannon.wav" id="s_cannon"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
 
 [node name="MuzzleSmoke" type="Node2D"]
 script = ExtResource("1_smoke")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_cannon")
+volume_db = -6.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.12

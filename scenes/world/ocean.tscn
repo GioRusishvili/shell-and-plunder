@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://dk2r3olho4cyh" path="res://scenes/world/ocean.gdshader" id="1_shader"]
 [ext_resource type="Script" uid="uid://c8s14p5f3xqt4" path="res://scenes/world/ocean.gd" id="2_ocean"]
+[ext_resource type="AudioStream" uid="uid://2hw1ykiyb4qb" path="res://assets/audio/sea.wav" id="s_sea"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ocean"]
 resource_local_to_scene = true
@@ -12,3 +13,9 @@ z_index = -100
 material = SubResource("ShaderMaterial_ocean")
 script = ExtResource("2_ocean")
 polygon = PackedVector2Array(-32768, -32768, 32768, -32768, 32768, 32768, -32768, 32768)
+
+[node name="SeaSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_sea")
+volume_db = -11.0
+autoplay = true
+bus = &"Ambience"

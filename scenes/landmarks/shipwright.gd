@@ -5,6 +5,8 @@ extends Landmark
 ## How much gets repaired, as a share of the ship's full health.
 @export_range(0.0, 1.0, 0.05) var repair_share: float = 0.5
 
+@onready var _repair_sound: EffectSound = $RepairSound
+
 
 # Coming here with a whole ship would waste the only repair, so that doesn't count as a visit.
 func can_visit() -> bool:
@@ -13,6 +15,7 @@ func can_visit() -> bool:
 
 func visit() -> void:
 	is_used = true
+	_repair_sound.play_varied()
 	var health_before: int = player.get_health()
 	player.repair(ceili(player.get_max_health() * repair_share))
 	announced.emit("Good as new!", "Hull repaired: +%d" % (player.get_health() - health_before))

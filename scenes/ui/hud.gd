@@ -31,6 +31,8 @@ extends CanvasLayer
 @onready var _dock_prompt: DockPrompt = $DockPrompt
 @onready var _left_gauge: ReloadGauge = $Broadsides/LeftGauge
 @onready var _right_gauge: ReloadGauge = $Broadsides/RightGauge
+@onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
+@onready var _wave_cleared_sound: AudioStreamPlayer = $WaveClearedSound
 
 
 func _process(_delta: float) -> void:
@@ -71,12 +73,14 @@ func show_gold(amount: int) -> void:
 func show_wave_started(number: int, crab_count: int) -> void:
 	var ships: String = "1 crab ship" if crab_count == 1 else "%d crab ships" % crab_count
 	_wave_banner.announce("Wave %d" % number, ships)
+	_wave_started_sound.play()
 
 
 ## Announces that a wave is beaten, and how much the crew repaired.
 func show_wave_cleared(number: int, repaired: int) -> void:
 	var detail: String = "Hull repaired: +%d" % repaired if repaired > 0 else "The sea is calm..."
 	_wave_banner.announce("Wave %d cleared!" % number, detail)
+	_wave_cleared_sound.play()
 
 
 ## Shows news in the middle of the screen: a title and a line under it.

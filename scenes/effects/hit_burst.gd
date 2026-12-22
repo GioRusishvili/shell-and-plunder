@@ -28,8 +28,13 @@ const FLASH_TIME: float = 0.12
 var _age: float = 0.0
 var _splinters: Array[Splinter] = []
 
+@onready var _sound: EffectSound = $Sound
+
 
 func _ready() -> void:
+	# The bigger the burst, the deeper and louder.
+	_sound.volume_db += linear_to_db(sqrt(power))
+	_sound.play_varied(1.0 / sqrt(power))
 	for i: int in splinter_count:
 		var splinter: Splinter = Splinter.new()
 		var angle: float = randf() * TAU
@@ -47,7 +52,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if _age >= duration:
-		queue_free()
+		hide()  # nothing left to see, but the sound may still be going
+		if _age >= _sound.get_play_time():
+			queue_free()
 		return
 	queue_redraw()
 

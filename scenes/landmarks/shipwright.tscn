@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cov7e80wad7jf" path="res://scenes/landmarks/shipwright.gd" id="1_shipwright"]
 [ext_resource type="Script" uid="uid://bxidaodjd67sn" path="res://scenes/landmarks/shipwright_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://bih4slrvh8yik" path="res://assets/audio/repair.wav" id="s_repair"]
 
 [node name="Shipwright" type="Node2D"]
 script = ExtResource("1_shipwright")
@@ -12,3 +14,11 @@ script = ExtResource("2_visuals")
 
 [node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
 rect = Rect2(-120, -120, 240, 240)
+
+[node name="RepairSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_repair")
+volume_db = -2.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.0

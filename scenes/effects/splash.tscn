@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://bea57v86yraxm"]
 
 [ext_resource type="Script" uid="uid://cjjgmo5wni5vx" path="res://scenes/effects/splash.gd" id="1_splash"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://bsevc60qb7dsi" path="res://assets/audio/splash.wav" id="s_splash"]
 
 [node name="Splash" type="Node2D"]
 script = ExtResource("1_splash")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_splash")
+volume_db = -8.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.15

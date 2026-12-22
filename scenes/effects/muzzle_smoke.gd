@@ -13,8 +13,11 @@ const SMOKE_COLOR: Color = Color(0.93, 0.93, 0.9)
 var _age: float = 0.0
 var _puffs: Array[Vector3] = []  # per puff: x = direction offset, y = speed, z = size
 
+@onready var _sound: EffectSound = $Sound
+
 
 func _ready() -> void:
+	_sound.play_varied()
 	for i: int in 3:
 		_puffs.append(Vector3(randf_range(-0.5, 0.5), randf_range(0.5, 1.0), randf_range(6.0, 10.0)))
 
@@ -22,7 +25,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if _age >= duration:
-		queue_free()
+		hide()  # nothing left to see, but the sound may still be going
+		if _age >= _sound.get_play_time():
+			queue_free()
 		return
 	queue_redraw()
 

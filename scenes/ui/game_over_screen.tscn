@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://3loc15tmsuhr" path="res://scenes/ui/game_over_screen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="3_gold"]
+[ext_resource type="AudioStream" uid="uid://c8b358jr2bcd0" path="res://assets/audio/came_home.wav" id="s_came_home"]
+[ext_resource type="AudioStream" uid="uid://c3xqldqlhyw7g" path="res://assets/audio/shipwrecked.wav" id="s_shipwrecked"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 layer = 10
@@ -167,3 +169,13 @@ horizontal_alignment = 1
 [node name="GoHomeText" type="Label" parent="Screen/Panel/Content/Hints"]
 layout_mode = 2
 text = "Back to the home cove"
+
+[node name="CameHomeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_came_home")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="ShipwreckedSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_shipwrecked")
+volume_db = -6.0
+bus = &"Effects"

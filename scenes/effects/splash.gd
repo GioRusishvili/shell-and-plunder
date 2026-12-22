@@ -9,11 +9,17 @@ extends Node2D
 @export_range(1.0, 200.0, 1.0, "suffix:px") var ring_radius: float = 34.0
 @export_range(0, 32, 1) var droplet_count: int = 7
 
+## The ring of a cannonball's splash. The sound is made for this size.
+const USUAL_RING: float = 34.0
+
 var _age: float = 0.0
 var _droplet_angles: PackedFloat32Array = []
 
+@onready var _sound: EffectSound = $Sound
+
 
 func _ready() -> void:
+	_sound.play_varied(sqrt(USUAL_RING / ring_radius))  # a big splash sounds deeper
 	for i: int in droplet_count:
 		_droplet_angles.append(TAU * i / droplet_count + randf_range(-0.3, 0.3))
 
@@ -21,7 +27,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if _age >= duration:
-		queue_free()
+		hide()  # nothing left to see, but the sound may still be going
+		if _age >= _sound.get_play_time():
+			queue_free()
 		return
 	queue_redraw()
 
