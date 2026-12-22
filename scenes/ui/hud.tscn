@@ -50,6 +50,29 @@ offset_top = 112.0
 offset_right = 178.0
 offset_bottom = 152.0
 
+[node name="Passenger" type="HBoxContainer" parent="."]
+visible = false
+offset_left = 16.0
+offset_top = 158.0
+offset_right = 256.0
+offset_bottom = 202.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Face" type="TextureRect" parent="Passenger"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WordsLabel" type="Label" parent="Passenger"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Bring Boomer home!"
+
 [node name="WaveLabel" type="Label" parent="."]
 anchors_preset = 5
 anchor_left = 0.5

@@ -22,6 +22,9 @@ signal go_home_requested
 @onready var _lost_label: Label = %LostLabel
 @onready var _lost: Label = %LostValue
 @onready var _tip: Label = %Tip
+@onready var _crew_news: HBoxContainer = %CrewNews
+@onready var _crew_news_face: TextureRect = %CrewNewsFace
+@onready var _crew_news_label: Label = %CrewNewsLabel
 @onready var _treasure: GoldCounter = %Treasure
 @onready var _go_home_key: Label = %GoHomeKey
 @onready var _came_home_sound: AudioStreamPlayer = $CameHomeSound
@@ -61,6 +64,13 @@ func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, go
 	if treasure > treasure_before:
 		# tween_method() calls a function with every value on the way, so the number counts up.
 		tween.tween_method(_treasure.show_gold, treasure_before, treasure, count_time)
+
+
+## Adds what became of the castaway who was aboard. Call it before open().
+func show_crew_news(member: CrewMember, came_home: bool) -> void:
+	_crew_news_face.texture = member.portrait
+	_crew_news_label.text = ("%s joins your crew!" if came_home else "%s swam to another island.") % member.name
+	_crew_news.show()
 
 
 func _unhandled_input(event: InputEvent) -> void:

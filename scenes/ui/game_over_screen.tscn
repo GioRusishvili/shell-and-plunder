@@ -131,6 +131,26 @@ theme_override_font_sizes/font_size = 24
 text = "-0"
 horizontal_alignment = 2
 
+[node name="CrewNews" type="HBoxContainer" parent="Screen/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CrewNewsFace" type="TextureRect" parent="Screen/Panel/Content/CrewNews"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CrewNewsLabel" type="Label" parent="Screen/Panel/Content/CrewNews"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Boomer joins your crew!"
+
 [node name="Divider" type="HSeparator" parent="Screen/Panel/Content"]
 layout_mode = 2
 

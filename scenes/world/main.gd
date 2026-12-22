@@ -61,6 +61,8 @@ var time_afloat: float = 0.0
 
 var _game_over: bool = false
 var _came_home: bool = false
+# The castaway who was picked up on this run, or null.
+var _passenger: CrewMember
 # How much of this run's gold is already in the treasure.
 var _gold_banked: int = 0
 
@@ -78,7 +80,8 @@ var _gold_banked: int = 0
 
 func _ready() -> void:
 	# The size of the map is set in one place. Everyone who needs it gets it from here.
-	_archipelago.generate(map_radius)
+	var castaway: CrewMember = _pick_castaway()
+	_archipelago.generate(map_radius, castaway)
 	_sea_current.radius = map_radius
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
@@ -103,9 +106,22 @@ func _ready() -> void:
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_archipelago.announced.connect(_hud.announce)
 	_archipelago.came_home.connect(_on_came_home)
+	_archipelago.castaway_came_aboard.connect(_on_castaway_came_aboard)
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
+	if castaway != null:
+		_hud.announce("Smoke on the horizon!", "Someone is stranded: look for the ! on your map")
+
+
+# Every run, someone who isn't in the crew yet is stranded on an island. Null when nobody is
+# missing any more.
+func _pick_castaway() -> CrewMember:
+	var missing: Array[CrewMember] = []
+	for member: CrewMember in roster.members:
+		if not GameState.is_rescued(member.id):
+			missing.append(member)
+	return null if missing.is_empty() else missing.pick_random()
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only
@@ -135,7 +151,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not _game_over:
 		get_viewport().set_input_as_handled()
 		get_tree().paused = true
-		_pause_menu.open(gold - _gold_banked)
+		_pause_menu.open(gold - _gold_banked, _passenger)
 
 
 func _resume() -> void:
@@ -195,8 +211,17 @@ func _on_came_home() -> void:
 		return  # sank in the very moment of docking
 	_came_home = true
 	_bank_gold()
+	if _passenger != null:
+		GameState.rescue(_passenger.id)
 	_barnacle.moor()
 	_end_run(came_home_delay)
+
+
+# Being aboard isn't enough: only coming home counts. Whatever else ends the run, nothing was
+# saved yet, so the castaway is simply stranded again.
+func _on_castaway_came_aboard(member: CrewMember) -> void:
+	_passenger = member
+	_hud.show_passenger(member)
 
 
 func _end_run(delay: float) -> void:
@@ -208,6 +233,8 @@ func _end_run(delay: float) -> void:
 
 
 func _show_game_over() -> void:
+	if _passenger != null:
+		_game_over_screen.show_crew_news(_passenger, _came_home)
 	_game_over_screen.open(_came_home, _waves.wave, ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
 
 

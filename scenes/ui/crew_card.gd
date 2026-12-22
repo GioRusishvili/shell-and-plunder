@@ -25,6 +25,15 @@ func _ready() -> void:
 	_button.pressed.connect(chosen.emit.bind(member))
 
 
+## Shows that this one still has to be found and brought home.
+func show_stranded() -> void:
+	_portrait.modulate = Color(Palette.INK, 0.6)  # only a dark shape
+	_description.text = "Stranded! Find %s and sail home." % member.name
+	_key.hide()
+	_button.text = "Stranded"
+	_button.disabled = true
+
+
 ## Shows which place on the ship this one has (-1 = ashore), and whether there is room.
 func show_place(place: int, has_room: bool) -> void:
 	var is_aboard: bool = place >= 0

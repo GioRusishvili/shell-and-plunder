@@ -30,9 +30,14 @@ func _ready() -> void:
 	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
-## `gold_at_risk` is what giving up the run now would cost.
-func open(gold_at_risk: int) -> void:
-	_go_home_text.text = "Give up the run (lose %d gold)" % gold_at_risk if gold_at_risk > 0 else "Give up the run"
+## `gold_at_risk` and `passenger` are what giving up the run now would cost. No passenger is null.
+func open(gold_at_risk: int, passenger: CrewMember) -> void:
+	var losses: PackedStringArray = PackedStringArray()
+	if gold_at_risk > 0:
+		losses.append("%d gold" % gold_at_risk)
+	if passenger != null:
+		losses.append(passenger.name)
+	_go_home_text.text = "Give up the run" if losses.is_empty() else "Give up the run (lose %s)" % " and ".join(losses)
 	show()
 
 

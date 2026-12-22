@@ -39,6 +39,9 @@ var _crew_badges: Array[CrewBadge] = []
 @onready var _dock_prompt: DockPrompt = $DockPrompt
 @onready var _left_gauge: ReloadGauge = $Broadsides/LeftGauge
 @onready var _right_gauge: ReloadGauge = $Broadsides/RightGauge
+@onready var _passenger: HBoxContainer = $Passenger
+@onready var _passenger_face: TextureRect = $Passenger/Face
+@onready var _passenger_label: Label = $Passenger/WordsLabel
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
@@ -68,6 +71,13 @@ func _process(delta: float) -> void:
 ## Puts a new map in the corner. Called by the main scene once the islands are there.
 func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
+
+
+## Shows who has to be brought home.
+func show_passenger(member: CrewMember) -> void:
+	_passenger_face.texture = member.portrait
+	_passenger_label.text = "Bring %s home!" % member.name
+	_passenger.show()
 
 
 ## Shows a badge for everyone aboard.

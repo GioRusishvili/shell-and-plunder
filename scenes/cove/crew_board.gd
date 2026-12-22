@@ -1,6 +1,7 @@
 class_name CrewBoard
 extends VBoxContainer
-## The list in the cove where you choose who sails with you: a card for every crew member.
+## The list in the cove where you choose who sails with you: a card for every crew member, also for
+## those who are still stranded somewhere.
 ##
 ## The ship has a fixed number of places, each with its own key. Whoever goes ashore leaves an
 ## empty place, and the next one to come aboard takes it. So nobody else changes keys.
@@ -30,7 +31,10 @@ func show_roster(roster: CrewRoster) -> void:
 func _refresh() -> void:
 	var has_room: bool = _find_free_place() >= 0
 	for card: CrewCard in _cards:
-		card.show_place(GameState.get_crew_place(card.member.id), has_room)
+		if GameState.is_rescued(card.member.id):
+			card.show_place(GameState.get_crew_place(card.member.id), has_room)
+		else:
+			card.show_stranded()
 
 
 # The first empty place, or -1. A place taken by somebody the game doesn't know counts as empty,

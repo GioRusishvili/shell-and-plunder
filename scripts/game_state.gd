@@ -21,6 +21,8 @@ var is_sound_on: bool = true
 var _upgrade_levels: Dictionary[StringName, int] = {}
 # Who has which place on the ship, by CrewMember.id. An empty id is an empty place.
 var _crew_ids: Array[StringName] = []
+# Everyone who was brought home, by CrewMember.id. The others are still stranded somewhere.
+var _rescued_ids: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -63,6 +65,23 @@ func buy_upgrade(upgrade: Upgrade) -> bool:
 	return true
 
 
+## Whether this crew member has been brought home.
+func is_rescued(id: StringName) -> bool:
+	return _rescued_ids.has(id)
+
+
+## Someone was brought home and joins the crew for good. If there is an empty place on the ship,
+## the new member takes it right away.
+func rescue(id: StringName) -> void:
+	if is_rescued(id):
+		return
+	_rescued_ids.append(id)
+	var free_place: int = get_crew_place(&"")
+	if free_place >= 0:
+		_crew_ids[free_place] = id
+	_save()
+
+
 ## The id of whoever has this place on the ship, or an empty one.
 func get_crew_id(place: int) -> StringName:
 	return _crew_ids[place]
@@ -103,10 +122,16 @@ func _load() -> void:
 			var level: Variant = file.get_value("upgrades", id)
 			if level is int:
 				_upgrade_levels[StringName(id)] = maxi(level, 0)
-	# Saves from before there was a crew have no such section: then every place stays empty.
+	# Saves from before there was a crew have no such section: then nobody is rescued yet.
+	var rescued: Variant = file.get_value("crew", "rescued", [])
+	if rescued is Array:
+		for id: Variant in rescued:
+			if id is String and not is_rescued(StringName(id)):
+				_rescued_ids.append(StringName(id))
 	for place: int in CREW_PLACES:
 		var id: Variant = file.get_value("crew", _crew_key(place), "")
-		if id is String and get_crew_place(StringName(id)) < 0:  # nobody can be in two places
+		# Only who was rescued can sail along, and nobody can be in two places.
+		if id is String and is_rescued(StringName(id)) and get_crew_place(StringName(id)) < 0:
 			_crew_ids[place] = StringName(id)
 
 
@@ -115,6 +140,10 @@ func _save() -> void:
 	file.set_value("treasure", "gold", gold)
 	for id: StringName in _upgrade_levels:
 		file.set_value("upgrades", id, _upgrade_levels[id])
+	var rescued: Array = []  # without a type, the file simply says ["boomer", "gale"]
+	for id: StringName in _rescued_ids:
+		rescued.append(String(id))
+	file.set_value("crew", "rescued", rescued)
 	for place: int in CREW_PLACES:
 		file.set_value("crew", _crew_key(place), String(_crew_ids[place]))
 	file.set_value("settings", "sound", is_sound_on)

@@ -41,13 +41,15 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
   - a **treasure chest**, with more gold the farther it is from the start
   - a **shipwright**, who repairs half of your hull
   - a **crab fort**, which fires at you until you shoot it to pieces, and guards the most gold
+  - a **castaway**: a turtle who wants to join your crew. Smoke marks the island with a **!** on the
+    map from the start. Take the turtle aboard and sail home, or the next wreck strands them again
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
   sails there to end the run with all your gold. If Old Barnacle sinks or you give up, a quarter
   of the run's gold is lost. The treasure from earlier runs is always safe.
-- Your **crew** helps when you call. Choose two turtles in the cove, under **Crew**. At sea, the badges
-  beside the cannons show when they are ready again:
+- Your **crew** helps when you call. Of everyone you have brought home, choose two in the cove, under
+  **Crew**. At sea, the badges beside the cannons show when they are ready again:
   - **Boomer**, the gunner, loads both broadsides at once
   - **Patch**, the carpenter, patches up 25 health over a few seconds
   - **Gale**, the navigator, brings a strong wind from behind, whichever way you sail
