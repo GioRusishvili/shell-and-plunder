@@ -2095,3 +2095,70 @@ outran it, and then the shell trick didn't work either. But the screen is much w
 - Why the flock decides who attacks, and not the gulls themselves.
 - What `mini(1 + (wave - first_wave) / waves_per_gull, max_gulls)` gives for wave 6.
 - Why 3 hits in 12 can be wrong although it was really measured.
+
+---
+
+## Step 34: balance and version 0.5.0 (2026-12-22)
+
+### What was built
+
+- **A price for every dive.** Even the shortest one costs half of the air, and the lungs take 12 seconds to fill instead
+  of 8. One long dive still lasts 4 seconds.
+- **Seagulls aim along your curve.** They used to aim straight ahead, whatever the helm was doing.
+- **Version 0.5.0**: two ways to defend yourself, and an enemy that asks for them.
+
+### Measured, not guessed
+
+The test bot learned to hide, to dive, to turn away from gulls and to shoot dizzy ones. It played with a ship like the
+owner's (hull 4, reload 3, sails 3, cannons 4), 12 runs each:
+
+| How it plays | Wave reached | Gold |
+|---|---|---|
+| v0.4, without gulls | 7.0 | 237 |
+| ignores everything new | 6.1 | 184 |
+| only hides | 7.2 | 261 |
+| only dives, before (3 of 12 stopped after 12 minutes, still afloat) | 10.2 | 453 |
+| only dives, now | 8.2 | 317 |
+| hides and dives | 8.4 | 363 |
+
+**The dive was far too good.** The bot didn't dive for four seconds. It ducked under every volley for about two
+thirds of a second, spent 8% of its time under water and got three waves further. A dive that must last at least a second
+didn't help, and a small price (a quarter of the air) hardly did. Half of the air did.
+
+**The gulls could be ignored.** In a fight, ships sail in circles. Hits in 144 attacks on a ship in a circle:
+
+| Reaction | Aim straight ahead | Aim along the curve |
+|---|---|---|
+| go on in the circle | 1 | 135 |
+| let go of the helm | not measured | 15 |
+| steer the other way | not measured | 5 |
+
+Turning away from a straight course still works every time (0 of 72).
+
+**Checked, and left alone:** the shell's rest of 8 seconds (5 and 6 made no difference), the gulls' 15 gold, and the
+guards. With seven of them, and Patch and Boomer aboard, the bot brought the last castaway home in 6 of 8 runs when it
+played well, and in 3 of 8 when it played carelessly. A beginner hardly notices the gulls (wave 3.0 instead of 3.2).
+
+### Concepts
+
+- **Dominant strategy.** If one way of playing beats all the others, the others might as well not be there. That is the
+  first thing to look for when balancing, and a bot finds it quickly, because it doesn't care whether it is fun.
+- **Price, not ban.** The short dive still works. But it now costs something, so *when* to use it is a decision.
+- **Choose what you measure.** Whole runs take long and vary a lot. A fixed test (always wave 6, damage taken per crab
+  sunk) gave a clear answer in less than half the time. Whole runs came last, to confirm it.
+- **Moving in a circle.** A ship that turns steadily ends up in the direction of *half* the turn. Turn 90 degrees while sailing,
+  and you end up 45 degrees to the side of your old course.
+- **Test the usual case.** Step 33 tested gulls against ships on a straight course. Almost nobody sails straight
+  during a fight.
+
+### Key files
+
+- `scripts/components/dive.gd`: `least_air`, `surface()`
+- `scenes/enemies/seagull.gd`: `_predict_target()`
+- `scenes/player/old_barnacle.gd`: `get_turn_rate()`
+
+### Before moving on, make sure you understand
+
+- Why a short dive was better than a long one, and what it costs now.
+- Why the gull needs the ship's turn rate, and not only its velocity.
+- Why "wave reached" is a slow way to compare two versions of the game.
