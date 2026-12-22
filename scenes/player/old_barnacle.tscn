@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="9_flash"]
 [ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="10_burst"]
 [ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="11_splash"]
+[ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="12_magnet"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
@@ -19,6 +20,9 @@ height = 150.0
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
 radius = 58.0
 height = 200.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 170.0
 
 [node name="OldBarnacle" type="CharacterBody2D" unique_id=537440216]
 collision_mask = 18
@@ -58,6 +62,15 @@ script = ExtResource("7_hurtbox")
 position = Vector2(6, 0)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="PickupMagnet" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("12_magnet")
+
+[node name="ReachShape" type="CollisionShape2D" parent="PickupMagnet"]
+shape = SubResource("CircleShape2D_reach")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("8_health")

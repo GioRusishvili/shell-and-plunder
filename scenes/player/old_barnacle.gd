@@ -4,8 +4,8 @@ extends CharacterBody2D
 ##
 ## This script only turns player input into orders and passes news along. The
 ## ShipMotor child does the sailing physics, the two CannonBattery children fire the
-## broadsides, Hurtbox and Health take the hits, and the Visuals child does all the
-## drawing.
+## broadsides, Hurtbox and Health take the hits, PickupMagnet pulls in gold, and the
+## Visuals child does all the drawing.
 
 ## Emitted when the sails are raised or lowered. Level 0 means the sails are furled.
 signal sail_level_changed(level: int, level_count: int)
@@ -13,6 +13,8 @@ signal sail_level_changed(level: int, level_count: int)
 signal damaged(amount: int)
 ## Emitted whenever the ship's health changes (for health bars).
 signal health_changed(current: int, maximum: int)
+## Emitted each time a gold coin comes aboard.
+signal gold_collected(amount: int)
 ## Emitted once, when the ship's health runs out and it starts to sink.
 signal died
 
@@ -49,6 +51,7 @@ var _sink_age: float = 0.0
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _pickup_magnet: PickupMagnet = $PickupMagnet
 @onready var _hull_shape: CollisionShape2D = $HullShape
 
 
@@ -67,6 +70,7 @@ func _ready() -> void:
 	_health.damaged.connect(damaged.emit)
 	_health.health_changed.connect(health_changed.emit)
 	_health.died.connect(_on_died)
+	_pickup_magnet.gold_collected.connect(gold_collected.emit)
 
 
 # Raising or lowering the sails is a one-off event, so it is handled here instead
@@ -174,6 +178,7 @@ func _on_died() -> void:
 	# Physics settings can't change mid-hit, so these wait for the end of the frame.
 	_hull_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_active(false)
+	_pickup_magnet.set_active(false)
 	_visuals.set_sail_level(0, sail_throttles.size())
 	if sink_burst_scene != null:
 		var burst: HitBurst = sink_burst_scene.instantiate() as HitBurst
