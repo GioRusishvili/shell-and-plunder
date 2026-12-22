@@ -1,0 +1,274 @@
+extends SceneTree
+## Makes the game's placeholder sounds, the way the placeholder art is drawn with code. Run from
+## the project folder:
+##
+##   godot --headless --path . --script res://tools/make_sounds.gd
+##
+## It writes assets/audio/*.wav. To use a recording instead, replace the file and keep its name.
+##
+## A sound is a long list of numbers: where the loudspeaker is, 44100 times a second, from -1 to
+## 1. A smooth wave gives a tone, random numbers give noise, and both fading out quickly is
+## already half a cannon.
+
+const RATE: int = 44100
+const FOLDER: String = "res://assets/audio/"
+
+var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _initialize() -> void:
+	_random.seed = 1  # the same sounds every time
+	_save("cannon", _make_cannon(), 0.9)
+	_save("hit", _make_hit(), 0.85)
+	_save("splash", _make_splash(), 0.7)
+	_save("coin", _make_coin(), 0.6)
+	_save("buy", _make_buy(), 0.7)
+	_save("treasure", _make_treasure(), 0.7)
+	_save("repair", _make_repair(), 0.7)
+	_save("sail", _make_sail(), 0.6)
+	_save("tick", _make_tick(), 0.4)
+	_save("wave_started", _make_wave_started(), 0.55)
+	_save("wave_cleared", _make_wave_cleared(), 0.7)
+	_save("came_home", _make_came_home(), 0.7)
+	_save("shipwrecked", _make_shipwrecked(), 0.5)
+	_save("sea", _make_sea(), 0.6)
+	quit()
+
+
+# A deep thump that drops in pitch, a blast of noise that gets duller, and a rumble after it.
+func _make_cannon() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.1)
+	_mix(sound, _tone(135.0, 36.0, 0.6, 7.0), 0.0, 1.0)
+	_mix(sound, _noise(0.7, 5000.0, 260.0, 8.0), 0.0, 1.3)
+	_mix(sound, _noise(1.1, 320.0, 110.0, 3.5), 0.02, 1.4)
+	return _overdrive(sound, 2.2)
+
+
+# A knock on wood, a crack, and splinters rattling down.
+func _make_hit() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.5)
+	_mix(sound, _tone(240.0, 85.0, 0.25, 18.0), 0.0, 1.0)
+	_mix(sound, _noise(0.2, 6000.0, 1500.0, 28.0), 0.0, 1.0)
+	for i: int in 7:
+		var at: float = _random.randf_range(0.04, 0.3)
+		_mix(sound, _tone(_random.randf_range(500.0, 1100.0), 380.0, 0.05, 70.0), at, 0.45 * (1.0 - at))
+		_mix(sound, _noise(0.04, 7000.0, 3000.0, 90.0), at, 0.5 * (1.0 - at))
+	return _overdrive(sound, 1.5)
+
+
+# Water is noise that swells and fades, with bubbles: short tones that slide up.
+func _make_splash() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.8)
+	_mix(sound, _swell(_noise(0.7, 2600.0, 700.0, 5.0), 0.03), 0.0, 1.2)
+	_mix(sound, _swell(_noise(0.5, 7000.0, 3500.0, 8.0), 0.05), 0.03, 0.35)
+	for i: int in 9:
+		var pitch: float = _random.randf_range(320.0, 850.0)
+		_mix(sound, _tone(pitch, pitch * 1.9, 0.06, 35.0), _random.randf_range(0.08, 0.6), 0.22)
+	return sound
+
+
+func _make_coin() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.45)
+	_mix(sound, _bell(1318.5, 0.2, 16.0), 0.0, 0.7)
+	_mix(sound, _bell(1760.0, 0.4, 10.0), 0.055, 1.0)
+	return sound
+
+
+# A purse of coins put down on the counter.
+func _make_buy() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.8)
+	_mix(sound, _tone(210.0, 110.0, 0.12, 30.0), 0.0, 0.9)
+	var pitches: Array[float] = [1568.0, 2093.0, 1760.0, 2349.0, 2637.0]
+	for i: int in pitches.size():
+		_mix(sound, _bell(pitches[i], 0.45, 11.0), 0.05 * i, 0.6)
+	return sound
+
+
+func _make_treasure() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.3)
+	_mix(sound, _tone(170.0, 95.0, 0.15, 24.0), 0.0, 0.8)  # the lid
+	var pitches: Array[float] = [784.0, 880.0, 1046.5, 1174.7, 1318.5, 1568.0, 2093.0]
+	for i: int in pitches.size():
+		_mix(sound, _bell(pitches[i], 0.6, 6.0), 0.12 + 0.065 * i, 0.6)
+	return sound
+
+
+# Three strokes of a hammer.
+func _make_repair() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.85)
+	for i: int in 3:
+		var at: float = 0.24 * i
+		_mix(sound, _tone(640.0 + 60.0 * i, 420.0, 0.1, 38.0), at, 1.0)
+		_mix(sound, _tone(180.0, 120.0, 0.1, 40.0), at, 0.7)
+		_mix(sound, _noise(0.03, 7000.0, 3000.0, 120.0), at, 0.7)
+	return sound
+
+
+# Cloth catching the wind: soft noise that flutters.
+func _make_sail() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _swell(_noise(0.5, 900.0, 2600.0, 5.0), 0.12)
+	for i: int in sound.size():
+		sound[i] *= 0.65 + 0.35 * sin(TAU * 19.0 * i / RATE)
+	return sound
+
+
+func _make_tick() -> PackedFloat32Array:
+	return _tone(760.0, 520.0, 0.07, 60.0)
+
+
+# A big seashell blown twice, low and then higher: the crab navy is coming.
+func _make_wave_started() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.6)
+	_mix(sound, _horn(174.6, 0.38), 0.0, 0.85)
+	_mix(sound, _horn(261.6, 0.95), 0.4, 1.0)
+	return sound
+
+
+func _make_wave_cleared() -> PackedFloat32Array:
+	return _melody([523.3, 659.3, 784.0, 1046.5], [0.0, 0.11, 0.22, 0.36], 4.5)
+
+
+func _make_came_home() -> PackedFloat32Array:
+	return _melody([392.0, 523.3, 659.3, 587.3, 784.0, 523.3, 1046.5], [0.0, 0.2, 0.4, 0.62, 0.84, 1.15, 1.15], 3.0)
+
+
+# Four notes trudging down, the last one the longest.
+func _make_shipwrecked() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(2.5)
+	var pitches: Array[float] = [293.7, 277.2, 261.6, 246.9]
+	for i: int in pitches.size():
+		_mix(sound, _horn(pitches[i], 1.1 if i == 3 else 0.34), 0.42 * i, 0.9)
+	return sound
+
+
+# Twelve seconds of waves rolling in twice. It plays in a loop, so the end has to run into the
+# beginning: one more second is made and faded over the first one.
+func _make_sea() -> PackedFloat32Array:
+	const SECONDS: int = 12
+	var deep: PackedFloat32Array = _noise(SECONDS + 1.0, 420.0, 420.0, 0.0)
+	var foam: PackedFloat32Array = _noise(SECONDS + 1.0, 2400.0, 2400.0, 0.0)
+	var sound: PackedFloat32Array = _silence(SECONDS)
+	for i: int in SECONDS * RATE:
+		var fade_in: float = minf(float(i) / RATE, 1.0)
+		var roll: float = 0.5 + 0.5 * sin(TAU * i / RATE / 6.0)  # one wave every 6 seconds
+		var hiss: float = 0.5 + 0.5 * sin(TAU * i / RATE / 6.0 - 0.9)  # the foam comes a bit later
+		var deep_now: float = deep[i]
+		var foam_now: float = foam[i]
+		if fade_in < 1.0:
+			# Two different noises: square roots keep the loudness even during the change.
+			deep_now = deep_now * sqrt(fade_in) + deep[i + SECONDS * RATE] * sqrt(1.0 - fade_in)
+			foam_now = foam_now * sqrt(fade_in) + foam[i + SECONDS * RATE] * sqrt(1.0 - fade_in)
+		sound[i] = deep_now * (0.45 + 0.55 * roll) * 1.6 + foam_now * (0.08 + 0.5 * hiss * hiss) * 0.45
+	return sound
+
+
+func _silence(seconds: float) -> PackedFloat32Array:
+	var sound: PackedFloat32Array = PackedFloat32Array()
+	sound.resize(roundi(seconds * RATE))
+	return sound
+
+
+## Adds a sound into another one, starting `at` seconds. What doesn't fit is cut off.
+func _mix(into: PackedFloat32Array, sound: PackedFloat32Array, at: float, volume: float) -> void:
+	var start: int = roundi(at * RATE)
+	for i: int in mini(sound.size(), into.size() - start):
+		into[start + i] += sound[i] * volume
+
+
+## A tone sliding from one pitch to another. `fade` is how quickly it dies away.
+func _tone(from_pitch: float, to_pitch: float, seconds: float, fade: float) -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(seconds)
+	var phase: float = 0.0
+	for i: int in sound.size():
+		var t: float = float(i) / RATE
+		phase += TAU * from_pitch * pow(to_pitch / from_pitch, t / seconds) / RATE
+		sound[i] = sin(phase) * exp(-t * fade)
+	return sound
+
+
+## Noise with everything above a certain pitch softened, like hearing it through a wall. That
+## limit slides from `from_pitch` to `to_pitch`.
+func _noise(seconds: float, from_pitch: float, to_pitch: float, fade: float) -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(seconds)
+	var once: float = 0.0
+	var twice: float = 0.0
+	for i: int in sound.size():
+		var t: float = float(i) / RATE
+		var limit: float = from_pitch * pow(to_pitch / from_pitch, t / seconds)
+		# Each step only goes part of the way to the next random value, so quick jumps get lost.
+		var step: float = 1.0 - exp(-TAU * limit / RATE)
+		once += (_random.randf_range(-1.0, 1.0) - once) * step
+		twice += (once - twice) * step
+		# The lower the limit, the quieter the result; this makes up for it.
+		sound[i] = twice * exp(-t * fade) / sqrt(step)
+	return sound
+
+
+## Makes a sound start softly instead of at once.
+func _swell(sound: PackedFloat32Array, seconds: float) -> PackedFloat32Array:
+	for i: int in mini(roundi(seconds * RATE), sound.size()):
+		sound[i] *= float(i) / (seconds * RATE)
+	return sound
+
+
+## A struck piece of metal: a tone with higher, slightly "wrong" tones on top that die sooner.
+func _bell(pitch: float, seconds: float, fade: float) -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _tone(pitch, pitch, seconds, fade)
+	_mix(sound, _tone(pitch * 2.76, pitch * 2.76, seconds, fade * 2.0), 0.0, 0.3)
+	_mix(sound, _tone(pitch * 5.4, pitch * 5.4, seconds, fade * 4.0), 0.0, 0.12)
+	return sound
+
+
+## A blown note: a tone and its overtones, with a slight wobble.
+func _horn(pitch: float, seconds: float) -> PackedFloat32Array:
+	const ATTACK: float = 0.06
+	const RELEASE: float = 0.12
+	var sound: PackedFloat32Array = _silence(seconds + RELEASE)
+	var phase: float = 0.0
+	for i: int in sound.size():
+		var t: float = float(i) / RATE
+		var wobble: float = 1.0 + 0.008 * sin(TAU * 5.5 * t) * minf(t * 3.0, 1.0)
+		var slide: float = 1.0 - 0.06 * exp(-t * 25.0)  # it takes a moment to hit the note
+		phase += TAU * pitch * wobble * slide / RATE
+		var value: float = 0.0
+		for overtone: int in range(1, 7):
+			value += sin(phase * overtone) / pow(overtone, 1.4)
+		value *= 0.55 + 0.45 * exp(-t * 4.0)  # strongest at the start, then the breath runs out
+		sound[i] = value * minf(t / ATTACK, 1.0) * clampf((seconds + RELEASE - t) / RELEASE, 0.0, 1.0)
+	return sound
+
+
+## Plucked notes, like a steel drum: `pitches[i]` starts at `times[i]` seconds.
+func _melody(pitches: Array[float], times: Array[float], fade: float) -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(times[-1] + 1.2)
+	for i: int in pitches.size():
+		_mix(sound, _tone(pitches[i], pitches[i], 1.2, fade), times[i], 0.6)
+		_mix(sound, _tone(pitches[i] * 2.0, pitches[i] * 2.0, 1.0, fade * 1.8), times[i], 0.25)
+		_mix(sound, _tone(pitches[i] * 3.01, pitches[i] * 3.01, 0.6, fade * 3.0), times[i], 0.12)
+	return sound
+
+
+## Squashes the loudest parts, which makes a sound fuller and rougher.
+func _overdrive(sound: PackedFloat32Array, strength: float) -> PackedFloat32Array:
+	for i: int in sound.size():
+		sound[i] = tanh(sound[i] * strength)
+	return sound
+
+
+## Makes the loudest moment `peak` loud and writes the file.
+func _save(title: String, sound: PackedFloat32Array, peak: float) -> void:
+	const FADE_OUT: int = 400  # samples; a sound that stops dead would click
+	var loudest: float = 0.0
+	for value: float in sound:
+		loudest = maxf(loudest, absf(value))
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(sound.size() * 2)
+	for i: int in sound.size():
+		var ending: float = minf((sound.size() - i) / float(FADE_OUT), 1.0) if title != "sea" else 1.0
+		data.encode_s16(i * 2, roundi(sound[i] / loudest * peak * ending * 32767.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.data = data
+	var error: Error = wav.save_to_wav(FOLDER + title + ".wav")
+	print("make_sounds: %s.wav, %.2f s, %s" % [title, float(sound.size()) / RATE, error_string(error)])
