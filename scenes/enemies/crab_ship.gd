@@ -15,6 +15,8 @@ signal sunk
 @export var wind: Wind
 ## Where this ship's cannonballs and muzzle smoke go.
 @export var projectile_parent: Node
+## Where the gold it drops goes.
+@export var pickup_parent: Node
 ## Multiplies the crab's health; above 1 is tougher. Set it before adding the crab.
 @export_range(0.1, 20.0, 0.05) var health_scale: float = 1.0
 ## Multiplies the time its cannons take to reload; below 1 fires more often.
@@ -38,6 +40,7 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _loot_drop: LootDrop = $LootDrop
 @onready var _hull_shape: CollisionShape2D = $HullShape
 @onready var _lookout: Area2D = $Lookout
 @onready var _lookout_shape: CollisionShape2D = $Lookout/LookoutShape
@@ -54,6 +57,7 @@ func _ready() -> void:
 	# first), so fill it again after raising the maximum.
 	_health.max_health = roundi(_health.max_health * health_scale)
 	_health.restore()
+	_loot_drop.pickup_parent = pickup_parent
 	(_lookout_shape.shape as CircleShape2D).radius = _ai.avoid_distance
 	# Signal up: hear what they report.
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
@@ -144,6 +148,7 @@ func _on_died() -> void:
 		splash.ring_radius = 90.0
 		splash.duration = 1.2
 		_place_effect(splash)
+	_loot_drop.drop(global_position)
 	sunk.emit()
 
 

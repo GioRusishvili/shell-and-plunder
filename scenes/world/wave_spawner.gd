@@ -29,6 +29,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export var enemy_parent: Node
 ## Where the crabs' cannonballs and smoke go.
 @export var projectile_parent: Node
+## Where the gold from sunken crabs goes.
+@export var pickup_parent: Node
 
 @export_group("Waves")
 ## Crabs in the first wave.
@@ -122,6 +124,7 @@ func _spawn_crab() -> void:
 	crab.target = target
 	crab.wind = wind
 	crab.projectile_parent = projectile_parent
+	crab.pickup_parent = pickup_parent
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
 	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)

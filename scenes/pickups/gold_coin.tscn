@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b81wcaf6fo8fr"]
+
+[ext_resource type="Script" uid="uid://cj2f5iblfqt6i" path="res://scenes/pickups/gold_coin.gd" id="1_coin"]
+[ext_resource type="Script" uid="uid://27qay2ew8030" path="res://scenes/pickups/gold_coin_visuals.gd" id="2_visuals"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_coin"]
+radius = 15.0
+
+[node name="GoldCoin" type="Area2D"]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_coin")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="PickupShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_coin")

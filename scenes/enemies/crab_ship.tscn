@@ -12,6 +12,8 @@
 [ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="10_flash"]
 [ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="11_burst"]
 [ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="12_splash"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="13_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="14_coin"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 46.0
@@ -105,6 +107,10 @@ shape = SubResource("CircleShape2D_lookout")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("9_health")
 max_health = 50
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("13_loot")
+coin_scene = ExtResource("14_coin")
 
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("10_flash")

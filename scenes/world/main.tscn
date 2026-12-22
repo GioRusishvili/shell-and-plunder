@@ -19,6 +19,8 @@ script = ExtResource("6_main")
 
 [node name="Wind" parent="." instance=ExtResource("4_wind")]
 
+[node name="Pickups" type="Node2D" parent="."]
+
 [node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind", "projectile_parent") instance=ExtResource("2_barnacle")]
 rotation = -1.5707964
 wind = NodePath("../Wind")
@@ -39,13 +41,14 @@ position = Vector2(-220, -640)
 
 [node name="Projectiles" type="Node2D" parent="."]
 
-[node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "enemy_parent", "projectile_parent")]
+[node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "enemy_parent", "projectile_parent", "pickup_parent")]
 script = ExtResource("11_waves")
 crab_scene = ExtResource("8_crab")
 target = NodePath("../OldBarnacle")
 wind = NodePath("../Wind")
 enemy_parent = NodePath("../Enemies")
 projectile_parent = NodePath("../Projectiles")
+pickup_parent = NodePath("../Pickups")
 
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")

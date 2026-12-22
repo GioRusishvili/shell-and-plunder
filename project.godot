@@ -90,6 +90,7 @@ pause={
 2d_physics/layer_3="player_projectile"
 2d_physics/layer_4="enemy_projectile"
 2d_physics/layer_5="world"
+2d_physics/layer_6="pickup"
 
 [physics]
 
