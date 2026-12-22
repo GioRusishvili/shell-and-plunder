@@ -6,15 +6,18 @@ extends Node
 ## think() with where it is, and the brain answers by filling in `throttle` and
 ## `steer` (for the ShipMotor) and `wants_fire_left` / `wants_fire_right`.
 ##
-## It is a small state machine with two states:
-## - APPROACH: far from the target, sail straight at it.
-## - CIRCLE: within reach, sail round it at cannon range, turned side-on so one
-##   broadside faces it, and fire when the target is lined up.
+## It is a small state machine with three states:
+## - APPROACH: far from the target, sail to cut it off.
+## - CIRCLE: within reach, sail round it at cannon range while the guns reload.
+## - ATTACK: loaded and in range, turn exactly side-on to the target and fire.
 
-enum State { APPROACH, CIRCLE }
+enum State { APPROACH, CIRCLE, ATTACK }
 
 ## The ship to hunt. The ship hands this over (it gets it from whoever spawned it).
 var target: Node2D
+## Whether each broadside is loaded. Set by the ship every physics frame.
+var left_loaded: bool = true
+var right_loaded: bool = true
 
 @export_group("Sailing")
 ## Closer than this, stop heading straight in and start circling.
@@ -25,8 +28,12 @@ var target: Node2D
 @export_range(10.0, 1000.0, 10.0, "suffix:px") var distance_tolerance: float = 100.0
 ## The sharpest the ship angles in or out to get back to its circle.
 @export_range(0.0, 90.0, 1.0, "radians_as_degrees") var max_correction: float = deg_to_rad(60.0)
+## While approaching, head for where the target will be this far in the future, to cut
+## it off instead of trailing behind it.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var intercept_time: float = 1.5
 @export_range(0.0, 1.0, 0.05) var approach_throttle: float = 1.0
 @export_range(0.0, 1.0, 0.05) var circle_throttle: float = 0.7
+@export_range(0.0, 1.0, 0.05) var attack_throttle: float = 0.8
 
 @export_group("Gunnery")
 ## How far from exactly side-on the target can be for a broadside to fire.
@@ -73,41 +80,69 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 		steer = 0.0
 		return
 	var to_target: Vector2 = target.global_position - position
-	var distance: float = to_target.length()
-
-	# Switch states. The gap between the two distances (hysteresis) stops the brain
-	# flickering between states when the target sits right at the edge.
-	if state == State.APPROACH and distance < engage_distance:
-		state = State.CIRCLE
-		_circle_direction = _easier_circle_direction(heading, to_target)
-	elif state == State.CIRCLE and distance > engage_distance * 1.3:
-		state = State.APPROACH
+	var to_aim: Vector2 = _aim_point(position, velocity) - position
+	_update_state(heading, to_target, to_aim)
 
 	var desired_heading: float
 	match state:
 		State.APPROACH:
 			throttle = approach_throttle
-			desired_heading = to_target.angle()
+			desired_heading = (to_target + _target_velocity() * intercept_time).angle()
 		State.CIRCLE:
 			throttle = circle_throttle
 			# Side-on to the target is 90° away from pointing at it. Angle in a bit when
 			# too far out, and out a bit when too close.
-			var off_circle: float = clampf((distance - circle_distance) / distance_tolerance, -1.0, 1.0)
+			var off_circle: float = clampf((to_target.length() - circle_distance) / distance_tolerance, -1.0, 1.0)
 			desired_heading = to_target.angle() + _circle_direction * (PI / 2.0 - off_circle * max_correction)
+		State.ATTACK:
+			throttle = attack_throttle
+			# Exactly side-on to the spot we're aiming at, whatever the distance.
+			desired_heading = to_aim.angle() + _circle_direction * PI / 2.0
 	steer = _steer_toward(heading, desired_heading, turn_rate)
-	_aim(position, heading, velocity, delta)
+	_decide_fire(heading, to_aim, delta)
+
+
+# Switches states. Each way in is stricter than the way out (hysteresis), which stops the
+# brain flickering between two states when the target sits right at the edge.
+func _update_state(heading: float, to_target: Vector2, to_aim: Vector2) -> void:
+	var distance: float = to_target.length()
+	match state:
+		State.APPROACH:
+			if distance < engage_distance:
+				state = State.CIRCLE
+				_circle_direction = _easier_circle_direction(heading, to_target)
+		State.CIRCLE:
+			var facing: int = _easier_circle_direction(heading, to_aim)
+			if distance > engage_distance * 1.3:
+				state = State.APPROACH
+			elif to_aim.length() < _shot_range * 0.9 and _is_loaded(facing):
+				state = State.ATTACK
+				_circle_direction = facing
+		State.ATTACK:
+			if to_aim.length() > _shot_range or not _is_loaded(_circle_direction):
+				state = State.CIRCLE
+
+
+# Whether the broadside facing the target is loaded when circling in `direction`
+# (+1 keeps the target on our left, -1 on our right).
+func _is_loaded(direction: int) -> bool:
+	return left_loaded if direction > 0 else right_loaded
+
+
+func _target_velocity() -> Vector2:
+	var body: CharacterBody2D = target as CharacterBody2D
+	return body.velocity if body != null else Vector2.ZERO
+
+
+# Leads the target: where will it be when the ball gets there? The ball also keeps some
+# of our own speed, so aim from where that carries it.
+func _aim_point(position: Vector2, velocity: Vector2) -> Vector2:
+	var flight: float = position.distance_to(target.global_position) / _shot_speed
+	return target.global_position + (_target_velocity() - velocity * _shot_inherit) * flight * lead_accuracy
 
 
 # Fires the broadside that faces the target once it has stayed lined up for aim_time.
-func _aim(position: Vector2, heading: float, velocity: Vector2, delta: float) -> void:
-	var target_velocity: Vector2 = Vector2.ZERO
-	if target is CharacterBody2D:
-		target_velocity = (target as CharacterBody2D).velocity
-	# Lead the target: where will it be when the ball gets there? The ball also keeps
-	# some of our own speed, so aim from where that carries it.
-	var flight: float = position.distance_to(target.global_position) / _shot_speed
-	var aim_point: Vector2 = target.global_position + (target_velocity - velocity * _shot_inherit) * flight * lead_accuracy
-	var to_aim: Vector2 = aim_point - position
+func _decide_fire(heading: float, to_aim: Vector2, delta: float) -> void:
 	# Port (left) is local -Y, starboard (right) is +Y: 90° either side of the nose.
 	var left_off: float = absf(angle_difference(heading - PI / 2.0, to_aim.angle()))
 	var right_off: float = absf(angle_difference(heading + PI / 2.0, to_aim.angle()))

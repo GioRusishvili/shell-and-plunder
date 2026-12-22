@@ -60,6 +60,8 @@ func _physics_process(delta: float) -> void:
 	if _sinking_time_left >= 0.0:
 		_sink(delta)
 	else:
+		_ai.left_loaded = _left_battery.is_ready()
+		_ai.right_loaded = _right_battery.is_ready()
 		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
 		_motor.throttle = _ai.throttle
 		_motor.steer = _ai.steer
