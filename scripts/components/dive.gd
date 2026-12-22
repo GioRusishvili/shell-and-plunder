@@ -14,11 +14,13 @@ signal refused
 ## How long full lungs last.
 @export_range(0.1, 60.0, 0.1, "suffix:s") var air_time: float = 4.0
 ## How long it takes to fill empty lungs again.
-@export_range(0.1, 120.0, 0.1, "suffix:s") var refill_time: float = 8.0
-## Share of the air it takes to go under. Without it, a turtle out of breath would bob up and down.
-@export_range(0.0, 1.0, 0.05) var least_air: float = 0.25
+@export_range(0.1, 120.0, 0.1, "suffix:s") var refill_time: float = 12.0
+## Every dive uses at least this share of the air, however short it is, so it also takes this much to go
+## under. If short dives were cheap, ducking under every single volley would beat everything else.
+@export_range(0.0, 1.0, 0.05) var least_air: float = 0.5
 
 var _air: float = 1.0
+var _air_before: float = 1.0  # how much there was when it went under
 var _is_under: bool = false
 
 
@@ -39,6 +41,7 @@ func go_under() -> void:
 		refused.emit()
 		return
 	_is_under = true
+	_air_before = _air
 	went_under.emit()
 
 
@@ -47,6 +50,7 @@ func surface() -> void:
 	if not _is_under:
 		return
 	_is_under = false
+	_air = clampf(_air_before - least_air, 0.0, _air)  # a short dive still costs its share
 	surfaced.emit()
 
 
