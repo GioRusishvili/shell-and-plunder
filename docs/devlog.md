@@ -1637,3 +1637,47 @@ never uses the smoke to get away or the wind to dodge. The final tuning comes in
 - What `super(delta)` does in `LastingAbility`, and what would go wrong without it.
 - Why the smoke stays behind while the plus signs come along.
 - Where you would start to add a fifth crew member.
+
+---
+
+## Step 25: the crew board (2026-12-22)
+
+### What was built
+
+- **Two tabs** on the cove's panel: **Shipwright** (the shop) and **Crew**. The crew tab has a
+  `CrewCard` for everyone who can join, with a button to come aboard or go ashore.
+- **Two badges by the pier** show who sails on the next run, and with which key. A plus sign is an
+  empty place.
+- **`CrewRoster`** (`data/crew/roster.tres`): the list of all crew members. The cove and the sea read
+  the same file, so `main.tscn` no longer has a list of its own.
+- **The save file** has a new section, `[crew]`, with `place_1` and `place_2`.
+
+### Concepts
+
+- **`ButtonGroup`.** Buttons with **Toggle Mode** on that share a group work like the station buttons on
+  an old radio: pressing one lets go of the other. Listening to one of them is enough.
+- **Adding to a save without breaking it.** `get_value("crew", "place_1", "")` has a third argument: what
+  to use when the entry isn't there. A save from before the crew simply gives empty places.
+- **Never trust a file.** Someone in both places, a number instead of a name, a turtle this version
+  doesn't know: each has an answer, and none of them stops the game.
+- **Save the id, not the resource.** The file says `gale`, and the roster finds the `CrewMember`. Names,
+  pictures and numbers can change without touching anybody's save.
+- **Places, not a queue.** With a simple list, sending the first one ashore would move the second one
+  to key 1. Fixed places keep your fingers right.
+- **Focus neighbors.** With arrow keys Godot goes to the nearest button in that direction. When the nearest
+  isn't the best one, `focus_neighbor_left` (also in the Inspector, under Focus) names another.
+- **One number, one place.** The card shows the cooldown from the ability's own scene, so it can't
+  disagree with the game.
+
+### Key files
+
+- `scenes/cove/crew_board.gd`: `_on_card_chosen()`, `_find_free_place()`
+- `scripts/game_state.gd`: `set_crew()`, and the crew part of `_load()`
+- `scripts/crew_roster.gd`: `find()`
+- `scenes/world/main.gd`: `_take_crew_aboard()`
+
+### Before moving on, make sure you understand
+
+- What happens when a save without a `[crew]` section is loaded.
+- Why the save holds `gale` and not the whole crew member.
+- Which part belongs to `CrewCard`, which to `CrewBoard` and which to `GameState`.
