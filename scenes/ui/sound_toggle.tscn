@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cfnclq1fh03t5"]
+
+[ext_resource type="Script" uid="uid://cmtds3nxf7i0o" path="res://scenes/ui/sound_toggle.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+
+[node name="SoundToggle" type="HBoxContainer"]
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 10
+alignment = 1
+script = ExtResource("1_script")
+
+[node name="KeyLabel" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+text = "M"
+horizontal_alignment = 1
+
+[node name="TextLabel" type="Label" parent="."]
+layout_mode = 2
+text = "Sound: on"

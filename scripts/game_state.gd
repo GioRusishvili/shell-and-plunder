@@ -10,12 +10,16 @@ extends Node
 ## All the gold the player owns. Change it with add_gold() and buy_upgrade(), which save it.
 var gold: int = 0
 
+## Whether the game makes any sound. Change it with set_sound_on(), which saves it.
+var is_sound_on: bool = true
+
 # How many levels of each upgrade the player owns, by Upgrade.id. Not listed means 0.
 var _upgrade_levels: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
 	_load()
+	_apply_sound()
 
 
 ## Adds gold to the treasure and saves it right away. From then on nothing can take it away.
@@ -52,11 +56,25 @@ func buy_upgrade(upgrade: Upgrade) -> bool:
 	return true
 
 
+## Turns all sound on or off, and remembers it for the next launch.
+func set_sound_on(on: bool) -> void:
+	is_sound_on = on
+	_apply_sound()
+	_save()
+
+
+# Every sound runs through the Master bus in the end, so muting that one is enough.
+func _apply_sound() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), not is_sound_on)
+
+
 func _load() -> void:
 	var file: ConfigFile = SaveData.read()
 	# The save is a text file anyone can edit, so check what comes out of it.
 	var saved_gold: Variant = file.get_value("treasure", "gold", 0)
 	gold = maxi(saved_gold, 0) if saved_gold is int else 0
+	var saved_sound: Variant = file.get_value("settings", "sound", true)
+	is_sound_on = saved_sound if saved_sound is bool else true
 	if file.has_section("upgrades"):
 		for id: String in file.get_section_keys("upgrades"):
 			var level: Variant = file.get_value("upgrades", id)
@@ -69,4 +87,5 @@ func _save() -> void:
 	file.set_value("treasure", "gold", gold)
 	for id: StringName in _upgrade_levels:
 		file.set_value("upgrades", id, _upgrade_levels[id])
+	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)

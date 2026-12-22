@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
 [ext_resource type="AudioStream" uid="uid://mrwdrt71str6" path="res://assets/audio/buy.wav" id="s_buy"]
 [ext_resource type="AudioStream" uid="uid://babl6ffgjpnkr" path="res://assets/audio/tick.wav" id="s_tick"]
+[ext_resource type="PackedScene" uid="uid://cfnclq1fh03t5" path="res://scenes/ui/sound_toggle.tscn" id="s_toggle"]
 
 [node name="HomeCove" type="Node2D"]
 script = ExtResource("1_cove")
@@ -123,3 +124,18 @@ bus = &"Effects"
 stream = ExtResource("s_buy")
 volume_db = -4.0
 bus = &"Effects"
+
+[node name="SoundSign" type="PanelContainer" parent="UI/Screen"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -76.0
+offset_right = 200.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_type_variation = &"Sign"
+
+[node name="SoundToggle" parent="UI/Screen/SoundSign" instance=ExtResource("s_toggle")]
+layout_mode = 2

@@ -59,6 +59,7 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
 | Fire right broadside | E | RB / RT |
 | Return to the cove (after a run) / give up (pause screen) | R | Back / Select |
 | Pause | Esc | Start |
+| Sound on / off | M | |
 | In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
 Letter keys are bound by physical position, so they stay in the same place on any keyboard
@@ -89,7 +90,7 @@ godot -e --path .     # open the editor
 - **v0.2 (done):** enemy waves, gold drops, saving, and a home cove with an upgrade shop
 - **v0.3 (done):** a random archipelago with treasure, shipwrights and crab forts, a minimap, and
   a harbour to sail home to
-- **v0.4:** turtle crew members with abilities
+- **v0.4 (in progress):** sound, and turtle crew members with abilities, rescued from the islands
 - **v0.5:** shell-tuck, dive and seagull enemies
 - **v0.6:** on-foot island raids
 
@@ -99,7 +100,7 @@ godot -e --path .     # open the editor
 scenes/    one folder per feature: cove, player, enemies, landmarks, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
 data/      what things cost and do, as resource files (upgrades/)
-assets/    sprites, audio, fonts
+assets/    sprites, audio, fonts (the sounds are made by tools/make_sounds.gd)
 tools/     editor/dev helpers, not part of the game
 docs/      devlog.md, the learning log for each development step
 ```
