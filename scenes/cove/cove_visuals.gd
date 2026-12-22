@@ -49,7 +49,7 @@ func _draw() -> void:
 	_draw_land(-20.0, Palette.SAND)
 	_draw_beach_things()
 	_draw_pier()
-	_draw_hut()
+	HutArt.draw_hut(self, HUT_CENTER, _time)
 	for i: int in PALMS.size():
 		PalmArt.draw_palm(self, PALMS[i], i, _time)
 
@@ -93,25 +93,3 @@ func _draw_pier() -> void:
 		draw_rect(crate, Palette.WOOD_DARK, false, 3.0)
 	draw_circle(Vector2(-130.0, 119.0), 14.0, Palette.WOOD_DARK, true, -1.0, true)
 	draw_circle(Vector2(-130.0, 119.0), 10.0, Palette.WOOD, true, -1.0, true)
-
-
-# The shipwright's hut: a thatched roof seen from above, with a pirate flag on top.
-func _draw_hut() -> void:
-	var half: Vector2 = Vector2(58.0, 66.0)
-	draw_rect(Rect2(HUT_CENTER - half + Vector2(8.0, 12.0), half * 2.0), Palette.SHADOW)
-	var ridge_top: Vector2 = HUT_CENTER + Vector2(0.0, -30.0)
-	var ridge_bottom: Vector2 = HUT_CENTER + Vector2(0.0, 30.0)
-	var corners: Array[Vector2] = [HUT_CENTER - half, HUT_CENTER + Vector2(half.x, -half.y), HUT_CENTER + half, HUT_CENTER + Vector2(-half.x, half.y)]
-	draw_colored_polygon(PackedVector2Array([corners[0], ridge_top, ridge_bottom, corners[3]]), Palette.SAIL)
-	draw_colored_polygon(PackedVector2Array([corners[1], ridge_top, ridge_bottom, corners[2]]), Palette.SAIL_SHADE)
-	draw_colored_polygon(PackedVector2Array([corners[0], corners[1], ridge_top]), Palette.SAIL_SHADE)
-	draw_colored_polygon(PackedVector2Array([corners[3], corners[2], ridge_bottom]), Palette.SAIL_SHADE)
-	for corner: Vector2 in [corners[0], corners[1]]:
-		draw_line(corner, ridge_top, Palette.WOOD, 3.0, true)
-	for corner: Vector2 in [corners[2], corners[3]]:
-		draw_line(corner, ridge_bottom, Palette.WOOD, 3.0, true)
-	draw_line(ridge_top, ridge_bottom, Palette.WOOD, 4.0, true)
-	draw_rect(Rect2(HUT_CENTER - half, half * 2.0), Palette.WOOD_DARK, false, 4.0)
-	var flutter: float = 3.0 * sin(_time * 5.0)
-	draw_colored_polygon(PackedVector2Array([ridge_top, ridge_top + Vector2(34.0, 4.0 + flutter), ridge_top + Vector2(0.0, 16.0)]), Palette.PIRATE_RED)
-	draw_circle(ridge_top, 4.5, Palette.WOOD_DARK, true, -1.0, true)
