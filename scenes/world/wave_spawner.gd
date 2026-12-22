@@ -53,8 +53,6 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var spawn_distance: float = 1100.0
 ## Clear water a crab needs around the spot where it appears.
 @export_range(0.0, 1000.0, 10.0, "suffix:px") var spawn_clearance: float = 150.0
-## What a crab can't appear on: islands.
-@export_flags_2d_physics var land_mask: int = 16  # world
 
 @export_group("Tougher crabs")
 ## From this wave on, every wave's crabs are tougher than the last.
@@ -150,20 +148,9 @@ func _find_open_side() -> Vector2:
 	const MAX_TRIES: int = 16
 	for i: int in MAX_TRIES:
 		_spawn_angle += deg_to_rad(137.5)
-		if _is_open_water(target.global_position + Vector2.from_angle(_spawn_angle) * spawn_distance):
+		if OpenWater.is_at(self, target.global_position + Vector2.from_angle(_spawn_angle) * spawn_distance, spawn_clearance):
 			break
 	return Vector2.from_angle(_spawn_angle)
-
-
-# Asks the physics engine directly: would a circle here touch any land?
-func _is_open_water(spot: Vector2) -> bool:
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = spawn_clearance
-	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-	query.shape = circle
-	query.transform = Transform2D(0.0, spot)
-	query.collision_mask = land_mask
-	return target.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _on_crab_sunk() -> void:

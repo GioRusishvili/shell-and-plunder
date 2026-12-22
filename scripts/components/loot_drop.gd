@@ -24,10 +24,24 @@ func drop(at: Vector2) -> void:
 	_scatter.call_deferred(at)
 
 
+# A spot on the water about this way from the wreck. If that is land, any other way will do.
+func _find_landing(at: Vector2, angle: float) -> Vector2:
+	const MAX_TRIES: int = 12
+	const CLEARANCE: float = 20.0  # keeps the whole coin off the beach
+	for i: int in MAX_TRIES:
+		var landing: Vector2 = at + Vector2.from_angle(angle + randf_range(-0.4, 0.4)) * randf_range(min_scatter, max_scatter)
+		if OpenWater.is_at(pickup_parent, landing, CLEARANCE):
+			return landing
+		angle = randf() * TAU
+	return at  # the ship floated there, so it is water
+
+
 func _scatter(at: Vector2) -> void:
 	if coin_scene == null or not is_instance_valid(pickup_parent):
 		push_warning("LootDrop: needs a coin_scene and a pickup_parent to drop gold.")
 		return
+	if not pickup_parent.is_inside_tree():
+		return  # the scene is being left in this very frame: no sea to drop gold in
 	var coins: int = mini(coin_count, gold)  # every coin is worth at least 1
 	var gold_left: int = gold
 	var first_angle: float = randf() * TAU
@@ -35,8 +49,7 @@ func _scatter(at: Vector2) -> void:
 		# An equal share of what is left, rounded up: 10 gold in 4 coins is 3, 3, 2, 2.
 		var amount: int = ceili(float(gold_left) / float(coins - i))
 		gold_left -= amount
-		var angle: float = first_angle + TAU * i / coins + randf_range(-0.4, 0.4)
-		var landing: Vector2 = at + Vector2.from_angle(angle) * randf_range(min_scatter, max_scatter)
+		var landing: Vector2 = _find_landing(at, first_angle + TAU * i / coins)
 		var coin: GoldCoin = coin_scene.instantiate() as GoldCoin
 		coin.toss(at, landing, amount)
 		pickup_parent.add_child(coin)
