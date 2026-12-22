@@ -1773,3 +1773,67 @@ never uses the smoke to get away or the wind to dodge. The final tuning comes in
 - Why `DeckHand` isn't a node, and who calls its `update()`.
 - What happens to a cheering turtle when a cannonball hits.
 - What `ship * own` does, and what you would see with only `own`.
+
+---
+
+## Step 28: guards, balance and version 0.4.0 (2026-12-22)
+
+### What was built
+
+- **Guards.** Crab ships lie at anchor around the castaway's camp. One wakes up when you come close or hit
+  it, shows a **!** and hunts you like any other crab. The first castaway has 1 guard, and every turtle you
+  have rescued adds 2: 1, 3, 5, 7. They belong to no wave, so the waves go on as before.
+- **A gentler Patch.** 20 health every 60 seconds, instead of 25 every 45.
+- **The map** draws the castaway's **!** on top of the guards, so you see both.
+- **Crabs off screen** are no longer redrawn.
+- **Version 0.4.0**: the turtle crew is complete.
+
+### Measured, not guessed
+
+A bot played with a ship like the owner's (hull 4, reload 3, sails 3, cannons 2), 16 runs each:
+
+| Ability | Wave reached | Gold |
+|---|---|---|
+| nobody | 4.7 | 125 |
+| Gale | 4.9 | 128 |
+| Misty | 5.3 | 148 |
+| Boomer | 5.4 | 159 |
+| Patch, before | 6.3 | 192 |
+| Patch, now | 5.9 | 170 |
+
+| Guards | Castaway brought home |
+|---|---|
+| 0 (with the old Patch) | 15 of 16 |
+| 5 | 11 of 16 |
+| 7 | 8 of 16 |
+| 1, with a ship without upgrades | 12 of 16 |
+
+With 16 runs, a difference of half a wave can still be luck. The bot also doesn't use Gale and Misty as
+cleverly as a person can, so those two stay as they are until somebody has played with them for longer.
+
+### Concepts
+
+- **Balancing with numbers.** Change one thing, play many runs, compare the averages. A bot can say what is
+  stronger. It can't say what is fun.
+- **Difficulty that follows progress.** The number of guards comes from what you have achieved
+  (`GameState.get_rescued_count()`), so a new player and an experienced one both get a fair fight.
+- **Reusing an enemy.** A guard is the same `CrabShip` with `guard_distance` above 0. At anchor, its AI simply
+  gets no target. Weighing anchor gives it one, and everything else already existed.
+- **One function for the shared part.** `_make_crab()` prepares a crab for a wave and for guard duty, so
+  neither can forget the wind or the place for the cannonballs.
+- **Looking for the slow part.** Seven guards doubled the time per frame. Switching off one part after
+  another showed that drawing was the cause. `VisibleOnScreenEnabler2D` stops the drawing script while
+  a crab is out of view: from about 14 to 10.7 milliseconds. At 60 frames per second there are 16.7.
+
+### Key files
+
+- `scenes/enemies/crab_ship.gd`: `guard_distance`, `_weigh_anchor()`
+- `scenes/world/wave_spawner.gd`: `post_guards()`, `_make_crab()`
+- `scenes/world/main.gd`: `_post_guards()` and its three numbers
+- `scripts/mark_art.gd`: the `?` and `!` over a crab (it was `puzzled_art.gd`)
+
+### Before moving on, make sure you understand
+
+- Why a guard at anchor doesn't need an AI of its own.
+- Why sinking a guard doesn't end a wave.
+- Why 16 runs say more than one, and still not everything.
