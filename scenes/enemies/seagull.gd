@@ -79,11 +79,14 @@ var effect_parent: Node
 var pickup_parent: Node
 
 var phase: Phase = Phase.CIRCLING
+## Which way it circles: 1 = clockwise, -1 = the other way round.
+var circle_side: float = 1.0
+## Away from the gulls around it, 1 long when one is very close. The flock sets it, so they don't fly in one spot.
+var push: Vector2 = Vector2.ZERO
 
 var _phase_left: float = 0.0
 var _velocity: Vector2 = Vector2.ZERO
 var _height: float = 0.0
-var _circle_side: float = 1.0  # 1 = clockwise, -1 = the other way round
 var _strike_from: Vector2 = Vector2.ZERO
 var _tumble_from: Vector2 = Vector2.ZERO
 var _tumble_to: Vector2 = Vector2.ZERO
@@ -101,7 +104,6 @@ var _is_called_off: bool = false  # it leaves as soon as it can fly
 
 
 func _ready() -> void:
-	_circle_side = 1.0 if randf() < 0.5 else -1.0
 	_height = cruising_height
 	_mark.radius = strike_radius
 	_loot_drop.pickup_parent = pickup_parent
@@ -119,8 +121,6 @@ func _physics_process(delta: float) -> void:
 			_circle(delta)
 			if not _can_take_aim():
 				_phase_left = maxf(_phase_left, min_circle_time)  # it needs a good look first
-			elif _phase_left <= 0.0:
-				_enter(Phase.AIMING)
 		Phase.AIMING:
 			_hover(delta)
 			_mark.global_position = _predict_target()
@@ -155,6 +155,27 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 	_visuals.height = _height
 	_mark.show_countdown(_get_countdown(), phase != Phase.AIMING)
+
+
+## Whether it has circled long enough and sees its target well.
+func can_attack() -> bool:
+	return phase == Phase.CIRCLING and _phase_left <= 0.0 and _can_take_aim()
+
+
+## Starts an attack, if it can. The flock decides whose turn it is.
+func attack() -> void:
+	if can_attack():
+		_enter(Phase.AIMING)
+
+
+## Whether it is taking aim or already coming down.
+func is_attacking() -> bool:
+	return phase in [Phase.AIMING, Phase.LOCKED, Phase.STRIKING]
+
+
+## How long it has been waiting for its turn, in seconds.
+func get_waiting_time() -> float:
+	return maxf(-_phase_left, 0.0) if phase == Phase.CIRCLING else 0.0
 
 
 ## Ends the attack: the gull flies off and is gone for good. A dizzy one has to recover first.
@@ -229,7 +250,7 @@ func _circle(delta: float) -> void:
 	var to_target: Vector2 = target.global_position - position
 	var closer: float = clampf((to_target.length() - circle_radius) / circle_radius, -1.0, 1.0)
 	var toward: Vector2 = to_target.normalized()
-	var course: Vector2 = (toward.orthogonal() * _circle_side * (1.0 - absf(closer)) + toward * closer).normalized()
+	var course: Vector2 = (toward.orthogonal() * circle_side * (1.0 - absf(closer)) + toward * closer).normalized()
 	_fly(target.velocity + course * fly_speed, delta)
 	rotation = lerp_angle(rotation, _velocity.angle(), 1.0 - exp(-8.0 * delta))
 	_height = move_toward(_height, cruising_height, cruising_height * delta)
@@ -244,7 +265,7 @@ func _hover(delta: float) -> void:
 
 
 func _fly(wanted_velocity: Vector2, delta: float) -> void:
-	_velocity = _velocity.lerp(wanted_velocity, 1.0 - exp(-agility * delta))
+	_velocity = _velocity.lerp(wanted_velocity + push * fly_speed, 1.0 - exp(-agility * delta))
 	position += _velocity * delta
 
 
