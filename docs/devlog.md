@@ -1837,3 +1837,47 @@ cleverly as a person can, so those two stay as they are until somebody has playe
 - Why a guard at anchor doesn't need an AI of its own.
 - Why sinking a guard doesn't end a wave.
 - Why 16 runs say more than one, and still not everything.
+
+---
+
+## Step 29: the shell-tuck (2026-12-22)
+
+The first step of v0.5, which gives Old Barnacle two ways to defend itself and an enemy that asks for them.
+
+### What was built
+
+- **Hide in the shell** with Space (gamepad A). For 1.5 seconds head, flippers and tail are inside, and
+  cannonballs bounce off. You can't steer or fire meanwhile; the sails keep pulling. After that, the turtle
+  needs 8 seconds of rest.
+- **Bouncing cannonballs.** They fly off at an angle, can't hurt anybody any more and drop into the sea.
+- **A badge** to the left of the cannons shows when it is ready. It is the crew's badge, which can now show
+  any ability (`CrewBadge` became `AbilityBadge`).
+- **Two sounds**: a soft thump for going in, and a hollow "bonk" for a ball on the shell.
+
+### Concepts
+
+- **A state machine with an `enum`.** `ShellTuck` is always in exactly one phase: READY, TUCKED or RESTING.
+  With two separate variables like `is_tucked` and `is_resting`, both could be true by mistake. With one phase
+  that can't happen.
+- **A return value as an answer.** `Hurtbox.take_hit()` now says whether the strike got through. The hurtbox
+  doesn't know what a cannonball is, and the ball doesn't know what a shell is, but the ball knows
+  from the answer that it has to bounce.
+- **`Vector2.bounce(normal)`.** Reflects a direction, like a ball off a wall. The normal is the direction
+  straight away from the surface. The shell is round, so that is simply "from the middle to the ball".
+- **Changing a collision mask during the game.** After a bounce, the ball only looks for land (`world`), so it
+  can't find a hurtbox again. `set_deferred()` waits until the physics engine has finished with the hit.
+- **Timing and meaning kept apart.** `ShellTuck` only counts. That cannonballs bounce off, that the helm is
+  loose and that the crew ducks is decided by the ship, which listens to two signals.
+
+### Key files
+
+- `scripts/components/shell_tuck.gd`: the three phases
+- `scripts/components/hurtbox.gd`: `is_armored`, `blocked`
+- `scenes/projectiles/cannonball.gd`: `_bounce_off()`
+- `scenes/player/old_barnacle.gd`: `_on_tuck_changed()`, `_read_controls()`
+
+### Before moving on, make sure you understand
+
+- Which phases `ShellTuck` goes through, and what makes it move on.
+- How the ball finds out that it has to bounce.
+- Why the ball's mask is changed with `set_deferred()`.
