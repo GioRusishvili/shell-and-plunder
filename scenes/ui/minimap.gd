@@ -112,6 +112,11 @@ func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
 			draw_circle(at, 9.0, Palette.WHITE, false, 2.0, true)
 			draw_line(at + Vector2(0.0, -5.0), at + Vector2(0.0, 1.0), Palette.WHITE, 3.0, true)
 			draw_circle(at + Vector2(0.0, 4.5), 1.8, Palette.WHITE, true, -1.0, true)
+		Landmark.Symbol.CAMP:  # X marks the spot
+			for arm: Vector2 in [Vector2(5.0, 5.0), Vector2(5.0, -5.0)]:
+				draw_line(at - arm, at + arm, Palette.PIRATE_RED_DARK, 5.5, true)
+			for arm: Vector2 in [Vector2(4.5, 4.5), Vector2(4.5, -4.5)]:
+				draw_line(at - arm, at + arm, Palette.PIRATE_RED, 3.0, true)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.

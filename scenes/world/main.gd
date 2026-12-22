@@ -120,6 +120,8 @@ func _ready() -> void:
 	_archipelago.announced.connect(_barnacle.cheer.unbind(2))
 	_archipelago.came_home.connect(_on_came_home)
 	_archipelago.castaway_came_aboard.connect(_on_castaway_came_aboard)
+	_archipelago.raid_began.connect(_on_raid_began)
+	_archipelago.raid_ended.connect(_on_raid_ended)
 	_barnacle.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
@@ -264,6 +266,26 @@ func _on_castaway_came_aboard(member: CrewMember) -> void:
 	_barnacle.take_passenger(member)
 	_hud.show_passenger(member)
 	_hud.show_shout(member, "Thank you!")
+
+
+# Captain Snap goes ashore, so the sea stands still: the ship lies safe at anchor and the next wave waits.
+func _on_raid_began(snap: CaptainSnap) -> void:
+	_waves.is_on_hold = true
+	_barnacle.moor()
+	_barnacle.set_captain_aboard(false)
+	snap.gold_collected.connect(_on_gold_collected)
+	_camera.follow(snap, true)
+	_hud.show_ashore(true)
+	_hud.announce("Ashore!", "Walk with %s" % InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "))
+
+
+func _on_raid_ended() -> void:
+	_waves.is_on_hold = false
+	_barnacle.cast_off()
+	_barnacle.set_captain_aboard(true)
+	_barnacle.cheer()
+	_camera.follow(_barnacle, false)
+	_hud.show_ashore(false)
 
 
 func _end_run(delay: float) -> void:

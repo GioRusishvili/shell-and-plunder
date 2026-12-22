@@ -11,12 +11,18 @@ extends Landmark
 
 
 func visit() -> void:
+	open(player.global_position)
+
+
+## Opens the chest and throws the coins around a spot: on the water, or on land for somebody on foot.
+func open(around: Vector2, is_on_land: bool = false) -> void:
 	is_used = true
 	_visuals.is_open = true
 	_open_sound.play_varied()
 	_loot_drop.gold = gold
 	_loot_drop.pickup_parent = pickup_parent
-	_loot_drop.throw(global_position, player.global_position)
+	_loot_drop.is_on_land = is_on_land
+	_loot_drop.throw(global_position, around)
 	announced.emit("Treasure!", "%d gold" % gold)
 
 

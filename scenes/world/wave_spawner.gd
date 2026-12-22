@@ -73,6 +73,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 ## The current wave, or the last one during a break. 0 before the first.
 var wave: int = 0
 var phase: Phase = Phase.BREAK
+## While this is on, a break doesn't end: the next wave waits.
+var is_on_hold: bool = false
 
 var _break_left: float = 0.0
 var _crabs_to_spawn: int = 0
@@ -89,6 +91,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	match phase:
 		Phase.BREAK:
+			if is_on_hold:
+				return
 			_break_left -= delta
 			if _break_left <= 0.0:
 				_start_wave()
@@ -101,6 +105,17 @@ func _physics_process(delta: float) -> void:
 ## Seconds until the next wave; 0 when no break is running.
 func get_break_time_left() -> float:
 	return maxf(_break_left, 0.0) if phase == Phase.BREAK else 0.0
+
+
+## True while no crab ship is after the target: a break, and no guard on the move.
+func is_calm() -> bool:
+	if phase == Phase.FIGHT:
+		return false
+	for child: Node in enemy_parent.get_children():
+		var crab: CrabShip = child as CrabShip
+		if crab != null and crab.is_afloat() and not crab.is_at_anchor():
+			return false
+	return true
 
 
 ## How many crabs the given wave has in total.

@@ -13,8 +13,12 @@ signal fort_destroyed
 signal came_home
 ## A castaway has climbed aboard.
 signal castaway_came_aboard(member: CrewMember)
+## Captain Snap has gone ashore to raid a camp.
+signal raid_began(snap: CaptainSnap)
+## Captain Snap is back aboard.
+signal raid_ended
 
-enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY }
+enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
@@ -48,12 +52,23 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY }
 @export_range(0.0, 20000.0, 50.0, "suffix:px") var castaway_distance: float = 1800.0
 ## A castaway's island has this size: small enough to see the camp from any shore.
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var castaway_island_radius: float = 220.0
+@export var camp_scene: PackedScene
+@export_range(0, 100, 1) var camp_count: int = 2
+## Camps are at least this far from the start.
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var camp_distance: float = 1300.0
+## Camps need room to walk around.
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var camp_island_radius: float = 310.0
+## Where crab ships are. Nobody goes ashore while they are after the ship. Pick it in the Inspector.
+@export var waves: WaveSpawner
 
 @export_group("Treasure")
 ## Gold on an island right beside the start. Islands farther out hold more.
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
 ## Gold on an island at the edge of the map.
 @export_range(0, 1000, 1) var farthest_treasure: int = 30
+## The same for the chests in crab camps, which somebody has to fetch on foot.
+@export_range(0, 1000, 1) var nearest_camp_treasure: int = 30
+@export_range(0, 1000, 1) var farthest_camp_treasure: int = 60
 ## Where the gold goes. Pick it in the Inspector.
 @export var pickup_parent: Node
 ## Where cannonballs and smoke go. Pick it in the Inspector.
@@ -157,6 +172,8 @@ func _list_kinds() -> Array[Kind]:
 		kinds.append(Kind.CASTAWAY)
 	for i: int in fort_count:
 		kinds.append(Kind.FORT)
+	for i: int in camp_count:
+		kinds.append(Kind.CAMP)
 	for i: int in shipwright_count:
 		kinds.append(Kind.SHIPWRIGHT)
 	while kinds.size() < island_count:
@@ -171,6 +188,8 @@ func _pick_radius(random: RandomNumberGenerator, kind: Kind) -> float:
 			return fort_island_radius
 		Kind.CASTAWAY:
 			return castaway_island_radius
+		Kind.CAMP:
+			return camp_island_radius
 		_:
 			return random.randf_range(min_island_radius, max_island_radius)
 
@@ -182,6 +201,8 @@ func _get_nearest(kind: Kind) -> float:
 			return fort_distance
 		Kind.CASTAWAY:
 			return castaway_distance
+		Kind.CAMP:
+			return camp_distance
 		_:
 			return start_clearance
 
@@ -206,6 +227,13 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			camp.member = _castaway
 			camp.came_aboard.connect(castaway_came_aboard.emit)
 			landmark = camp
+		Kind.CAMP:
+			var crab_camp: CrabCamp = camp_scene.instantiate() as CrabCamp
+			crab_camp.gold = roundi(lerpf(nearest_camp_treasure, farthest_camp_treasure, farness))
+			crab_camp.waves = waves
+			crab_camp.raid_began.connect(raid_began.emit)
+			crab_camp.raid_ended.connect(raid_ended.emit)
+			landmark = crab_camp
 		_:
 			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
 			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))

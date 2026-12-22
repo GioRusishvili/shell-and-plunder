@@ -39,11 +39,13 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _wind_indicator: WindIndicator = $WindIndicator
 @onready var _minimap: Minimap = $Minimap
 @onready var _dock_prompt: DockPrompt = $DockPrompt
+@onready var _broadsides: HBoxContainer = $Broadsides
 @onready var _left_gauge: ReloadGauge = $Broadsides/LeftGauge
 @onready var _right_gauge: ReloadGauge = $Broadsides/RightGauge
 @onready var _passenger: HBoxContainer = $Passenger
 @onready var _passenger_face: TextureRect = $Passenger/Face
 @onready var _passenger_label: Label = $Passenger/WordsLabel
+@onready var _move_row: HBoxContainer = $MoveRow
 @onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
 @onready var _dive_badge: AbilityBadge = $MoveRow/DiveBadge
 @onready var _crew_row: HBoxContainer = $CrewRow
@@ -96,6 +98,12 @@ func show_passenger(member: CrewMember) -> void:
 	_passenger_face.texture = member.portrait
 	_passenger_label.text = "Bring %s home!" % member.name
 	_passenger.show()
+
+
+## While Captain Snap is ashore, everything that only matters for sailing disappears.
+func show_ashore(is_ashore: bool) -> void:
+	for part: Control in [_wind_indicator, _broadsides, _move_row, _crew_row]:
+		part.visible = not is_ashore
 
 
 ## Shows a badge for everyone aboard.
@@ -166,6 +174,9 @@ func _find_gulls() -> PackedVector2Array:
 
 # "Wave 3" during a fight, "Next wave in 4" during a break (rounded up, so it never says 0).
 func _show_wave_status() -> void:
+	if waves.is_on_hold:
+		_wave_label.text = "The next wave waits"
+		return
 	var seconds_left: int = ceili(waves.get_break_time_left())
 	if seconds_left > 0:
 		_wave_label.text = "Next wave in %d" % seconds_left

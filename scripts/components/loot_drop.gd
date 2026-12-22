@@ -15,6 +15,8 @@ extends Node
 
 ## Where the coins are added. The owner hands this over.
 var pickup_parent: Node
+## Whether the coins land on an island instead of on the water.
+var is_on_land: bool = false
 
 
 ## Scatters the coins around a spot in the world.
@@ -30,16 +32,18 @@ func throw(from: Vector2, around: Vector2) -> void:
 	_scatter.call_deferred(from, around)
 
 
-# A spot on the water about this way from `at`. If that is land, any other way will do.
+# A spot on the water (or on land) about this way from `at`. If it isn't, any other way will do.
 func _find_landing(at: Vector2, angle: float) -> Vector2:
 	const MAX_TRIES: int = 12
 	const CLEARANCE: float = 20.0  # keeps the whole coin off the beach
 	for i: int in MAX_TRIES:
 		var landing: Vector2 = at + Vector2.from_angle(angle + randf_range(-0.4, 0.4)) * randf_range(min_scatter, max_scatter)
-		if OpenWater.is_at(pickup_parent, landing, CLEARANCE):
+		if is_on_land and OpenWater.is_land_at(pickup_parent, landing):
+			return landing
+		if not is_on_land and OpenWater.is_at(pickup_parent, landing, CLEARANCE):
 			return landing
 		angle = randf() * TAU
-	return at  # a ship floats there, so it is water
+	return at  # a ship floats there or somebody stands there, so it will do
 
 
 func _scatter(from: Vector2, around: Vector2) -> void:

@@ -28,6 +28,7 @@ func _ready() -> void:
 	_add_control_row([&"tuck"], "Hide in the shell")
 	_add_control_row([&"dive"], "Dive, for as long as you hold it")
 	_add_control_row([&"crew_1", &"crew_2"], "Call your crew")
+	_add_control_row([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], "Walk, when you are ashore")
 	_resume_key.text = InputHints.key_name(&"pause")
 	_go_home_key.text = InputHints.key_name(&"go_home")
 

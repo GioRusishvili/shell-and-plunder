@@ -1,6 +1,6 @@
 class_name OpenWater
 extends RefCounted
-## Answers one question: is there land at this spot? For anything that has to appear on water.
+## Tells water from land. For anything that has to appear on one of them.
 
 const LAND_LAYER: int = 16  # the `world` physics layer
 
@@ -15,3 +15,8 @@ static func is_at(node: Node, spot: Vector2, clearance: float) -> bool:
 	query.transform = Transform2D(0.0, spot)
 	query.collision_mask = LAND_LAYER
 	return node.get_viewport().find_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## True if this very spot is on an island.
+static func is_land_at(node: Node, spot: Vector2) -> bool:
+	return not is_at(node, spot, 1.0)

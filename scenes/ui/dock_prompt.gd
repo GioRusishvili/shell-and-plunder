@@ -19,11 +19,11 @@ func show_docking(island: Island) -> void:
 		return
 	var zone: DockZone = island.get_dock_zone()
 	var is_docking: bool = zone.progress > 0.0
-	if not zone.is_open:
+	if not zone.can_dock():
 		_hint.text = island.landmark.get_hint()
 	else:
 		_hint.text = island.landmark.docking_hint if is_docking else island.landmark.dock_hint
-	_key.visible = zone.is_open and not is_docking
-	_bar.visible = zone.is_open
+	_key.visible = zone.can_dock() and not is_docking
+	_bar.visible = zone.can_dock()
 	_bar.value = zone.progress
 	visible = not _hint.text.is_empty()

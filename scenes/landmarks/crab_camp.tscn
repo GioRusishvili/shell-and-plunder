@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://cmb2y1r1ye6je"]
+
+[ext_resource type="Script" uid="uid://cvt4av8ei37bf" path="res://scenes/landmarks/crab_camp.gd" id="1_camp"]
+[ext_resource type="Script" uid="uid://co4uj1yxspgxr" path="res://scenes/landmarks/crab_camp_visuals.gd" id="2_visuals"]
+[ext_resource type="PackedScene" uid="uid://qfsn8n5rksk4" path="res://scenes/raid/captain_snap.tscn" id="3_snap"]
+[ext_resource type="PackedScene" uid="uid://cqqforoarcm2o" path="res://scenes/landmarks/treasure_chest.tscn" id="4_chest"]
+[ext_resource type="Script" uid="uid://bo8l8oo6n4gy1" path="res://scenes/raid/gangplank.gd" id="5_plank"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+[ext_resource type="AudioStream" uid="uid://c2mv4hf8gl5xn" path="res://assets/audio/aboard.wav" id="7_aboard"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_zone"]
+radius = 46.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
+size = Vector2(60, 40)
+
+[node name="CrabCamp" type="Node2D"]
+script = ExtResource("1_camp")
+snap_scene = ExtResource("3_snap")
+clearing = 125.0
+dock_hint = "Slow down to go ashore"
+docking_hint = "Dropping anchor..."
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-150, -100, 280, 220)
+
+[node name="Shoreline" type="StaticBody2D" parent="."]
+collision_layer = 128
+collision_mask = 0
+
+[node name="ShorelineShape" type="CollisionPolygon2D" parent="Shoreline"]
+build_mode = 1
+
+[node name="Gangplank" type="Node2D" parent="."]
+script = ExtResource("5_plank")
+
+[node name="TreasureChest" parent="." instance=ExtResource("4_chest")]
+
+[node name="ChestZone" type="Area2D" parent="TreasureChest"]
+collision_layer = 0
+collision_mask = 64
+monitorable = false
+
+[node name="ZoneShape" type="CollisionShape2D" parent="TreasureChest/ChestZone"]
+shape = SubResource("CircleShape2D_zone")
+
+[node name="Box" type="StaticBody2D" parent="TreasureChest"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="BoxShape" type="CollisionShape2D" parent="TreasureChest/Box"]
+shape = SubResource("RectangleShape2D_box")
+
+[node name="PlankSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_aboard")
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")

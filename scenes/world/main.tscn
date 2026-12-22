@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" uid="uid://bjngmq5ragyv0" path="res://scenes/landmarks/castaway.tscn" id="26_castaway"]
 [ext_resource type="Script" uid="uid://cestsh7spt8rj" path="res://scenes/world/seagull_flock.gd" id="27_flock"]
 [ext_resource type="PackedScene" uid="uid://dv7mt46acy2oe" path="res://scenes/enemies/seagull.tscn" id="28_gull"]
+[ext_resource type="PackedScene" uid="uid://cmb2y1r1ye6je" path="res://scenes/landmarks/crab_camp.tscn" id="29_camp"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -43,7 +44,7 @@ roster = ExtResource("23_roster")
 [node name="SeaCurrent" type="Node" parent="."]
 script = ExtResource("18_current")
 
-[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer", "pickup_parent", "projectile_parent")]
+[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer", "waves", "pickup_parent", "projectile_parent")]
 script = ExtResource("17_archipelago")
 island_scene = ExtResource("16_island")
 explorer = NodePath("../OldBarnacle")
@@ -51,6 +52,8 @@ chest_scene = ExtResource("19_chest")
 shipwright_scene = ExtResource("20_shipwright")
 fort_scene = ExtResource("21_fort")
 castaway_scene = ExtResource("26_castaway")
+camp_scene = ExtResource("29_camp")
+waves = NodePath("../WaveSpawner")
 pickup_parent = NodePath("../Pickups")
 projectile_parent = NodePath("../Projectiles")
 harbour_scene = ExtResource("22_harbour")

@@ -79,6 +79,11 @@ func set_target(new_target: Node2D) -> void:
 	target = new_target
 
 
+## True for a guard who hasn't seen its target yet.
+func is_at_anchor() -> bool:
+	return _is_at_anchor
+
+
 ## False once it has started to sink.
 func is_afloat() -> bool:
 	return _sinking_time_left < 0.0
