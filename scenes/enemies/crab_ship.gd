@@ -102,6 +102,9 @@ func _physics_process(delta: float) -> void:
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()
+	if get_slide_collision_count() > 0:
+		# A bump costs speed: go on with what the collision left of it, but never gain any.
+		velocity = get_real_velocity().limit_length(velocity.length())
 
 
 func _process(_delta: float) -> void:
