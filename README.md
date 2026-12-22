@@ -31,6 +31,8 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
   turn side-on to fire their own broadsides. Keep moving and turn hard to make them miss.
 - Clearing a wave repairs part of the hull and gives you a short break. From wave 5 on, the
   crabs also get tougher.
+- Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
+  quick: they blink and then sink after about 30 seconds.
 - Three floating **practice barrels** near the start are there to try your aim on.
 - Your score is the number of ships sunk before Old Barnacle sinks.
 
@@ -80,7 +82,7 @@ godot -e --path .     # open the editor
 ## Project layout
 
 ```
-scenes/    one folder per feature: player, enemies, projectiles, ui, world, effects
+scenes/    one folder per feature: player, enemies, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
 assets/    sprites, audio, fonts
 tools/     editor/dev helpers, not part of the game

@@ -24,6 +24,8 @@ extends Node2D
 
 ## How many crab ships have been sunk this run.
 var ships_sunk: int = 0
+## How much gold has been collected this run.
+var gold: int = 0
 ## How long this run has lasted. Counted in _physics_process, so pausing stops it.
 var time_afloat: float = 0.0
 
@@ -54,7 +56,9 @@ func _ready() -> void:
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)
 	_waves.crab_sunk.connect(_on_crab_sunk)
+	_barnacle.gold_collected.connect(_on_gold_collected)
 	_hud.show_ships_sunk(ships_sunk)
+	_hud.show_gold(gold)
 
 
 func _physics_process(delta: float) -> void:
@@ -101,6 +105,11 @@ func _on_crab_sunk() -> void:
 	ships_sunk += 1
 	_hud.show_ships_sunk(ships_sunk)
 	_camera.add_trauma(crab_sunk_shake)
+
+
+func _on_gold_collected(amount: int) -> void:
+	gold += amount
+	_hud.show_gold(gold)
 
 
 func _on_player_died() -> void:

@@ -826,3 +826,68 @@ minutes.
 - Why the spawner doesn't repair the ship itself.
 - What the Lookout's empty layer and `enemy` mask each do.
 - Why the crab calls `_health.restore()` in its `_ready()`.
+
+---
+
+## Step 11: Floating gold (2026-12-22)
+
+### What was built
+
+- **`GoldCoin`** (`scenes/pickups/gold_coin.tscn`): tossed out of the wreck, floats and rocks on
+  the water for 30 s, blinks for the last 6 s, then sinks.
+- **`LootDrop`** (`scripts/components/loot_drop.gd`), a component on the crab ship: scatters 10
+  gold in 5 coins around the spot where it went down.
+- **`PickupMagnet`** (`scripts/components/pickup_magnet.gd`), a component on Old Barnacle: coins
+  within 170 px fly aboard.
+- **`GoldCounter`** (`scenes/ui/gold_counter.tscn`): this run's gold on the HUD. `main.gd` keeps
+  the count; restarting sets it back to 0. Saving it comes in step 12.
+- A new collision layer, **`pickup`** (6), and a **`Pickups`** container in the main scene. It
+  sits above the ships in the tree, so coins are drawn underneath them.
+
+How much of the dropped gold simulated players brought home, by the magnet's reach:
+
+| Reach | Ignoring coins | Steering for coins |
+|---|---|---|
+| 120 px | 25% | 76% |
+| **170 px (chosen)** | 42% | 83% |
+| 220 px | 69% | 92% |
+
+At 170 px you always get something, and going after the rest is worth the detour.
+
+### Concepts
+
+- **Who finds whom?** The coin could look for the ship, or the ship for the coin. Here the
+  magnet looks (mask `pickup`) and coins only wait (empty mask), just like cannonballs and
+  hurtboxes. Coins never need to know what a ship is, and a bigger reach is one number on
+  the ship.
+- **The path of a coin**: magnet's `area_entered` → `coin.attract(magnet)` (call down) → the
+  coin flies → `collected` → magnet's `gold_collected` → ship's `gold_collected` → `main.gd`
+  adds it up → HUD. Every arrow after the flight is a signal going up.
+- **`call_deferred()`**: a crab sinks in the middle of a physics step, because a cannonball hit
+  it. New physics objects can't safely be added there. `_scatter.call_deferred(at)` runs the
+  function at the end of the frame. It is `set_deferred()` from step 5, for a whole function.
+- **Claiming**: a coin can leave the magnet's circle and enter it again while it is still in the
+  air. `is_claimed()` stops it from being connected, and counted, twice.
+- **Sharing out whole numbers**: 10 gold in 4 coins can't be 2.5 each. Giving each coin
+  `ceili(gold_left / coins_left)` yields 3, 3, 2, 2, which always adds up exactly.
+- **Always catching up**: a coin flying at a fixed speed could trail behind a fast ship forever.
+  It speeds up all the way instead, so it always arrives.
+- **Tree order and `z_index`**: floating coins are drawn under the ships because `Pickups`
+  comes first in the tree. While flying, a coin sets `z_index = 10` so it hops on deck over the
+  top.
+- **A `static func` for drawing**: `GoldCoinVisuals.draw_coin()` draws a coin on any
+  `CanvasItem`. The sea and the HUD share it, so the icon always matches.
+
+### Key files
+
+- `scenes/pickups/gold_coin.gd`: the four phases and `_fly()`
+- `scripts/components/loot_drop.gd`: `drop()` and `_scatter()`
+- `scripts/components/pickup_magnet.gd`: `_on_area_entered()`
+- `scenes/world/main.gd`: `_on_gold_collected()`
+
+### Before moving on, make sure you understand
+
+- Why the coin has an empty mask and the magnet has an empty layer.
+- Why the coins are scattered with `call_deferred()`.
+- What would go wrong without `is_claimed()`.
+- Why the coin speeds up as it flies.

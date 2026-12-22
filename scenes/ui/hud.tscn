@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://pn6fdl17jcem" path="res://scenes/ui/health_bar.tscn" id="3_health"]
 [ext_resource type="PackedScene" uid="uid://bogc60jrbqmn7" path="res://scenes/ui/reload_gauge.tscn" id="4_gauge"]
 [ext_resource type="PackedScene" uid="uid://crrwgvnvq0ka0" path="res://scenes/ui/wave_banner.tscn" id="5_banner"]
+[ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="6_gold"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -35,6 +36,12 @@ theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 22
 text = "Ships sunk: 0"
+
+[node name="GoldCounter" parent="." instance=ExtResource("6_gold")]
+offset_left = 18.0
+offset_top = 112.0
+offset_right = 178.0
+offset_bottom = 152.0
 
 [node name="WaveLabel" type="Label" parent="."]
 anchors_preset = 5

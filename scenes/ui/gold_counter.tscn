@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://binp62euucme1"]
+
+[ext_resource type="Script" uid="uid://cgbbanno5rnbq" path="res://scenes/ui/gold_counter.gd" id="1_counter"]
+
+[node name="GoldCounter" type="Control"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 160.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("1_counter")
+
+[node name="AmountLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.7882353, 0.23529412, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+text = "0"
+vertical_alignment = 1
