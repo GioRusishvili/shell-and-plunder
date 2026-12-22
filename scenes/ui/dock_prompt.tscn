@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cepqrxgbwa2yh"]
+
+[ext_resource type="Script" uid="uid://ds6eoyedn78ii" path="res://scenes/ui/dock_prompt.gd" id="1_prompt"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+
+[node name="DockPrompt" type="PanelContainer"]
+custom_minimum_size = Vector2(270, 0)
+offset_right = 270.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"Sign"
+script = ExtResource("1_prompt")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Line" type="HBoxContainer" parent="Rows"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="HintLabel" type="Label" parent="Rows/Line"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Slow down to dock"
+
+[node name="KeyLabel" type="Label" parent="Rows/Line"]
+custom_minimum_size = Vector2(34, 28)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Rows"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false

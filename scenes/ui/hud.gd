@@ -18,6 +18,8 @@ extends CanvasLayer
 @export var waves: WaveSpawner
 ## The node that holds the crab ships, to show them on the map. Pick it in the Inspector.
 @export var enemies: Node
+## The islands, for the hint beside one where the ship can dock. Pick it in the Inspector.
+@export var archipelago: Archipelago
 
 @onready var _health_bar: HealthBar = $HealthBar
 @onready var _ships_sunk_label: Label = $ShipsSunkLabel
@@ -26,6 +28,7 @@ extends CanvasLayer
 @onready var _wave_banner: WaveBanner = $WaveBanner
 @onready var _wind_indicator: WindIndicator = $WindIndicator
 @onready var _minimap: Minimap = $Minimap
+@onready var _dock_prompt: DockPrompt = $DockPrompt
 @onready var _left_gauge: ReloadGauge = $Broadsides/LeftGauge
 @onready var _right_gauge: ReloadGauge = $Broadsides/RightGauge
 
@@ -40,6 +43,8 @@ func _process(_delta: float) -> void:
 		_minimap.show_ships(player.global_position, player.rotation, _find_crabs())
 	if is_instance_valid(waves):
 		_show_wave_status()
+	if is_instance_valid(archipelago):
+		_dock_prompt.show_docking(archipelago.get_current_dock())
 
 
 ## Puts a new map in the corner. Called by the main scene once the islands are there.
@@ -72,6 +77,11 @@ func show_wave_started(number: int, crab_count: int) -> void:
 func show_wave_cleared(number: int, repaired: int) -> void:
 	var detail: String = "Hull repaired: +%d" % repaired if repaired > 0 else "The sea is calm..."
 	_wave_banner.announce("Wave %d cleared!" % number, detail)
+
+
+## Announces that an island's treasure is on its way.
+func show_plundered(amount: int) -> void:
+	_wave_banner.announce("Treasure!", "%d gold" % amount)
 
 
 func _find_crabs() -> PackedVector2Array:

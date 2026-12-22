@@ -9,6 +9,19 @@ extends Node2D
 ## Room between two palms.
 @export_range(20.0, 400.0, 5.0, "suffix:px") var palm_spacing: float = 105.0
 
+## Room kept free of palms in the middle, for the chest.
+@export_range(0.0, 400.0, 5.0, "suffix:px") var clearing: float = 80.0
+
+## Whether a treasure chest stands in the middle, and whether it has been emptied.
+var has_chest: bool = false:
+	set(value):
+		has_chest = value
+		queue_redraw()
+var is_chest_open: bool = false:
+	set(value):
+		is_chest_open = value
+		queue_redraw()
+
 ## How far the shallow water reaches from the shore, waves included.
 const SHALLOWS: float = 67.0
 
@@ -54,7 +67,7 @@ func _scatter(random: RandomNumberGenerator, tries: int, from: float, to: float,
 	var spots: PackedVector2Array = PackedVector2Array()
 	for i: int in tries:
 		var spot: Vector2 = _shore[random.randi() % _shore.size()] * random.randf_range(from, to)
-		var is_free: bool = true
+		var is_free: bool = spot.length() >= clearing
 		for other: Vector2 in spots:
 			if other.distance_to(spot) < spacing:
 				is_free = false
@@ -77,8 +90,29 @@ func _draw() -> void:
 	for pebble: Vector2 in _pebbles:
 		draw_circle(pebble, 4.5, Palette.SAND_WET, true, -1.0, true)
 		draw_circle(pebble + Vector2(-1.0, -1.5), 2.0, Palette.WHITE, true, -1.0, true)
+	if has_chest:
+		_draw_chest()
 	for i: int in _palms.size():
 		PalmArt.draw_palm(self, _palms[i], i, _time)
+
+
+# A wooden chest with gold bands, on a patch of sand. Open, it shows an empty inside.
+func _draw_chest() -> void:
+	draw_circle(Vector2.ZERO, 50.0, Palette.SAND, true, -1.0, true)
+	draw_rect(Rect2(-25.0, -13.0, 60.0, 42.0), Palette.SHADOW)
+	var box: Rect2 = Rect2(-30.0, -20.0, 60.0, 40.0)
+	draw_rect(box, Palette.WOOD)
+	if is_chest_open:
+		draw_rect(box.grow(-6.0), Palette.WOOD_DARK)
+		draw_rect(Rect2(-30.0, -38.0, 60.0, 16.0), Palette.WOOD)  # the lid, tipped back
+		draw_rect(Rect2(-30.0, -38.0, 60.0, 16.0), Palette.WOOD_DARK, false, 3.0)
+	else:
+		draw_line(Vector2(-30.0, -2.0), Vector2(30.0, -2.0), Palette.WOOD_DARK, 3.0)
+		for x: float in [-18.0, 18.0]:
+			draw_line(Vector2(x, -20.0), Vector2(x, 20.0), Palette.GOLD, 6.0)
+		draw_circle(Vector2(0.0, -1.0), 7.0, Palette.GOLD, true, -1.0, true)
+		draw_circle(Vector2(0.0, -1.0), 7.0, Palette.GOLD_DARK, false, 2.0, true)
+	draw_rect(box, Palette.WOOD_DARK, false, 3.0)
 
 
 # The shoreline moved outward by `distance` pixels (inward if negative).

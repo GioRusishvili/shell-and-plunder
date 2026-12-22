@@ -21,10 +21,16 @@ var pickup_parent: Node
 func drop(at: Vector2) -> void:
 	# Ships sink in the middle of a physics step (a cannonball hit them), and new physics
 	# objects like coins can't be added there. Deferring waits for the end of the frame.
-	_scatter.call_deferred(at)
+	_scatter.call_deferred(at, at)
 
 
-# A spot on the water about this way from the wreck. If that is land, any other way will do.
+## Throws the coins from one spot to land around another, e.g. from a chest on the beach to a
+## ship.
+func throw(from: Vector2, around: Vector2) -> void:
+	_scatter.call_deferred(from, around)
+
+
+# A spot on the water about this way from `at`. If that is land, any other way will do.
 func _find_landing(at: Vector2, angle: float) -> Vector2:
 	const MAX_TRIES: int = 12
 	const CLEARANCE: float = 20.0  # keeps the whole coin off the beach
@@ -33,10 +39,10 @@ func _find_landing(at: Vector2, angle: float) -> Vector2:
 		if OpenWater.is_at(pickup_parent, landing, CLEARANCE):
 			return landing
 		angle = randf() * TAU
-	return at  # the ship floated there, so it is water
+	return at  # a ship floats there, so it is water
 
 
-func _scatter(at: Vector2) -> void:
+func _scatter(from: Vector2, around: Vector2) -> void:
 	if coin_scene == null or not is_instance_valid(pickup_parent):
 		push_warning("LootDrop: needs a coin_scene and a pickup_parent to drop gold.")
 		return
@@ -49,9 +55,9 @@ func _scatter(at: Vector2) -> void:
 		# An equal share of what is left, rounded up: 10 gold in 4 coins is 3, 3, 2, 2.
 		var amount: int = ceili(float(gold_left) / float(coins - i))
 		gold_left -= amount
-		var landing: Vector2 = _find_landing(at, first_angle + TAU * i / coins)
+		var landing: Vector2 = _find_landing(around, first_angle + TAU * i / coins)
 		var coin: GoldCoin = coin_scene.instantiate() as GoldCoin
-		coin.toss(at, landing, amount)
+		coin.toss(from, landing, amount)
 		pickup_parent.add_child(coin)
-		coin.global_position = at
+		coin.global_position = from
 		coin.reset_physics_interpolation()

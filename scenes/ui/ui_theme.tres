@@ -134,6 +134,39 @@ shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 12
 shadow_offset = Vector2(0, 6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sign"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 0.95686275, 0.8392157, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.56078434, 0.3529412, 0.18039216, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 4
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_back"]
+bg_color = Color(0.11372549, 0.16862746, 0.21176471, 0.75)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(1, 0.7882353, 0.23529412, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [resource]
 default_font_size = 20
 BigButton/base_type = &"Button"
@@ -157,6 +190,10 @@ KeyCap/font_sizes/font_size = 18
 KeyCap/styles/normal = SubResource("StyleBoxFlat_keycap")
 Label/colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_bar_back")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_bar_fill")
+Sign/base_type = &"PanelContainer"
+Sign/styles/panel = SubResource("StyleBoxFlat_sign")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
 Title/font_sizes/font_size = 46

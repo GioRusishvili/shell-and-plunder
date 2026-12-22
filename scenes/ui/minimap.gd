@@ -5,7 +5,7 @@ extends Control
 ##
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
-## yet is only a question mark.
+## yet is only a question mark; one with a gold dot still has its treasure.
 
 const CHART_RADIUS: float = 92.0
 const RIM: float = 5.0
@@ -69,8 +69,11 @@ func _draw_island(island: Island) -> void:
 	if not _outlines.has(island):
 		_outlines[island] = _make_outline(island)
 	var outline: PackedVector2Array = _outlines[island]
-	draw_colored_polygon(outline, Palette.GRASS)
+	draw_colored_polygon(outline, Palette.GRASS if island.has_treasure() else Palette.SAIL_SHADE)
 	draw_polyline(outline + PackedVector2Array([outline[0]]), Palette.WOOD_DARK, 1.5, true)
+	if island.has_treasure():
+		draw_circle(_to_chart(island.position), 3.5, Palette.GOLD_DARK, true, -1.0, true)
+		draw_circle(_to_chart(island.position), 2.5, Palette.GOLD, true, -1.0, true)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.

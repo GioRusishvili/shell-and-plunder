@@ -5,6 +5,9 @@ extends Node2D
 ## Each new island tries a number of random spots and takes the one with the most open water
 ## around it. That spreads the islands out, but never as neatly as a grid.
 
+## An island's treasure was taken.
+signal island_plundered(gold: int)
+
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
 @export var map_seed: int = 0
@@ -19,6 +22,14 @@ extends Node2D
 @export_range(0, 100, 1) var island_count: int = 12
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var min_island_radius: float = 190.0
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var max_island_radius: float = 420.0
+
+@export_group("Treasure")
+## Gold on an island right beside the start. Islands farther out hold more.
+@export_range(0, 1000, 1) var nearest_treasure: int = 12
+## Gold on an island at the edge of the map.
+@export_range(0, 1000, 1) var farthest_treasure: int = 30
+## Where the gold goes. Pick it in the Inspector.
+@export var pickup_parent: Node
 
 @export_group("Open water")
 ## Open water between any two shores. An island that can't keep this distance is left out.
@@ -45,6 +56,10 @@ func generate(map_radius: float) -> void:
 		if _open_water_around(island.position, island.get_reach()) < min_channel:
 			island.free()  # never entered the scene tree, so no need to wait with queue_free()
 			continue
+		var farness: float = island.position.length() / map_radius  # 0 at the start, 1 at the edge
+		island.treasure = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
+		island.pickup_parent = pickup_parent
+		island.plundered.connect(island_plundered.emit)
 		add_child(island)
 		_islands.append(island)
 
@@ -52,6 +67,14 @@ func generate(map_radius: float) -> void:
 ## All islands of this map.
 func get_islands() -> Array[Island]:
 	return _islands
+
+
+## The dock zone Old Barnacle is in right now, or null.
+func get_current_dock() -> DockZone:
+	for island: Island in _islands:
+		if island.get_dock_zone().has_ship():
+			return island.get_dock_zone()
+	return null
 
 
 func _physics_process(_delta: float) -> void:

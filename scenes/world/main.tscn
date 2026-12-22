@@ -34,10 +34,11 @@ cannons_upgrade = ExtResource("15_cannons")
 [node name="SeaCurrent" type="Node" parent="."]
 script = ExtResource("18_current")
 
-[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer")]
+[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer", "pickup_parent")]
 script = ExtResource("17_archipelago")
 island_scene = ExtResource("16_island")
 explorer = NodePath("../OldBarnacle")
+pickup_parent = NodePath("../Pickups")
 
 [node name="Pickups" type="Node2D" parent="."]
 
@@ -75,11 +76,12 @@ pickup_parent = NodePath("../Pickups")
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")
 
-[node name="HUD" parent="." node_paths=PackedStringArray("wind", "player", "waves", "enemies") instance=ExtResource("5_hud")]
+[node name="HUD" parent="." node_paths=PackedStringArray("wind", "player", "waves", "enemies", "archipelago") instance=ExtResource("5_hud")]
 wind = NodePath("../Wind")
 player = NodePath("../OldBarnacle")
 waves = NodePath("../WaveSpawner")
 enemies = NodePath("../Enemies")
+archipelago = NodePath("../Archipelago")
 
 [node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
 
