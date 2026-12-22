@@ -49,6 +49,10 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export_range(0.0, 30.0, 0.1, "suffix:s") var spawn_interval: float = 1.5
 ## How far from the target a crab appears: out of sight, so it sails in.
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var spawn_distance: float = 1100.0
+## Clear water a crab needs around the spot where it appears.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var spawn_clearance: float = 150.0
+## What a crab can't appear on: islands.
+@export_flags_2d_physics var land_mask: int = 16  # world
 
 @export_group("Tougher crabs")
 ## From this wave on, every wave's crabs are tougher than the last.
@@ -128,16 +132,35 @@ func _spawn_crab() -> void:
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
 	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
-	# Each crab comes from a new side. Turning by the "golden angle" (about 137.5°) every
-	# time keeps any few in a row well spread out.
-	_spawn_angle += deg_to_rad(137.5)
-	var from_target: Vector2 = Vector2.from_angle(_spawn_angle)
+	var from_target: Vector2 = _find_open_side()
 	crab.position = target.global_position + from_target * spawn_distance
 	crab.rotation = (-from_target).angle()  # facing the target
 	crab.velocity = -from_target * 100.0  # already under way
 	crab.sunk.connect(_on_crab_sunk)
 	enemy_parent.add_child(crab)
 	crab.reset_physics_interpolation()
+
+
+# Picks the direction the next crab comes from. Turning by the "golden angle" (about 137.5°)
+# every time keeps any few in a row well spread out. If there is land on that side, turn again.
+func _find_open_side() -> Vector2:
+	const MAX_TRIES: int = 16
+	for i: int in MAX_TRIES:
+		_spawn_angle += deg_to_rad(137.5)
+		if _is_open_water(target.global_position + Vector2.from_angle(_spawn_angle) * spawn_distance):
+			break
+	return Vector2.from_angle(_spawn_angle)
+
+
+# Asks the physics engine directly: would a circle here touch any land?
+func _is_open_water(spot: Vector2) -> bool:
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = spawn_clearance
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, spot)
+	query.collision_mask = land_mask
+	return target.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _on_crab_sunk() -> void:
