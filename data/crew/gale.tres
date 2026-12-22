@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CrewMember" format=3 uid="uid://bi8y4vwgolfjr"]
+
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="1_member"]
+[ext_resource type="Texture2D" uid="uid://ct01w7hlcq28q" path="res://assets/sprites/crew/gale.svg" id="2_portrait"]
+[ext_resource type="PackedScene" uid="uid://di8bq6cbqi552" path="res://scenes/crew/tail_wind.tscn" id="3_ability"]
+
+[resource]
+script = ExtResource("1_member")
+id = &"gale"
+name = "Gale"
+job = "Navigator"
+portrait = ExtResource("2_portrait")
+ability_name = "Tail wind"
+description = "A strong wind from behind for a few seconds, whichever way you sail."
+shout = "Hold on tight!"
+ability_scene = ExtResource("3_ability")

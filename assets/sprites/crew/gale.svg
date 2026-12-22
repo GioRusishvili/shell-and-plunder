@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- a scarf streaming in the wind -->
+  <path d="M84 88 C104 80 110 96 127 84 L126 100 C112 108 104 96 88 104 Z" fill="#ffc93c" stroke="#b9771a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- shell behind the head -->
+  <ellipse cx="64" cy="98" rx="52" ry="34" fill="#3d9a45" stroke="#2f6b2a" stroke-width="5"/><path d="M40 78 L52 96 L40 116 M88 78 L76 96 L88 116 M52 96 H76" fill="none" stroke="#5cbf55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- head -->
+  <ellipse cx="64" cy="62" rx="42" ry="40" fill="#7fd6a0" stroke="#2f6b2a" stroke-width="5"/>
+  <path d="M28 90 C46 106 82 106 100 90 L98 104 C80 116 48 116 30 104 Z" fill="#ffc93c" stroke="#b9771a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- a flying cap with goggles pushed up -->
+  <path d="M20 58 C16 8 112 8 108 58 C100 44 28 44 20 58 Z" fill="#3d5fc4" stroke="#27397a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24 40 C48 28 80 28 104 40" fill="none" stroke="#27397a" stroke-width="6"/>
+  <circle cx="48" cy="34" r="12" fill="#c4f1ff" stroke="#c98b4f" stroke-width="5"/>
+  <circle cx="80" cy="34" r="12" fill="#c4f1ff" stroke="#c98b4f" stroke-width="5"/>
+  <path d="M42 34 L50 26 M74 34 L82 26" stroke="#ffffff" stroke-width="3.500" stroke-linecap="round"/>
+  <!-- a bold look and a crooked smile -->
+  <circle cx="48" cy="65" r="10" fill="#ffffff" stroke="#2f6b2a" stroke-width="3.500"/>
+  <circle cx="80" cy="65" r="10" fill="#ffffff" stroke="#2f6b2a" stroke-width="3.500"/>
+  <circle cx="51" cy="65" r="5" fill="#1d2b36"/><circle cx="83" cy="65" r="5" fill="#1d2b36"/>
+  <path d="M36 55 L58 59 M92 53 L70 59" stroke="#2f6b2a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M52 82 Q68 90 80 78" fill="none" stroke="#2f6b2a" stroke-width="4.500" stroke-linecap="round"/>
+</svg>

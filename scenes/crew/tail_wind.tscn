@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://di8bq6cbqi552"]
+
+[ext_resource type="Script" uid="uid://dg0lony3f8vcr" path="res://scenes/crew/tail_wind.gd" id="1_ability"]
+[ext_resource type="AudioStream" uid="uid://bg6ih7qqerlif" path="res://assets/audio/gust.wav" id="2_sound"]
+[ext_resource type="Texture2D" uid="uid://bigfqk4xk82k4" path="res://assets/sprites/effects/streak.svg" id="3_picture"]
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[node name="TailWind" type="Node2D"]
+script = ExtResource("1_ability")
+cooldown = 20.0
+duration = 4.0
+
+[node name="Effect" type="CPUParticles2D" parent="."]
+emitting = false
+texture = ExtResource("3_picture")
+position = Vector2(-150, 0)
+amount = 18
+lifetime = 0.6
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(50, 90)
+direction = Vector2(1, 0)
+spread = 3.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 380.0
+initial_velocity_max = 560.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_sound")
+volume_db = -3.0
+bus = &"Effects"

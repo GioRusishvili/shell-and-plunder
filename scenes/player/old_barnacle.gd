@@ -45,6 +45,8 @@ var sail_level: int = 0
 var is_sunk: bool = false
 ## True once the ship lies safe in the harbour: the controls stop working and nothing can hurt it.
 var is_moored: bool = false
+## Above 0, this much wind blows from right behind the ship instead of the weather's.
+var tail_wind: float = 0.0
 
 ## The Input Map actions that call the crew, in the order they came aboard.
 const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
@@ -224,6 +226,8 @@ func _stop_crew() -> void:
 
 
 func _wind_vector() -> Vector2:
+	if tail_wind > 0.0:
+		return Vector2.from_angle(rotation) * tail_wind
 	if is_instance_valid(wind):
 		return wind.get_vector()
 	return Vector2.ZERO

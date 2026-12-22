@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_save("shipwrecked", _make_shipwrecked(), 0.5)
 	_save("sea", _make_sea(), 0.6)
 	_save("load", _make_load(), 0.8)
+	_save("gust", _make_gust(), 0.7)
 	quit()
 
 
@@ -173,6 +174,16 @@ func _make_load() -> PackedFloat32Array:
 		_mix(sound, _bell(610.0, 0.2, 26.0), at, 0.5)
 		_mix(sound, _noise(0.05, 5000.0, 1500.0, 70.0), at, 0.8)
 	return _overdrive(sound, 1.4)
+
+
+# Wind: noise that swells up and dies down, with a whistle in it.
+func _make_gust() -> PackedFloat32Array:
+	const SECONDS: float = 1.8
+	var sound: PackedFloat32Array = _swell(_noise(SECONDS, 600.0, 1500.0, 1.8), 0.4)
+	_mix(sound, _swell(_tone(420.0, 760.0, SECONDS, 3.0), 0.5), 0.0, 0.22)
+	for i: int in sound.size():
+		sound[i] *= 0.8 + 0.2 * sin(TAU * 5.0 * i / RATE)
+	return sound
 
 
 func _silence(seconds: float) -> PackedFloat32Array:
