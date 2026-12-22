@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://c0wy1ft65l7k0"]
+
+[ext_resource type="Script" uid="uid://bmtveer0jx8o5" path="res://scenes/landmarks/crab_fort.gd" id="1_fort"]
+[ext_resource type="Script" uid="uid://bf6etav4ciem6" path="res://scenes/landmarks/crab_fort_visuals.gd" id="2_visuals"]
+[ext_resource type="PackedScene" uid="uid://cqqforoarcm2o" path="res://scenes/landmarks/treasure_chest.tscn" id="3_chest"]
+[ext_resource type="Script" uid="uid://xms40ks8axtd" path="res://scripts/components/cannon_battery.gd" id="4_battery"]
+[ext_resource type="PackedScene" uid="uid://b61xgndbpt4la" path="res://scenes/projectiles/cannonball.tscn" id="5_ball"]
+[ext_resource type="PackedScene" uid="uid://c3nhh1sacqk4x" path="res://scenes/effects/muzzle_smoke.tscn" id="6_smoke"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="7_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="8_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="9_flash"]
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="10_burst"]
+
+[node name="CrabFort" type="Node2D"]
+script = ExtResource("1_fort")
+burst_scene = ExtResource("10_burst")
+clearing = 1000.0
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-280, -280, 560, 560)
+
+[node name="TreasureChest" parent="." instance=ExtResource("3_chest")]
+gold = 60
+
+[node name="Battery" type="Node2D" parent="."]
+script = ExtResource("4_battery")
+cannon_count = 3
+cannon_spacing = 20.0
+muzzle_distance = 76.0
+shot_stagger = 0.12
+cooldown = 3.2
+projectile_scene = ExtResource("5_ball")
+muzzle_effect_scene = ExtResource("6_smoke")
+projectile_speed = 450.0
+flight_time = 1.25
+spread = 0.08726646
+projectile_layer = 8
+projectile_mask = 1
+projectile_blocked_by = 0
+damage = 6
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_hurtbox")
+
+[node name="WallShape" type="CollisionPolygon2D" parent="Hurtbox"]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("8_health")
+max_health = 120
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("9_flash")
+target = NodePath("../Visuals")

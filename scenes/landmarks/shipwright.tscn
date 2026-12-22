@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bsb8n0tfdbxby"]
+
+[ext_resource type="Script" uid="uid://cov7e80wad7jf" path="res://scenes/landmarks/shipwright.gd" id="1_shipwright"]
+[ext_resource type="Script" uid="uid://bxidaodjd67sn" path="res://scenes/landmarks/shipwright_visuals.gd" id="2_visuals"]
+
+[node name="Shipwright" type="Node2D"]
+script = ExtResource("1_shipwright")
+clearing = 160.0
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-120, -120, 240, 240)

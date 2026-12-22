@@ -42,6 +42,8 @@ signal reloaded
 @export_flags_2d_physics var projectile_layer: int = 4  # player_projectile
 ## Which physics layers the cannonballs detect (what they can *hit*).
 @export_flags_2d_physics var projectile_mask: int = 2  # enemy
+## What stops the cannonballs without being hurt: islands. Empty for guns that fire over land.
+@export_flags_2d_physics var projectile_blocked_by: int = 16  # world
 
 ## Where fired cannonballs and muzzle smoke are added. The ship hands this over.
 var projectile_parent: Node
@@ -109,6 +111,7 @@ func _shoot_cannon(index: int) -> void:
 		ball.launch(direction * projectile_speed + carrier_velocity * inherit_velocity, flight_time, damage)
 		ball.collision_layer = projectile_layer
 		ball.collision_mask = projectile_mask
+		ball.blocked_by = projectile_blocked_by
 		_place(ball, container, muzzle, 0.0)
 	if muzzle_effect_scene != null:
 		_place(muzzle_effect_scene.instantiate() as Node2D, container, muzzle, direction.angle())

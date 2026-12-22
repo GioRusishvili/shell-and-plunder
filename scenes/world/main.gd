@@ -30,6 +30,8 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var player_hit_shake: float = 0.45
 ## Shake added when a crab ship is sunk.
 @export_range(0.0, 1.0, 0.05) var crab_sunk_shake: float = 0.6
+## Shake added when a crab fort falls.
+@export_range(0.0, 1.0, 0.05) var fort_destroyed_shake: float = 0.9
 ## Shake added when a target is destroyed.
 @export_range(0.0, 1.0, 0.05) var target_destroyed_shake: float = 0.55
 
@@ -84,6 +86,7 @@ func _ready() -> void:
 	_waves.crab_sunk.connect(_on_crab_sunk)
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_archipelago.announced.connect(_hud.announce)
+	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
 

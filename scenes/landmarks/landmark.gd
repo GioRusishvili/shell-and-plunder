@@ -40,5 +40,10 @@ func visit() -> void:
 	is_used = true
 
 
+## What the sign says while Old Barnacle is here but can't dock. Empty for no sign.
+func get_hint() -> String:
+	return ""
+
+
 func get_symbol() -> Symbol:
 	return Symbol.NONE

@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(waves):
 		_show_wave_status()
 	if is_instance_valid(archipelago):
-		_dock_prompt.show_docking(archipelago.get_current_dock())
+		_dock_prompt.show_docking(archipelago.get_nearby_island())
 
 
 ## Puts a new map in the corner. Called by the main scene once the islands are there.

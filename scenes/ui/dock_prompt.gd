@@ -12,12 +12,18 @@ func _ready() -> void:
 	hide()
 
 
-## Shows docking at `zone`, or nothing if it is null. Call it every frame.
-func show_docking(zone: DockZone) -> void:
-	visible = zone != null
-	if zone == null:
+## Shows how docking at `island` is going, or nothing if it is null. Call it every frame.
+func show_docking(island: Island) -> void:
+	if island == null or island.landmark == null:
+		hide()
 		return
+	var zone: DockZone = island.get_dock_zone()
 	var is_docking: bool = zone.progress > 0.0
-	_hint.text = "Docking..." if is_docking else "Slow down to dock"
-	_key.visible = not is_docking
+	if not zone.is_open:
+		_hint.text = island.landmark.get_hint()
+	else:
+		_hint.text = "Docking..." if is_docking else "Slow down to dock"
+	_key.visible = zone.is_open and not is_docking
+	_bar.visible = zone.is_open
 	_bar.value = zone.progress
+	visible = not _hint.text.is_empty()

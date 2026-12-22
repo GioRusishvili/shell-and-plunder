@@ -19,6 +19,8 @@
 [ext_resource type="Script" uid="uid://bfqr8y8qfmdpr" path="res://scenes/world/archipelago.gd" id="17_archipelago"]
 [ext_resource type="Script" uid="uid://da6ks2w71b4ha" path="res://scenes/world/sea_current.gd" id="18_current"]
 [ext_resource type="PackedScene" uid="uid://cqqforoarcm2o" path="res://scenes/landmarks/treasure_chest.tscn" id="19_chest"]
+[ext_resource type="PackedScene" uid="uid://bsb8n0tfdbxby" path="res://scenes/landmarks/shipwright.tscn" id="20_shipwright"]
+[ext_resource type="PackedScene" uid="uid://c0wy1ft65l7k0" path="res://scenes/landmarks/crab_fort.tscn" id="21_fort"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -40,6 +42,8 @@ script = ExtResource("17_archipelago")
 island_scene = ExtResource("16_island")
 explorer = NodePath("../OldBarnacle")
 chest_scene = ExtResource("19_chest")
+shipwright_scene = ExtResource("20_shipwright")
+fort_scene = ExtResource("21_fort")
 pickup_parent = NodePath("../Pickups")
 projectile_parent = NodePath("../Projectiles")
 

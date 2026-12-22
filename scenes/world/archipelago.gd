@@ -7,6 +7,10 @@ extends Node2D
 
 ## News from an island, e.g. what a visit brought.
 signal announced(title: String, detail: String)
+## A crab fort has fallen.
+signal fort_destroyed
+
+enum Kind { CHEST, SHIPWRIGHT, FORT }
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
@@ -25,6 +29,15 @@ signal announced(title: String, detail: String)
 
 @export_group("Landmarks")
 @export var chest_scene: PackedScene
+@export var shipwright_scene: PackedScene
+@export var fort_scene: PackedScene
+## How many islands have a shipwright, and how many a crab fort. All others have a chest.
+@export_range(0, 100, 1) var shipwright_count: int = 2
+@export_range(0, 100, 1) var fort_count: int = 2
+## Forts keep at least this far from the start.
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var fort_distance: float = 2200.0
+## Forts stand on islands of this size: small enough for their cannons to cover all shores.
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var fort_island_radius: float = 210.0
 ## Gold on an island right beside the start. Islands farther out hold more.
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
 ## Gold on an island at the edge of the map.
@@ -52,14 +65,16 @@ func generate(map_radius: float) -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
 	for i: int in island_count:
+		var kind: Kind = _pick_kind(i)
 		var island: Island = island_scene.instantiate() as Island
-		island.radius = random.randf_range(min_island_radius, max_island_radius)
+		island.radius = fort_island_radius if kind == Kind.FORT else random.randf_range(min_island_radius, max_island_radius)
 		island.shape_seed = random.randi()
-		island.position = _first_spot(random, island) if i == 0 else _find_spot(random, island, map_radius)
+		var nearest: float = fort_distance if kind == Kind.FORT else start_clearance
+		island.position = _first_spot(random, island) if i == 0 else _find_spot(random, island, nearest, map_radius)
 		if _open_water_around(island.position, island.get_reach()) < min_channel:
 			island.free()  # never entered the scene tree, so no need to wait with queue_free()
 			continue
-		island.landmark = _make_chest(island.position.length() / map_radius)
+		island.landmark = _make_landmark(kind, island.position.length() / map_radius)
 		add_child(island)
 		_islands.append(island)
 
@@ -69,11 +84,11 @@ func get_islands() -> Array[Island]:
 	return _islands
 
 
-## The dock zone Old Barnacle is in right now, or null.
-func get_current_dock() -> DockZone:
+## The island Old Barnacle is close enough to dock at, or null.
+func get_nearby_island() -> Island:
 	for island: Island in _islands:
 		if island.get_dock_zone().has_ship():
-			return island.get_dock_zone()
+			return island
 	return null
 
 
@@ -86,15 +101,33 @@ func _physics_process(_delta: float) -> void:
 			island.is_discovered = true
 
 
-# `farness` is 0 at the start and 1 at the edge of the map.
-func _make_chest(farness: float) -> Landmark:
-	var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
-	chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
-	return _prepare(chest)
+# The first island, close to the start, always has a chest. Then come the special ones, while
+# there is still plenty of room to choose from.
+func _pick_kind(index: int) -> Kind:
+	if index == 0:
+		return Kind.CHEST
+	if index <= fort_count:
+		return Kind.FORT
+	if index <= fort_count + shipwright_count:
+		return Kind.SHIPWRIGHT
+	return Kind.CHEST
 
 
-# Hands a new landmark everything it needs before it enters the scene.
-func _prepare(landmark: Landmark) -> Landmark:
+# Makes a landmark and hands it everything it needs before it enters the scene. `farness` is 0
+# at the start and 1 at the edge of the map.
+func _make_landmark(kind: Kind, farness: float) -> Landmark:
+	var landmark: Landmark
+	match kind:
+		Kind.SHIPWRIGHT:
+			landmark = shipwright_scene.instantiate() as Landmark
+		Kind.FORT:
+			var fort: CrabFort = fort_scene.instantiate() as CrabFort
+			fort.destroyed.connect(fort_destroyed.emit)
+			landmark = fort
+		_:
+			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
+			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
+			landmark = chest
 	landmark.player = explorer
 	landmark.pickup_parent = pickup_parent
 	landmark.projectile_parent = projectile_parent
@@ -109,10 +142,11 @@ func _first_spot(random: RandomNumberGenerator, island: Island) -> Vector2:
 	return direction * (start_clearance + island.get_reach())
 
 
-# The best of a few random spots: the one with the most open water around it.
-func _find_spot(random: RandomNumberGenerator, island: Island, map_radius: float) -> Vector2:
+# The best of a few random spots: the one with the most open water around it. The shore stays
+# at least `nearest` away from the start.
+func _find_spot(random: RandomNumberGenerator, island: Island, nearest: float, map_radius: float) -> Vector2:
 	var reach: float = island.get_reach()
-	var nearest_to_start: float = start_clearance + reach
+	var nearest_to_start: float = nearest + reach
 	var best_spot: Vector2 = Vector2.ZERO
 	var most_water: float = -INF
 	for i: int in tries_per_island:

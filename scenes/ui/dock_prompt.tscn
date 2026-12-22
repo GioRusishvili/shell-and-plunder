@@ -16,6 +16,7 @@ script = ExtResource("1_prompt")
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
+alignment = 1
 
 [node name="Line" type="HBoxContainer" parent="Rows"]
 custom_minimum_size = Vector2(0, 30)

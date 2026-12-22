@@ -26,13 +26,13 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 
-## True while a ship is inside and could dock.
+## True while a ship is inside, whether it can dock or not.
 func has_ship() -> bool:
-	return is_open and is_instance_valid(_ship)
+	return is_instance_valid(_ship)
 
 
 func _physics_process(delta: float) -> void:
-	if not has_ship():
+	if not is_open or not has_ship():
 		progress = 0.0
 		return
 	# The real velocity is how far the ship actually got. A ship pressed against the beach

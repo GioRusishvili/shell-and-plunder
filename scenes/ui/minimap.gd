@@ -80,6 +80,13 @@ func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
 		Landmark.Symbol.TREASURE:  # a gold coin
 			draw_circle(at, 3.5, Palette.GOLD_DARK, true, -1.0, true)
 			draw_circle(at, 2.5, Palette.GOLD, true, -1.0, true)
+		Landmark.Symbol.REPAIR:  # a white cross on blue
+			draw_circle(at, 5.5, Palette.NAVY, true, -1.0, true)
+			draw_line(at - Vector2(3.5, 0.0), at + Vector2(3.5, 0.0), Palette.WHITE, 2.0)
+			draw_line(at - Vector2(0.0, 3.5), at + Vector2(0.0, 3.5), Palette.WHITE, 2.0)
+		Landmark.Symbol.FORT:  # a red tower
+			draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), Palette.PIRATE_RED_DARK)
+			draw_rect(Rect2(at - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Palette.PIRATE_RED)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.
