@@ -40,8 +40,8 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   turn side-on to fire their own broadsides. Keep moving and turn hard to make them miss.
 - From wave 3 on, a **seagull** helps them, from wave 5 two, and from wave 7 three. They attack one at a time. A
   seagull circles out of reach of your cannons, then marks a spot on the
-  water: white while it takes aim, red once the spot is fixed. Turn away hard, dive, or hide in the shell.
-  Sailing on or slowing down is not enough.
+  water: white while it takes aim, red once the spot is fixed. Then change course hard, dive, or hide in the shell.
+  Sailing on or slowing down is not enough, and neither is going on in a circle: it aims along your curve.
 - **Hide in the shell just before it hits**, and the seagull bumps into it and lands on the water ahead of you,
   dizzy. You have six seconds to shoot it for its gold.
 - Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an

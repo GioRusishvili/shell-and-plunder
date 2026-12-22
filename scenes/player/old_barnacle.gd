@@ -251,6 +251,11 @@ func cheer() -> void:
 	_visuals.play_cheer()
 
 
+## How fast the ship is turning, in radians per second. Above 0 is to the right.
+func get_turn_rate() -> float:
+	return _motor.turn_rate
+
+
 ## The shell-tuck, e.g. for a display of when it is ready.
 func get_shell_tuck() -> ShellTuck:
 	return _shell_tuck

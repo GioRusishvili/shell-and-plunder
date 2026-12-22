@@ -235,9 +235,13 @@ func _can_take_aim() -> bool:
 	return position.distance_to(target.global_position) < circle_radius * 1.6 and not target.is_in_smoke
 
 
-# Where the target will be when the beak arrives, if it simply sails on.
+# Where the target will be when the beak arrives, if nobody touches the helm. A ship that keeps turning sails
+# along a piece of a circle: it ends up half the turn to that side, and a bit nearer than the way it sailed.
 func _predict_target() -> Vector2:
-	return target.global_position + _keep_on_screen(target.velocity * (lock_time + strike_time))
+	var time: float = lock_time + strike_time
+	var half_turn: float = target.get_turn_rate() * time * 0.5
+	var shortcut: float = 1.0 if is_zero_approx(half_turn) else sin(half_turn) / half_turn
+	return target.global_position + _keep_on_screen(target.velocity.rotated(half_turn) * time * shortcut)
 
 
 # Shortens the way ahead of the ship if it leads too far up or down.
