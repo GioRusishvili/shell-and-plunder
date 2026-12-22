@@ -34,13 +34,19 @@ func _physics_process(_delta: float) -> void:
 		_has_left = true
 
 
+# At other islands a ship pressed against the beach under full sail counts as docked. Here that
+# would end the run by accident in the middle of a fight, so the sails must be down.
 func can_visit() -> bool:
-	return _has_left and not is_used
+	return _has_left and not is_used and player.sail_level == 0
 
 
 func visit() -> void:
 	is_used = true
 	came_home.emit()
+
+
+func get_hint() -> String:
+	return "Lower the sails to go home" if _has_left and not is_used else ""
 
 
 func get_symbol() -> Symbol:
