@@ -7,17 +7,18 @@ wooden pirate deck, a mast and cannons built on its shell. Sail an archipelago, 
 broadsides with the **crab navy**, dodge the dive-bombing **seagull air force**, outgun rival
 **frog pirates**, and someday face the **kraken**.
 
-**Run loop:** sail out → fight ships and raid islands → collect gold → eventually sink → keep
-your gold → buy permanent upgrades and new turtle crew at the **home cove** → sail
+**Run loop:** sail out → fight ships and raid islands → collect gold → sail home with all of it,
+or sink and lose a part → buy permanent upgrades and new turtle crew at the **home cove** → sail
 out again, stronger.
 
 Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.2.0**, a small but complete roguelite loop. Sail with momentum and a
-shifting wind, fight waves of crab navy ships, plunder their gold, and spend it at the home
-cove on permanent upgrades that carry you further next time. See the [devlog](docs/devlog.md) for how each step was built.
+**Current version: 0.3.0**, a roguelite loop in an archipelago that is new every run. Sail with
+momentum and a shifting wind, fight waves of crab navy ships, plunder islands, storm crab forts,
+and decide when to turn for home. Gold buys permanent upgrades at the home cove that carry you
+further next time. See the [devlog](docs/devlog.md) for how each step was built.
 
 ## How to play
 
@@ -31,14 +32,21 @@ cove on permanent upgrades that carry you further next time. See the [devlog](do
   sail into it.
 - **Crab navy ships** attack in **waves**, each bigger than the last. They circle you, then
   turn side-on to fire their own broadsides. Keep moving and turn hard to make them miss.
-- Clearing a wave repairs part of the hull and gives you a short break. From wave 5 on, the
-  crabs also get tougher.
+- Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an
+  island. From wave 5 on, the crabs also get tougher.
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
   quick: they blink and then sink after about 30 seconds.
+- **Islands** hold something worth stopping for, once per run. Lower the sails beside one and lie
+  still for three seconds to dock:
+  - a **treasure chest**, with more gold the farther it is from the start
+  - a **shipwright**, who repairs half of your hull
+  - a **crab fort**, which fires at you until you shoot it to pieces, and guards the most gold
+- The **map** (bottom right) shows an island as a question mark until you have been close to it.
+  Islands stop ships and cannonballs, so they also make good cover.
+- **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
+  sails there to end the run with all your gold. If Old Barnacle sinks or you give up, a quarter
+  of the run's gold is lost. The treasure from earlier runs is always safe.
 - Three floating **practice barrels** near the start are there to try your aim on.
-- When Old Barnacle sinks, a summary shows how the run went. All the gold you collected is
-  yours to keep: it is saved the moment it comes aboard. Then it's back to the cove to
-  spend it.
 
 ## Controls
 
@@ -49,7 +57,7 @@ cove on permanent upgrades that carry you further next time. See the [devlog](do
 | Steer left / right | A / D or ← / → | Left stick, D-pad left/right |
 | Fire left broadside | Q | LB / LT |
 | Fire right broadside | E | RB / RT |
-| Return to the cove (pause screen / after sinking) | R | Back / Select |
+| Return to the cove (after a run) / give up (pause screen) | R | Back / Select |
 | Pause | Esc | Start |
 | In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
@@ -79,7 +87,8 @@ godot -e --path .     # open the editor
 - **v0.1 (done):** sailing with momentum, wind, left/right broadsides, a crab ship enemy, HP
   and hit feedback, HUD, game over / restart / pause
 - **v0.2 (done):** enemy waves, gold drops, saving, and a home cove with an upgrade shop
-- **v0.3:** a procedurally generated archipelago with islands to visit
+- **v0.3 (done):** a random archipelago with treasure, shipwrights and crab forts, a minimap, and
+  a harbour to sail home to
 - **v0.4:** turtle crew members with abilities
 - **v0.5:** shell-tuck, dive and seagull enemies
 - **v0.6:** on-foot island raids
@@ -87,7 +96,7 @@ godot -e --path .     # open the editor
 ## Project layout
 
 ```
-scenes/    one folder per feature: cove, player, enemies, projectiles, pickups, ui, world, effects
+scenes/    one folder per feature: cove, player, enemies, landmarks, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
 data/      what things cost and do, as resource files (upgrades/)
 assets/    sprites, audio, fonts
