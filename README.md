@@ -15,9 +15,10 @@ Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.4.0**, a roguelite loop in an archipelago that is new every run. Sail with
+**Current version: 0.5.0**, a roguelite loop in an archipelago that is new every run. Sail with
 momentum and a shifting wind, fight waves of crab navy ships, plunder islands, storm crab forts,
-and decide when to turn for home. Rescue stranded turtles, and they join your crew with abilities of
+and decide when to turn for home. Hide in your shell or dive when a volley comes, and watch out for the
+seagulls that join the later waves. Rescue stranded turtles, and they join your crew with abilities of
 their own. Gold buys permanent upgrades at the home cove that carry you further next time. See the
 [devlog](docs/devlog.md) for how each step was built.
 
@@ -118,7 +119,7 @@ godot -e --path .     # open the editor
 - **v0.3 (done):** a random archipelago with treasure, shipwrights and crab forts, a minimap, and
   a harbour to sail home to
 - **v0.4 (done):** sound, and turtle crew members with abilities, rescued from the islands
-- **v0.5 (in progress):** shell-tuck, dive and seagull enemies
+- **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6:** on-foot island raids
 
 ## Project layout
