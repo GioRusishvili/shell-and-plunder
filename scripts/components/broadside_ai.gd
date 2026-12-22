@@ -37,9 +37,9 @@ var right_loaded: bool = true
 
 @export_group("Gunnery")
 ## How far from exactly side-on the target can be for a broadside to fire.
-@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var fire_arc: float = deg_to_rad(12.0)
+@export_range(0.0, 90.0, 1.0, "radians_as_degrees") var fire_arc: float = deg_to_rad(18.0)
 ## How long the target must stay lined up before firing: a moment's warning for the player.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var aim_time: float = 0.3
+@export_range(0.0, 3.0, 0.05, "suffix:s") var aim_time: float = 0.2
 ## How well it aims ahead of a moving target: 0 aims at where the target is now,
 ## 1 at exactly where it will be if it keeps going. Below 1 leaves room to dodge.
 @export_range(0.0, 1.0, 0.05) var lead_accuracy: float = 0.6

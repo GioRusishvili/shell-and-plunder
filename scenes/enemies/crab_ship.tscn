@@ -37,8 +37,8 @@ shape = SubResource("CapsuleShape2D_hull")
 
 [node name="ShipMotor" type="Node" parent="."]
 script = ExtResource("3_motor")
-max_speed = 175.0
-acceleration = 70.0
+max_speed = 220.0
+acceleration = 95.0
 deceleration = 55.0
 max_turn_rate = 1.2217305
 turn_acceleration = 2.7925268

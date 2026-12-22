@@ -697,3 +697,66 @@ Along the way:
   the helm.
 - Communication follows **call down, signal up**, with `main.gd` wiring the scene together.
 - Every tunable number is an **export**, so balance happens in the Inspector.
+
+---
+
+## Step 9: Crab ships that bite (2026-12-22)
+
+### What was built
+
+The v0.1 playtest verdict was "the crab wasn't really a threat". A simulation of many fights
+showed why: crabs rarely got to shoot at a moving ship at all. Two things changed.
+
+- **`BroadsideAI` has a third state, ATTACK.** When the broadside facing you is loaded and you
+  are in range, the crab turns exactly side-on to you and fires, then goes back to CIRCLE while
+  it reloads. The ship tells the brain what is loaded through `left_loaded` / `right_loaded`.
+- **It cuts you off.** While approaching, it heads for where you will be in `intercept_time`
+  (1.5 s) instead of trailing behind you.
+- **New tuning:**
+
+| Value | Before | Now |
+|---|---|---|
+| Crab top speed (Old Barnacle: 250) | 175 px/s | 220 px/s |
+| Crab acceleration | 70 px/s² | 95 px/s² |
+| `fire_arc` | 12° | 18° |
+| `aim_time` | 0.3 s | 0.2 s |
+
+Damage, health and reload time are unchanged. Simulated results against one crab:
+
+| Player | Damage per second, before | Now |
+|---|---|---|
+| Sitting still | 2.9 | 3.0 |
+| Turning in circles | 0.9 | 2.0 |
+| Fighting back | 0.2 | 1.5 |
+
+Sailing away in a straight line still works: you are a little faster than a crab.
+
+### Concepts
+
+- **Find the cause before turning up the numbers.** The obvious fix was more damage or more
+  speed. Making the *old* brain faster made it hit a fighting player even less. The flaw was in
+  the steering: it only fired within 12° of side-on, but steered away from side-on whenever it
+  was more than about 20 px off its ideal circle.
+- **Two goals that fight each other need two states.** "Keep my distance" and "point my guns"
+  want different headings. One state trying to do both did neither well. CIRCLE now handles
+  the distance and ATTACK handles the guns.
+- **Intercepting**: `to_target + target_velocity * intercept_time` points at a future position.
+  It is the same idea as leading a shot, used for steering.
+- **Measuring balance**: running the real game without graphics, much faster than real time,
+  with scripted players, turns "feels weak" into numbers you can compare. It can't tell you
+  whether a fight is fun; only playing can.
+- **Script default or scene override?** The firing values changed in `broadside_ai.gd` (the
+  default for anyone using that brain). The speed changed in `crab_ship.tscn`, because
+  `ShipMotor` is shared and its default belongs to Old Barnacle.
+
+### Key files
+
+- `scripts/components/broadside_ai.gd`: `think()`, `_update_state()`, `_aim_point()`
+- `scenes/enemies/crab_ship.gd`: handing over `left_loaded` / `right_loaded`
+- `scenes/enemies/crab_ship.tscn`: the ShipMotor's speed and acceleration
+
+### Before moving on, make sure you understand
+
+- The three states, and what makes the crab enter and leave ATTACK.
+- Why a faster crab with the old brain was not more dangerous.
+- Why one value was changed in a script and another in a scene.
