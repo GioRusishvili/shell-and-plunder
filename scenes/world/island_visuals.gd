@@ -9,11 +9,18 @@ extends Node2D
 ## Room between two palms.
 @export_range(20.0, 400.0, 5.0, "suffix:px") var palm_spacing: float = 105.0
 
+## How far the shallow water reaches from the shore, waves included.
+const SHALLOWS: float = 67.0
+
 var _time: float = 0.0
 var _shore: PackedVector2Array = PackedVector2Array()
 var _grass: PackedVector2Array = PackedVector2Array()
 var _palms: PackedVector2Array = PackedVector2Array()
 var _pebbles: PackedVector2Array = PackedVector2Array()
+
+# Switches this node's _process() off while the island is off the screen. A map has many
+# islands, and redrawing them all every frame is slow.
+@onready var _on_screen: VisibleOnScreenEnabler2D = $OnScreen
 
 
 ## Shows an island with this shoreline (points around (0, 0)). `art_seed` decides where the
@@ -27,6 +34,10 @@ func show_island(shore: PackedVector2Array, art_seed: int) -> void:
 	random.seed = art_seed
 	_palms = _scatter(random, 40, 0.0, 0.8 - beach_width, palm_spacing)
 	_pebbles = _scatter(random, 14, 1.03 - beach_width, 0.9, 30.0)
+	var area: Rect2 = Rect2()
+	for point: Vector2 in shore:
+		area = area.expand(point)
+	_on_screen.rect = area.grow(SHALLOWS)
 	queue_redraw()
 
 
@@ -57,7 +68,7 @@ func _draw() -> void:
 	if _shore.is_empty():
 		return
 	var wash: float = sin(_time * 0.9)  # the waves washing up and back
-	draw_colored_polygon(_grown(62.0 + 5.0 * wash), Color(Palette.FOAM, 0.22))
+	draw_colored_polygon(_grown(SHALLOWS - 5.0 + 5.0 * wash), Color(Palette.FOAM, 0.22))
 	draw_colored_polygon(_grown(32.0 + 6.0 * wash), Color(Palette.FOAM, 0.35))
 	draw_colored_polygon(_grown(7.0 + 5.0 * wash), Palette.WHITE)
 	draw_colored_polygon(_grown(1.0 + 5.0 * wash), Palette.SAND_WET)

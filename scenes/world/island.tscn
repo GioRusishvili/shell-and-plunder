@@ -11,4 +11,6 @@ script = ExtResource("1_island")
 [node name="Visuals" type="Node2D" parent="."]
 script = ExtResource("2_visuals")
 
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+
 [node name="ShoreShape" type="CollisionPolygon2D" parent="."]
