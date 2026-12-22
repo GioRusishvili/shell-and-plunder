@@ -43,6 +43,7 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _loot_drop: LootDrop = $LootDrop
+@onready var _course_finder: CourseFinder = $CourseFinder
 @onready var _hull_shape: CollisionShape2D = $HullShape
 @onready var _lookout: Area2D = $Lookout
 @onready var _lookout_shape: CollisionShape2D = $Lookout/LookoutShape
@@ -51,6 +52,7 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 func _ready() -> void:
 	# Call down: hand the components what they need.
 	_ai.target = target
+	_ai.course_finder = _course_finder
 	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.projectile_parent = projectile_parent

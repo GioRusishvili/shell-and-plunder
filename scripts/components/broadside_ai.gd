@@ -7,7 +7,7 @@ extends Node
 ## `steer` (for the ShipMotor) and `wants_fire_left` / `wants_fire_right`.
 ##
 ## It is a small state machine with three states:
-## - APPROACH: far from the target, sail to cut it off.
+## - APPROACH: far from the target or no clear view of it, sail to cut it off.
 ## - CIRCLE: within reach, sail round it at cannon range while the guns reload.
 ## - ATTACK: loaded and in range, turn exactly side-on to the target and fire.
 
@@ -21,6 +21,8 @@ var right_loaded: bool = true
 ## Ships and obstacles close by that it should steer clear of. Set by the ship every
 ## physics frame.
 var neighbours: Array[Node2D] = []
+## Finds the way around islands. The ship hands this over; without it, land is ignored.
+var course_finder: CourseFinder
 
 @export_group("Sailing")
 ## Closer than this, stop heading straight in and start circling.
@@ -69,6 +71,7 @@ var state: State = State.APPROACH
 var _circle_direction: int = 1  # +1: circle with the target on our left; -1: on our right
 var _lined_up_time: float = 0.0
 var _waiting_time: float = 0.0  # circling, loaded, but not getting a shot
+var _target_is_hidden: bool = false  # there is land between us
 var _is_charging: bool = false  # approaching because it lost patience, so go in closer
 # The ship's cannons, for aiming. Handed over by the ship through set_cannons().
 var _shot_speed: float = 500.0
@@ -95,6 +98,7 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 		return
 	var to_target: Vector2 = target.global_position - position
 	var to_aim: Vector2 = _aim_point(position, velocity) - position
+	_target_is_hidden = course_finder != null and course_finder.is_land_between(target.global_position)
 	_update_state(heading, to_target, to_aim, delta)
 
 	var desired_heading: float
@@ -113,6 +117,10 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 			# Exactly side-on to the spot we're aiming at, whatever the distance.
 			desired_heading = to_aim.angle() + _circle_direction * PI / 2.0
 	desired_heading = _steer_clear(position, desired_heading)
+	if course_finder != null:
+		# Heading straight for the target, only land in front of it is in the way.
+		var distance: float = to_target.length() if state == State.APPROACH else INF
+		desired_heading = course_finder.find_heading(desired_heading, distance)
 	steer = _steer_toward(heading, desired_heading, turn_rate)
 	_decide_fire(heading, to_aim, delta)
 
@@ -121,6 +129,9 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 # brain flickering between two states when the target sits right at the edge.
 func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: float) -> void:
 	var distance: float = to_target.length()
+	if _target_is_hidden:
+		state = State.APPROACH  # no shot from here: sail round the land first
+		return
 	match state:
 		State.APPROACH:
 			if distance < (circle_distance if _is_charging else engage_distance):
@@ -170,7 +181,7 @@ func _decide_fire(heading: float, to_aim: Vector2, delta: float) -> void:
 	var left_off: float = absf(angle_difference(heading - PI / 2.0, to_aim.angle()))
 	var right_off: float = absf(angle_difference(heading + PI / 2.0, to_aim.angle()))
 	var in_range: bool = to_aim.length() < _shot_range * 0.95
-	if in_range and minf(left_off, right_off) < fire_arc:
+	if in_range and not _target_is_hidden and minf(left_off, right_off) < fire_arc:
 		_lined_up_time += delta
 	else:
 		_lined_up_time = 0.0
