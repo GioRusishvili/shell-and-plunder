@@ -16,6 +16,8 @@ extends CanvasLayer
 @export var player: OldBarnacle
 ## The waves, for the countdown between them. Pick it in the Inspector.
 @export var waves: WaveSpawner
+## The seagulls, for their place on the map. Pick it in the Inspector.
+@export var flock: SeagullFlock
 ## The node that holds the crab ships, to show them on the map. Pick it in the Inspector.
 @export var enemies: Node
 ## The islands, for the hint beside one where the ship can dock. Pick it in the Inspector.
@@ -66,7 +68,7 @@ func _process(delta: float) -> void:
 		_tuck_badge.show_progress(player.get_shell_tuck().get_progress())
 		var dive: Dive = player.get_dive()
 		_dive_badge.show_supply(dive.get_air(), dive.is_under() or dive.can_go_under())
-		_minimap.show_ships(player.global_position, player.rotation, _find_crabs())
+		_minimap.show_ships(player.global_position, player.rotation, _find_crabs(), _find_gulls())
 		# The canvas transform is what the camera does: it turns a spot in the world into one on
 		# the screen.
 		var on_screen: Vector2 = player.get_canvas_transform() * player.global_position
@@ -152,6 +154,14 @@ func _find_crabs() -> PackedVector2Array:
 			if crab != null and crab.is_afloat():
 				positions.append(crab.global_position)
 	return positions
+
+
+func _find_gulls() -> PackedVector2Array:
+	var gull_positions: PackedVector2Array = PackedVector2Array()
+	if is_instance_valid(flock):
+		for gull: Seagull in flock.get_gulls():
+			gull_positions.append(gull.global_position)
+	return gull_positions
 
 
 # "Wave 3" during a fight, "Next wave in 4" during a break (rounded up, so it never says 0).

@@ -1,7 +1,7 @@
 @tool
 class_name Minimap
 extends Control
-## A round sea chart of the whole map: islands, crab ships and Old Barnacle.
+## A round sea chart of the whole map: islands, crab ships, seagulls and Old Barnacle.
 ##
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
@@ -12,6 +12,9 @@ const CHART_RADIUS: float = 92.0
 const RIM: float = 5.0
 ## Islands are drawn a bit bigger than they are, or the small ones would be mere specks.
 const ISLAND_SCALE: float = 1.5
+## Gulls closer to the ship than this aren't drawn: they would cover its arrow, and up there on the screen
+## nobody can miss them.
+const MIN_GULL_DISTANCE: float = 13.0
 
 var _map_radius: float = 4400.0
 var _islands: Array[Island] = []
@@ -20,6 +23,7 @@ var _outlines: Dictionary[Island, PackedVector2Array] = {}
 var _ship_position: Vector2 = Vector2.ZERO
 var _ship_heading: float = -PI / 2.0
 var _crab_positions: PackedVector2Array = PackedVector2Array()
+var _gull_positions: PackedVector2Array = PackedVector2Array()
 
 
 ## Starts a new chart for a round map with its middle at (0, 0).
@@ -31,10 +35,11 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 
 
 ## Shows where everyone is now, in world coordinates.
-func show_ships(ship_position: Vector2, ship_heading: float, crab_positions: PackedVector2Array) -> void:
+func show_ships(ship_position: Vector2, ship_heading: float, crab_positions: PackedVector2Array, gull_positions: PackedVector2Array) -> void:
 	_ship_position = ship_position
 	_ship_heading = ship_heading
 	_crab_positions = crab_positions
+	_gull_positions = gull_positions
 	queue_redraw()
 
 
@@ -66,7 +71,12 @@ func _draw() -> void:
 	for island: Island in _islands:
 		if _get_symbol(island) == Landmark.Symbol.CASTAWAY:
 			_draw_symbol(Landmark.Symbol.CASTAWAY, _to_chart(island.position))
-	_draw_ship(_to_chart_inside(_ship_position))
+	var ship_at: Vector2 = _to_chart_inside(_ship_position)
+	for gull_position: Vector2 in _gull_positions:
+		var gull_at: Vector2 = _to_chart_inside(gull_position)
+		if gull_at.distance_to(ship_at) > MIN_GULL_DISTANCE:
+			_draw_gull(gull_at)
+	_draw_ship(ship_at)
 
 
 func _draw_island(island: Island) -> void:
@@ -127,6 +137,15 @@ func _draw_home(at: Vector2) -> void:
 	draw_colored_polygon(PackedVector2Array([top, top + Vector2(11.0, 4.0), top + Vector2(0.0, 8.0)]), Palette.PIRATE_RED)
 	draw_line(at, top, Palette.WOOD_DARK, 2.0, true)
 	draw_circle(at, 2.5, Palette.WOOD_DARK, true, -1.0, true)
+
+
+# Two raised wings, the way everybody draws a gull far away.
+func _draw_gull(at: Vector2) -> void:
+	var wings: PackedVector2Array = PackedVector2Array()
+	for corner: Vector2 in [Vector2(-6.5, -1.5), Vector2(-3.5, -4.0), Vector2(0.0, 0.0), Vector2(3.5, -4.0), Vector2(6.5, -1.5)]:
+		wings.append(at + corner)
+	draw_polyline(wings, Palette.INK, 4.5, true)
+	draw_polyline(wings, Palette.WHITE, 2.0, true)
 
 
 # An arrowhead pointing where the ship is heading.

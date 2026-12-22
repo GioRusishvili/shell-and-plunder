@@ -98,10 +98,11 @@ pickup_parent = NodePath("../Pickups")
 [node name="GameCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
 target = NodePath("../OldBarnacle")
 
-[node name="HUD" parent="." node_paths=PackedStringArray("wind", "player", "waves", "enemies", "archipelago") instance=ExtResource("5_hud")]
+[node name="HUD" parent="." node_paths=PackedStringArray("wind", "player", "waves", "flock", "enemies", "archipelago") instance=ExtResource("5_hud")]
 wind = NodePath("../Wind")
 player = NodePath("../OldBarnacle")
 waves = NodePath("../WaveSpawner")
+flock = NodePath("../SeagullFlock")
 enemies = NodePath("../Enemies")
 archipelago = NodePath("../Archipelago")
 
