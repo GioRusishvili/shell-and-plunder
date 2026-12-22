@@ -3,8 +3,6 @@
 [ext_resource type="Script" uid="uid://cxlvnw0qcw0pn" path="res://scenes/world/island.gd" id="1_island"]
 [ext_resource type="Script" uid="uid://bu215wyq624mx" path="res://scenes/world/island_visuals.gd" id="2_visuals"]
 [ext_resource type="Script" uid="uid://d01t4ai5jj1ql" path="res://scripts/components/dock_zone.gd" id="3_dock"]
-[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="4_loot"]
-[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="5_coin"]
 
 [node name="Island" type="StaticBody2D"]
 collision_layer = 16
@@ -23,8 +21,3 @@ collision_layer = 0
 script = ExtResource("3_dock")
 
 [node name="DockShape" type="CollisionPolygon2D" parent="DockZone"]
-
-[node name="LootDrop" type="Node" parent="."]
-script = ExtResource("4_loot")
-coin_scene = ExtResource("5_coin")
-coin_count = 8

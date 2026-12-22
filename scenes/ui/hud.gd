@@ -79,9 +79,9 @@ func show_wave_cleared(number: int, repaired: int) -> void:
 	_wave_banner.announce("Wave %d cleared!" % number, detail)
 
 
-## Announces that an island's treasure is on its way.
-func show_plundered(amount: int) -> void:
-	_wave_banner.announce("Treasure!", "%d gold" % amount)
+## Shows news in the middle of the screen: a title and a line under it.
+func announce(title: String, detail: String) -> void:
+	_wave_banner.announce(title, detail)
 
 
 func _find_crabs() -> PackedVector2Array:

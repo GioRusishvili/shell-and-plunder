@@ -5,7 +5,7 @@ extends Control
 ##
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
-## yet is only a question mark; one with a gold dot still has its treasure.
+## yet is only a question mark; a pale one has nothing left to give.
 
 const CHART_RADIUS: float = 92.0
 const RIM: float = 5.0
@@ -69,11 +69,17 @@ func _draw_island(island: Island) -> void:
 	if not _outlines.has(island):
 		_outlines[island] = _make_outline(island)
 	var outline: PackedVector2Array = _outlines[island]
-	draw_colored_polygon(outline, Palette.GRASS if island.has_treasure() else Palette.SAIL_SHADE)
+	var symbol: Landmark.Symbol = island.landmark.get_symbol() if island.landmark != null else Landmark.Symbol.NONE
+	draw_colored_polygon(outline, Palette.SAIL_SHADE if symbol == Landmark.Symbol.NONE else Palette.GRASS)
 	draw_polyline(outline + PackedVector2Array([outline[0]]), Palette.WOOD_DARK, 1.5, true)
-	if island.has_treasure():
-		draw_circle(_to_chart(island.position), 3.5, Palette.GOLD_DARK, true, -1.0, true)
-		draw_circle(_to_chart(island.position), 2.5, Palette.GOLD, true, -1.0, true)
+	_draw_symbol(symbol, _to_chart(island.position))
+
+
+func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
+	match symbol:
+		Landmark.Symbol.TREASURE:  # a gold coin
+			draw_circle(at, 3.5, Palette.GOLD_DARK, true, -1.0, true)
+			draw_circle(at, 2.5, Palette.GOLD, true, -1.0, true)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.

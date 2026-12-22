@@ -5,16 +5,16 @@ extends Node2D
 ## Each new island tries a number of random spots and takes the one with the most open water
 ## around it. That spreads the islands out, but never as neatly as a grid.
 
-## An island's treasure was taken.
-signal island_plundered(gold: int)
+## News from an island, e.g. what a visit brought.
+signal announced(title: String, detail: String)
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
 @export var map_seed: int = 0
 
 @export_group("Exploring")
-## The ship that discovers the islands. Pick it in the Inspector.
-@export var explorer: Node2D
+## The ship that discovers and visits the islands. Pick it in the Inspector.
+@export var explorer: OldBarnacle
 ## An island is discovered when its shore is closer than this: about when it comes into view.
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var sight_distance: float = 600.0
 
@@ -23,13 +23,16 @@ signal island_plundered(gold: int)
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var min_island_radius: float = 190.0
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var max_island_radius: float = 420.0
 
-@export_group("Treasure")
+@export_group("Landmarks")
+@export var chest_scene: PackedScene
 ## Gold on an island right beside the start. Islands farther out hold more.
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
 ## Gold on an island at the edge of the map.
 @export_range(0, 1000, 1) var farthest_treasure: int = 30
 ## Where the gold goes. Pick it in the Inspector.
 @export var pickup_parent: Node
+## Where cannonballs and smoke go. Pick it in the Inspector.
+@export var projectile_parent: Node
 
 @export_group("Open water")
 ## Open water between any two shores. An island that can't keep this distance is left out.
@@ -56,10 +59,7 @@ func generate(map_radius: float) -> void:
 		if _open_water_around(island.position, island.get_reach()) < min_channel:
 			island.free()  # never entered the scene tree, so no need to wait with queue_free()
 			continue
-		var farness: float = island.position.length() / map_radius  # 0 at the start, 1 at the edge
-		island.treasure = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
-		island.pickup_parent = pickup_parent
-		island.plundered.connect(island_plundered.emit)
+		island.landmark = _make_chest(island.position.length() / map_radius)
 		add_child(island)
 		_islands.append(island)
 
@@ -84,6 +84,22 @@ func _physics_process(_delta: float) -> void:
 		var to_shore: float = explorer.global_position.distance_to(island.position) - island.get_reach()
 		if to_shore < sight_distance:
 			island.is_discovered = true
+
+
+# `farness` is 0 at the start and 1 at the edge of the map.
+func _make_chest(farness: float) -> Landmark:
+	var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
+	chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
+	return _prepare(chest)
+
+
+# Hands a new landmark everything it needs before it enters the scene.
+func _prepare(landmark: Landmark) -> Landmark:
+	landmark.player = explorer
+	landmark.pickup_parent = pickup_parent
+	landmark.projectile_parent = projectile_parent
+	landmark.announced.connect(announced.emit)
+	return landmark
 
 
 # The first island lies just outside the clear water, more or less straight ahead of the ship,

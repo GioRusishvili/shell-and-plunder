@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cqqforoarcm2o"]
+
+[ext_resource type="Script" uid="uid://chfwek5ett674" path="res://scenes/landmarks/treasure_chest.gd" id="1_chest"]
+[ext_resource type="Script" uid="uid://bihwplfmhtl4r" path="res://scenes/landmarks/treasure_chest_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="3_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="4_coin"]
+
+[node name="TreasureChest" type="Node2D"]
+script = ExtResource("1_chest")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("3_loot")
+coin_scene = ExtResource("4_coin")
+coin_count = 8

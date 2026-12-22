@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://drp6xfgn2wmkb" path="res://scenes/world/island.tscn" id="16_island"]
 [ext_resource type="Script" uid="uid://bfqr8y8qfmdpr" path="res://scenes/world/archipelago.gd" id="17_archipelago"]
 [ext_resource type="Script" uid="uid://da6ks2w71b4ha" path="res://scenes/world/sea_current.gd" id="18_current"]
+[ext_resource type="PackedScene" uid="uid://cqqforoarcm2o" path="res://scenes/landmarks/treasure_chest.tscn" id="19_chest"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -34,11 +35,13 @@ cannons_upgrade = ExtResource("15_cannons")
 [node name="SeaCurrent" type="Node" parent="."]
 script = ExtResource("18_current")
 
-[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer", "pickup_parent")]
+[node name="Archipelago" type="Node2D" parent="." node_paths=PackedStringArray("explorer", "pickup_parent", "projectile_parent")]
 script = ExtResource("17_archipelago")
 island_scene = ExtResource("16_island")
 explorer = NodePath("../OldBarnacle")
+chest_scene = ExtResource("19_chest")
 pickup_parent = NodePath("../Pickups")
+projectile_parent = NodePath("../Projectiles")
 
 [node name="Pickups" type="Node2D" parent="."]
 
