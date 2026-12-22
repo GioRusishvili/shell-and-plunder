@@ -130,6 +130,11 @@ func get_max_health() -> int:
 	return _health.max_health
 
 
+## Patches up the hull by `amount` health, up to the maximum.
+func repair(amount: int) -> void:
+	_health.heal(amount)
+
+
 ## How loaded a broadside is (`side` -1 = left, 1 = right): 0 just fired, 1 ready.
 func get_reload_progress(side: int) -> float:
 	var battery: CannonBattery = _left_battery if side < 0 else _right_battery

@@ -35,6 +35,14 @@ func take_damage(amount: int) -> void:
 		died.emit()
 
 
+## Gives `amount` health back, up to the maximum. Does nothing once dead.
+func heal(amount: int) -> void:
+	if amount <= 0 or is_dead():
+		return
+	current_health = mini(current_health + amount, max_health)
+	health_changed.emit(current_health, max_health)
+
+
 ## Back to full health, also after dying (e.g. when something respawns).
 func restore() -> void:
 	current_health = max_health
