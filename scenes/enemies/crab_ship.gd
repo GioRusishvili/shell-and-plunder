@@ -76,6 +76,11 @@ func set_target(new_target: Node2D) -> void:
 	_ai.target = new_target
 
 
+## False once it has started to sink.
+func is_afloat() -> bool:
+	return _sinking_time_left < 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if _sinking_time_left >= 0.0:
 		_sink(delta)

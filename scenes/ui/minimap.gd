@@ -1,0 +1,108 @@
+@tool
+class_name Minimap
+extends Control
+## A round sea chart of the whole map: islands, crab ships, home and Old Barnacle.
+##
+## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
+## and show_ships() tells it every frame where the ships are. An island nobody has been near
+## yet is only a question mark.
+
+const CHART_RADIUS: float = 92.0
+const RIM: float = 5.0
+## Islands are drawn a bit bigger than they are, or the small ones would be mere specks.
+const ISLAND_SCALE: float = 1.5
+
+var _map_radius: float = 4400.0
+var _islands: Array[Island] = []
+## The outlines of the islands we know, already in chart coordinates.
+var _outlines: Dictionary[Island, PackedVector2Array] = {}
+var _ship_position: Vector2 = Vector2.ZERO
+var _ship_heading: float = -PI / 2.0
+var _crab_positions: PackedVector2Array = PackedVector2Array()
+
+
+## Starts a new chart for a round map with its middle at (0, 0).
+func show_map(map_radius: float, islands: Array[Island]) -> void:
+	_map_radius = map_radius
+	_islands = islands
+	_outlines.clear()
+	queue_redraw()
+
+
+## Shows where everyone is now, in world coordinates.
+func show_ships(ship_position: Vector2, ship_heading: float, crab_positions: PackedVector2Array) -> void:
+	_ship_position = ship_position
+	_ship_heading = ship_heading
+	_crab_positions = crab_positions
+	queue_redraw()
+
+
+# From a spot in the world to a spot on the chart. Everything shrinks by the same factor.
+func _to_chart(world_position: Vector2) -> Vector2:
+	return size * 0.5 + world_position * (CHART_RADIUS / _map_radius)
+
+
+# The same for ships, which can be past the edge of the map: those stay on the rim.
+func _to_chart_inside(world_position: Vector2) -> Vector2:
+	return _to_chart(world_position.limit_length(_map_radius))
+
+
+func _draw() -> void:
+	var middle: Vector2 = size * 0.5
+	draw_circle(middle + Vector2(0.0, 3.0), CHART_RADIUS + RIM, Color(0.0, 0.0, 0.0, 0.18))  # soft shadow
+	draw_circle(middle, CHART_RADIUS + RIM, Palette.SAIL)
+	draw_circle(middle, CHART_RADIUS + RIM, Palette.WOOD_DARK, false, 4.0, true)
+	for island: Island in _islands:
+		if island.is_discovered:
+			_draw_island(island)
+		else:
+			_draw_question_mark(_to_chart(island.position))
+	_draw_home(_to_chart(Vector2.ZERO))
+	for crab_position: Vector2 in _crab_positions:
+		var at: Vector2 = _to_chart_inside(crab_position)
+		draw_circle(at, 4.5, Palette.CRAB_DARK, true, -1.0, true)
+		draw_circle(at, 3.0, Palette.CRAB, true, -1.0, true)
+	_draw_ship(_to_chart_inside(_ship_position))
+
+
+func _draw_island(island: Island) -> void:
+	if not _outlines.has(island):
+		_outlines[island] = _make_outline(island)
+	var outline: PackedVector2Array = _outlines[island]
+	draw_colored_polygon(outline, Palette.GRASS)
+	draw_polyline(outline + PackedVector2Array([outline[0]]), Palette.WOOD_DARK, 1.5, true)
+
+
+# The island's own shoreline, shrunk. Every third point is plenty at this size.
+func _make_outline(island: Island) -> PackedVector2Array:
+	var outline: PackedVector2Array = PackedVector2Array()
+	var shore: PackedVector2Array = island.get_shore()
+	for i: int in range(0, shore.size(), 3):
+		outline.append(_to_chart(island.position + shore[i] * ISLAND_SCALE))
+	return outline
+
+
+func _draw_question_mark(at: Vector2) -> void:
+	const FONT_SIZE: int = 17
+	var font: Font = get_theme_default_font()
+	var text_size: Vector2 = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE)
+	# Text is placed by its baseline, so move it down by a bit less than half its height.
+	draw_string(font, at + Vector2(-text_size.x * 0.5, text_size.y * 0.28), "?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Palette.WOOD_DARK)
+
+
+# A little pirate flag where the run began.
+func _draw_home(at: Vector2) -> void:
+	var top: Vector2 = at + Vector2(0.0, -13.0)
+	draw_colored_polygon(PackedVector2Array([top, top + Vector2(11.0, 4.0), top + Vector2(0.0, 8.0)]), Palette.PIRATE_RED)
+	draw_line(at, top, Palette.WOOD_DARK, 2.0, true)
+	draw_circle(at, 2.5, Palette.WOOD_DARK, true, -1.0, true)
+
+
+# An arrowhead pointing where the ship is heading.
+func _draw_ship(at: Vector2) -> void:
+	var arrow: PackedVector2Array = PackedVector2Array()
+	for corner: Vector2 in [Vector2(9.0, 0.0), Vector2(-6.0, -6.0), Vector2(-3.0, 0.0), Vector2(-6.0, 6.0)]:
+		arrow.append(at + corner.rotated(_ship_heading))
+	draw_colored_polygon(arrow, Palette.SHELL)
+	arrow.append(arrow[0])
+	draw_polyline(arrow, Palette.INK, 1.5, true)

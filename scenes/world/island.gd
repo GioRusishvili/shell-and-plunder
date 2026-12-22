@@ -23,6 +23,9 @@ extends StaticBody2D
 		shape_seed = value
 		_rebuild()
 
+## True once Old Barnacle has been close enough to see it. Set by the Archipelago.
+var is_discovered: bool = false
+
 const SHORE_POINTS: int = 72
 ## How many bumps each wave makes on its way round the island.
 const WAVES: Array[int] = [2, 3, 4, 5, 7]
@@ -38,6 +41,11 @@ func _ready() -> void:
 ## The farthest the shore can be from the middle.
 func get_reach() -> float:
 	return radius * (1.0 + roughness)
+
+
+## The shoreline: points around the island's own middle.
+func get_shore() -> PackedVector2Array:
+	return _shore_shape.polygon
 
 
 # The setters above also run while the scene is still loading, before the children exist.

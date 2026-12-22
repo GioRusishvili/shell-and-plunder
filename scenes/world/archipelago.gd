@@ -9,6 +9,12 @@ extends Node2D
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
 @export var map_seed: int = 0
 
+@export_group("Exploring")
+## The ship that discovers the islands. Pick it in the Inspector.
+@export var explorer: Node2D
+## An island is discovered when its shore is closer than this: about when it comes into view.
+@export_range(0.0, 5000.0, 10.0, "suffix:px") var sight_distance: float = 600.0
+
 @export_group("Islands")
 @export_range(0, 100, 1) var island_count: int = 12
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var min_island_radius: float = 190.0
@@ -41,6 +47,20 @@ func generate(map_radius: float) -> void:
 			continue
 		add_child(island)
 		_islands.append(island)
+
+
+## All islands of this map.
+func get_islands() -> Array[Island]:
+	return _islands
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(explorer):
+		return
+	for island: Island in _islands:
+		var to_shore: float = explorer.global_position.distance_to(island.position) - island.get_reach()
+		if to_shore < sight_distance:
+			island.is_discovered = true
 
 
 # The first island lies just outside the clear water, more or less straight ahead of the ship,

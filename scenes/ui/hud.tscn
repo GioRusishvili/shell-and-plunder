@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bogc60jrbqmn7" path="res://scenes/ui/reload_gauge.tscn" id="4_gauge"]
 [ext_resource type="PackedScene" uid="uid://crrwgvnvq0ka0" path="res://scenes/ui/wave_banner.tscn" id="5_banner"]
 [ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="6_gold"]
+[ext_resource type="PackedScene" uid="uid://xcqs1dd3g7ww" path="res://scenes/ui/minimap.tscn" id="7_minimap"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -68,6 +69,19 @@ offset_top = 110.0
 offset_right = 320.0
 offset_bottom = 230.0
 grow_horizontal = 2
+
+[node name="Minimap" parent="." instance=ExtResource("7_minimap")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -214.0
+offset_top = -214.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
 
 [node name="Broadsides" type="HBoxContainer" parent="."]
 anchors_preset = 7

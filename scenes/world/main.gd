@@ -65,6 +65,7 @@ func _ready() -> void:
 	_archipelago.generate(map_radius)
 	_sea_current.radius = map_radius
 	_ocean.show_edge(map_radius, _sea_current.width)
+	_hud.show_map(map_radius, _archipelago.get_islands())
 	_apply_upgrades()
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
