@@ -760,3 +760,69 @@ Sailing away in a straight line still works: you are a little faster than a crab
 - The three states, and what makes the crab enter and leave ATTACK.
 - Why a faster crab with the old brain was not more dangerous.
 - Why one value was changed in a script and another in a scene.
+
+---
+
+## Step 10: Enemy waves (2026-12-22)
+
+### What was built
+
+- **`WaveSpawner`** (`scenes/world/wave_spawner.gd`), a node in the main scene that took
+  spawning out of `main.gd`.
+  - Wave 1 has 1 crab, and every wave adds one. At most 4 are afloat at once; the rest sail
+    in as others sink.
+  - From wave 5 on, crabs get +10% health and −5% reload time per wave.
+  - 3 s of calm at the start and 6 s between waves.
+- **Repairs**: clearing a wave gives Old Barnacle 15 health back (`repair_per_wave` on Main).
+- **HUD**: "Wave 3" or "Next wave in 4" at the top, and a **`WaveBanner`** that announces each
+  wave and each victory.
+- **Crabs keep apart**: each has a **`Lookout`** area that sees nearby crabs and barrels, and
+  the AI bends its course away from them. With four crabs around a ship that sat still, the
+  time any two spent touching fell from 17% to 3%.
+- **Crabs lose patience**: after 4 s of circling with loaded guns and no shot, a crab turns
+  round and circles the other way.
+
+In simulated runs, an Old Barnacle without upgrades sank in waves 3 to 5, after 1 to 3
+minutes.
+
+### Concepts
+
+- **A state machine again, for the game's rhythm.** `BroadsideAI` uses one for a captain's
+  decisions; `WaveSpawner` uses one (BREAK, FIGHT, STOPPED) for the flow of a run.
+- **One node, one job.** `main.gd` was collecting jobs. Now `WaveSpawner` decides *when crabs
+  come* and only reports it; `main.gd` decides *what that means*: repair, banner, camera
+  shake. Neither needs to know how the other works.
+- **Counting instead of searching.** The spawner keeps two numbers, crabs still to come and
+  crabs afloat. The wave is over when both are 0. It doesn't count the children of `Enemies`,
+  because a sinking crab stays there until its animation ends.
+- **An `Area2D` as a sensor.** `get_overlapping_bodies()` lists what is inside right now.
+  The Lookout is on no layer (nothing can detect it) and masks `enemy`, so it finds crabs and
+  barrels without any list of ships. Sunk crabs turn their hull shape off, so they drop out by
+  themselves.
+- **Steering by adding arrows.** The wanted course is one arrow and every neighbour adds a push
+  away from itself. The sum is the new course. Flocks of birds in games work this way.
+- **Children get `_ready()` before their parent.** `Health` fills itself up before the crab's
+  own `_ready()` runs. So after raising `max_health`, the crab has to call `restore()`.
+- **Scales rather than new numbers.** The spawner sets `health_scale = 1.1` instead of "55
+  health", so the crab's real stats stay in one place: its own scene.
+- **Tween steps run in order**: fade in, `tween_interval()` to wait, fade out. Keep a reference
+  to the tween and `kill()` it before starting a new one, or the old one keeps running.
+- **The golden angle.** Turning 137.5° between spawns keeps any few crabs in a row well spread
+  out, whatever their number. Sunflowers place their seeds the same way.
+- **A bug that only whole runs could show**: in 4 of 10 simulated runs, the last crab and the
+  player chased each other round the same circle forever, just out of attack range. Every
+  part worked on its own. That's where the crab's patience comes from.
+
+### Key files
+
+- `scenes/world/wave_spawner.gd`: `_physics_process()`, `_spawn_crab()`, `_on_crab_sunk()`
+- `scenes/world/main.gd`: `_on_wave_started()`, `_on_wave_cleared()`
+- `scripts/components/broadside_ai.gd`: `_steer_clear()`, and `patience` in `_update_state()`
+- `scenes/ui/wave_banner.gd`: `announce()`
+
+### Before moving on, make sure you understand
+
+- What each of the spawner's three phases waits for.
+- Why the spawner doesn't repair the ship itself.
+- What the Lookout's empty layer and `enemy` mask each do.
+- Why the crab calls `_health.restore()` in its `_ready()`.

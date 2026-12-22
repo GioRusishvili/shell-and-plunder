@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dx41b6xla1qyr" path="res://scenes/ui/wind_indicator.tscn" id="2_wind"]
 [ext_resource type="PackedScene" uid="uid://pn6fdl17jcem" path="res://scenes/ui/health_bar.tscn" id="3_health"]
 [ext_resource type="PackedScene" uid="uid://bogc60jrbqmn7" path="res://scenes/ui/reload_gauge.tscn" id="4_gauge"]
+[ext_resource type="PackedScene" uid="uid://crrwgvnvq0ka0" path="res://scenes/ui/wave_banner.tscn" id="5_banner"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -34,6 +35,32 @@ theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 22
 text = "Ships sunk: 0"
+
+[node name="WaveLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 56.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Wave 1"
+horizontal_alignment = 1
+
+[node name="WaveBanner" parent="." instance=ExtResource("5_banner")]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 110.0
+offset_right = 320.0
+offset_bottom = 230.0
+grow_horizontal = 2
 
 [node name="Broadsides" type="HBoxContainer" parent="."]
 anchors_preset = 7

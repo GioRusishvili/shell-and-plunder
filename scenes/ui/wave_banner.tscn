@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://crrwgvnvq0ka0"]
+
+[ext_resource type="Script" uid="uid://bhllxolal7sls" path="res://scenes/ui/wave_banner.gd" id="1_banner"]
+
+[node name="WaveBanner" type="VBoxContainer"]
+offset_right = 640.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_banner")
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7882353, 0.23529412, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 60
+text = "Wave 1"
+horizontal_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+text = "1 crab ship"
+horizontal_alignment = 1

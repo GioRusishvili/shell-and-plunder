@@ -15,6 +15,10 @@ signal sunk
 @export var wind: Wind
 ## Where this ship's cannonballs and muzzle smoke go.
 @export var projectile_parent: Node
+## Multiplies the crab's health; above 1 is tougher. Set it before adding the crab.
+@export_range(0.1, 20.0, 0.05) var health_scale: float = 1.0
+## Multiplies the time its cannons take to reload; below 1 fires more often.
+@export_range(0.1, 5.0, 0.05) var reload_scale: float = 1.0
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 20.0
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 40.0
 ## How long the sinking animation plays before the crab is removed.
@@ -45,6 +49,11 @@ func _ready() -> void:
 	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.projectile_parent = projectile_parent
+		battery.cooldown *= reload_scale
+	# Health filled itself up in its own _ready(), which ran before this one (children
+	# first), so fill it again after raising the maximum.
+	_health.max_health = roundi(_health.max_health * health_scale)
+	_health.restore()
 	(_lookout_shape.shape as CircleShape2D).radius = _ai.avoid_distance
 	# Signal up: hear what they report.
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))

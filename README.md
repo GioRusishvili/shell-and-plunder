@@ -27,9 +27,10 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
   (E) broadside. Each side reloads on its own, shown at the bottom of the screen.
 - The **wind** (top right) speeds you up when it is behind you and slows you down when you
   sail into it.
-- **Crab navy ships** sail in one at a time, circle you and fire their own broadsides when
-  you are side-on to them. Keep moving and turn hard to make them miss. Sink one and
-  another comes.
+- **Crab navy ships** attack in **waves**, each bigger than the last. They circle you, then
+  turn side-on to fire their own broadsides. Keep moving and turn hard to make them miss.
+- Clearing a wave repairs part of the hull and gives you a short break. From wave 5 on, the
+  crabs also get tougher.
 - Three floating **practice barrels** near the start are there to try your aim on.
 - Your score is the number of ships sunk before Old Barnacle sinks.
 
