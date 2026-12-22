@@ -73,6 +73,11 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
 
 
+## Lets somebody on deck say something.
+func show_shout(member: CrewMember, words: String) -> void:
+	_crew_shout.say(member, words)
+
+
 ## Shows who has to be brought home.
 func show_passenger(member: CrewMember) -> void:
 	_passenger_face.texture = member.portrait
@@ -88,7 +93,7 @@ func show_crew(crew: Array[CrewAbility]) -> void:
 		_crew_row.add_child(badge)
 		badge.show_member(crew[i].member, crew[i].action)
 		_crew_badges.append(badge)
-		crew[i].used.connect(_crew_shout.say.bind(crew[i].member))
+		crew[i].used.connect(_crew_shout.say.bind(crew[i].member, crew[i].member.shout))
 		crew[i].refused.connect(badge.shake)
 
 

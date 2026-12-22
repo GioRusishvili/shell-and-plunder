@@ -3,7 +3,9 @@ extends PanelContainer
 ## A crew member shouting something: its face and a few words, popping up above the ship.
 
 ## How long the words stay before they fade.
-@export_range(0.1, 10.0, 0.1, "suffix:s") var hold_time: float = 0.9
+@export_range(0.1, 10.0, 0.1, "suffix:s") var hold_time: float = 0.5
+## Extra time for every letter: more words take longer to read.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var time_per_letter: float = 0.04
 
 var _spot: Vector2 = Vector2.ZERO  # where its bottom middle is now
 var _tween: Tween
@@ -16,9 +18,9 @@ func _ready() -> void:
 	hide()
 
 
-func say(member: CrewMember) -> void:
+func say(member: CrewMember, words: String) -> void:
 	_face.texture = member.portrait
-	_words.text = member.shout
+	_words.text = words
 	reset_size()  # shrink to fit the new words
 	_spot = Vector2.INF
 	show()
@@ -30,7 +32,7 @@ func say(member: CrewMember) -> void:
 	_tween = create_tween()
 	# TRANS_BACK overshoots a little and swings back, which gives the "pop".
 	_tween.tween_property(self, ^"scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_interval(hold_time)
+	_tween.tween_interval(hold_time + time_per_letter * words.length())
 	_tween.tween_property(self, ^"modulate:a", 0.0, 0.3)
 	_tween.tween_callback(hide)
 

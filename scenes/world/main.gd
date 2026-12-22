@@ -105,6 +105,8 @@ func _ready() -> void:
 	_waves.crab_sunk.connect(_on_crab_sunk)
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_archipelago.announced.connect(_hud.announce)
+	# Islands only announce good news. unbind() drops the title and detail, which cheer() can't take.
+	_archipelago.announced.connect(_barnacle.cheer.unbind(2))
 	_archipelago.came_home.connect(_on_came_home)
 	_archipelago.castaway_came_aboard.connect(_on_castaway_came_aboard)
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
@@ -178,12 +180,17 @@ func _on_wave_cleared(number: int) -> void:
 	var health_before: int = _barnacle.get_health()
 	_barnacle.repair(repair_per_wave)
 	_hud.show_wave_cleared(number, _barnacle.get_health() - health_before)
+	_barnacle.cheer()
+	if not _barnacle.get_crew().is_empty():
+		var member: CrewMember = _barnacle.get_crew().pick_random().member
+		_hud.show_shout(member, member.cheer)
 
 
 func _on_crab_sunk() -> void:
 	ships_sunk += 1
 	_hud.show_ships_sunk(ships_sunk)
 	_camera.add_trauma(crab_sunk_shake)
+	_barnacle.cheer()
 
 
 func _on_gold_collected(amount: int) -> void:
@@ -214,6 +221,7 @@ func _on_came_home() -> void:
 	if _passenger != null:
 		GameState.rescue(_passenger.id)
 	_barnacle.moor()
+	_barnacle.cheer()
 	_end_run(came_home_delay)
 
 
@@ -221,7 +229,9 @@ func _on_came_home() -> void:
 # saved yet, so the castaway is simply stranded again.
 func _on_castaway_came_aboard(member: CrewMember) -> void:
 	_passenger = member
+	_barnacle.take_passenger(member)
 	_hud.show_passenger(member)
+	_hud.show_shout(member, "Thank you!")
 
 
 func _end_run(delay: float) -> void:
