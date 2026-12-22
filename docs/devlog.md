@@ -1091,3 +1091,65 @@ Steps 9 to 14 turned a single fight into a game that keeps going:
 New building blocks for later versions: the **`GameState`** autoload, **custom resources** for
 game data, **`LootDrop`** and **`PickupMagnet`** for anything worth plundering, and a
 **`WaveSpawner`** that knows nothing about the rest of the game.
+
+---
+
+## Step 15: One island (2026-12-22)
+
+The first step of v0.3, the archipelago.
+
+### What was built
+
+- **`Island`** (`scenes/world/island.tscn`): a sandy island that makes its own shoreline from three
+  numbers: `radius`, `roughness` and `shape_seed`. Ships bump into it and slide along the shore,
+  without damage.
+- **`IslandVisuals`**: shallow water, foam, sand, grass, pebbles and palms, all placed from the
+  shoreline.
+- **Cannonballs stop at land** with a puff of sand, for both sides. An island is cover.
+- **Crabs only appear in open water.** With land on the chosen side, the spawner tries the next.
+- **`PalmArt`**: the palm drawing moved out of the cove, so both places share it.
+
+Crabs don't know about islands yet. They slide along the shore, and can get stuck when you hide
+right behind the island. That is step 17.
+
+### Concepts
+
+- **`StaticBody2D`**: the third kind of body. `CharacterBody2D` is moved by our code, `Area2D` only
+  notices things, and `StaticBody2D` never moves but stops whoever runs into it. The ships needed no
+  new code: `move_and_slide()` already slides along anything in their mask, and `world` has been in
+  their mask since they were made.
+- **`CollisionPolygon2D`**: a collision shape made of any list of points, for shapes that aren't a
+  circle, box or capsule. The code fills in the points.
+- **One outline, two uses.** The same points make the collision shape and the picture, so what you
+  see is what you bump into.
+- **A seed.** `RandomNumberGenerator` makes numbers that look random but follow from its `seed`.
+  The same seed gives the same island every time, so one number describes a whole island.
+- **Adding waves.** The shore is a circle pushed in and out by five sine waves. Each fits a whole
+  number of times into the circle (2, 3, 4, 5 and 7 bumps), so the end meets the start without a
+  jump.
+- **`@tool` and setters.** `var radius: float = 280.0: set(value):` runs code whenever the value
+  changes. Together with `@tool`, the island reshapes itself while you drag a number in the
+  Inspector.
+- **Bit masks.** Layers are stored as one number: layer 1 is 1, layer 2 is 2, layer 3 is 4, layer 5
+  is 16. `mask |= 16` adds layer 5, and `layer & 16` asks "is layer 5 in there?".
+- **Asking the physics world.** `direct_space_state.intersect_shape()` answers "what would a circle
+  here touch?" right away, without adding a node. It belongs in `_physics_process`.
+
+### A bug worth remembering
+
+The first cannonballs flew straight through the island. They had **Monitorable** switched off, as a
+small saving. Godot then treats the area as static, and it never checks two static things against
+each other. A test that counted the stopped balls showed it: 0 of 12.
+
+### Key files
+
+- `scenes/world/island.gd`: `_make_shore()`
+- `scenes/world/island_visuals.gd`: `_draw()`, `_grown()`
+- `scenes/projectiles/cannonball.gd`: `_on_body_entered()`
+- `scenes/world/wave_spawner.gd`: `_find_open_side()`, `_is_open_water()`
+
+### Before moving on, make sure you understand
+
+- When to use `CharacterBody2D`, `Area2D` and `StaticBody2D`.
+- Why the same `shape_seed` always gives the same island.
+- Why the ball must ignore bodies that aren't on the `world` layer.

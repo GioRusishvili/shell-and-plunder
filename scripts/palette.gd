@@ -28,6 +28,7 @@ const NAVY_DARK := Color("27397a")
 const SAND := Color("f9e2a6")
 const SAND_WET := Color("e6c486")
 const LEAF := Color("63c25c")
+const GRASS := Color("b5dc7a")
 
 # Ship parts
 const WOOD := Color("c98b4f")

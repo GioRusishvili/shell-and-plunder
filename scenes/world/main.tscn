@@ -15,6 +15,7 @@
 [ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="13_sails"]
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="14_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="15_cannons"]
+[ext_resource type="PackedScene" uid="uid://drp6xfgn2wmkb" path="res://scenes/world/island.tscn" id="16_island"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -27,6 +28,11 @@ cannons_upgrade = ExtResource("15_cannons")
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]
 
 [node name="Wind" parent="." instance=ExtResource("4_wind")]
+
+[node name="Islands" type="Node2D" parent="."]
+
+[node name="Island" parent="Islands" instance=ExtResource("16_island")]
+position = Vector2(940, -300)
 
 [node name="Pickups" type="Node2D" parent="."]
 

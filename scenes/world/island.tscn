@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://drp6xfgn2wmkb"]
+
+[ext_resource type="Script" uid="uid://cxlvnw0qcw0pn" path="res://scenes/world/island.gd" id="1_island"]
+[ext_resource type="Script" uid="uid://bu215wyq624mx" path="res://scenes/world/island_visuals.gd" id="2_visuals"]
+
+[node name="Island" type="StaticBody2D"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_island")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="ShoreShape" type="CollisionPolygon2D" parent="."]
