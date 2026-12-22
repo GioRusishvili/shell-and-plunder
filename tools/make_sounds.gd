@@ -35,6 +35,7 @@ func _initialize() -> void:
 	_save("load", _make_load(), 0.8)
 	_save("gust", _make_gust(), 0.7)
 	_save("puff", _make_puff(), 0.7)
+	_save("aboard", _make_aboard(), 0.6)
 	quit()
 
 
@@ -192,6 +193,15 @@ func _make_puff() -> PackedFloat32Array:
 	var sound: PackedFloat32Array = _silence(1.3)
 	_mix(sound, _tone(150.0, 50.0, 0.3, 14.0), 0.0, 1.0)
 	_mix(sound, _swell(_noise(1.3, 2600.0, 500.0, 3.5), 0.03), 0.0, 1.0)
+	return sound
+
+
+# Two steps on the gangplank.
+func _make_aboard() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.4)
+	for i: int in 2:
+		_mix(sound, _tone(250.0 + 70.0 * i, 130.0, 0.14, 30.0), 0.13 * i, 1.0)
+		_mix(sound, _noise(0.03, 3000.0, 1200.0, 110.0), 0.13 * i, 0.4)
 	return sound
 
 

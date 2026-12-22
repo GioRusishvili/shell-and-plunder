@@ -7,6 +7,10 @@ extends Node
 ##
 ## Only things that outlive a run belong here. The current run's score lives in main.gd.
 
+## How many crew members the ship has room for. Each place has its own key, listed in
+## OldBarnacle.CREW_ACTIONS.
+const CREW_PLACES: int = 2
+
 ## All the gold the player owns. Change it with add_gold() and buy_upgrade(), which save it.
 var gold: int = 0
 
@@ -15,9 +19,12 @@ var is_sound_on: bool = true
 
 # How many levels of each upgrade the player owns, by Upgrade.id. Not listed means 0.
 var _upgrade_levels: Dictionary[StringName, int] = {}
+# Who has which place on the ship, by CrewMember.id. An empty id is an empty place.
+var _crew_ids: Array[StringName] = []
 
 
 func _ready() -> void:
+	_crew_ids.resize(CREW_PLACES)
 	_load()
 	_apply_sound()
 
@@ -56,6 +63,22 @@ func buy_upgrade(upgrade: Upgrade) -> bool:
 	return true
 
 
+## The id of whoever has this place on the ship, or an empty one.
+func get_crew_id(place: int) -> StringName:
+	return _crew_ids[place]
+
+
+## The place of a crew member on the ship, or -1 if it stays ashore.
+func get_crew_place(id: StringName) -> int:
+	return _crew_ids.find(id)
+
+
+## Gives a place on the ship to a crew member, or empties it with an empty id, and saves.
+func set_crew(place: int, id: StringName) -> void:
+	_crew_ids[place] = id
+	_save()
+
+
 ## Turns all sound on or off, and remembers it for the next launch.
 func set_sound_on(on: bool) -> void:
 	is_sound_on = on
@@ -80,6 +103,11 @@ func _load() -> void:
 			var level: Variant = file.get_value("upgrades", id)
 			if level is int:
 				_upgrade_levels[StringName(id)] = maxi(level, 0)
+	# Saves from before there was a crew have no such section: then every place stays empty.
+	for place: int in CREW_PLACES:
+		var id: Variant = file.get_value("crew", _crew_key(place), "")
+		if id is String and get_crew_place(StringName(id)) < 0:  # nobody can be in two places
+			_crew_ids[place] = StringName(id)
 
 
 func _save() -> void:
@@ -87,5 +115,12 @@ func _save() -> void:
 	file.set_value("treasure", "gold", gold)
 	for id: StringName in _upgrade_levels:
 		file.set_value("upgrades", id, _upgrade_levels[id])
+	for place: int in CREW_PLACES:
+		file.set_value("crew", _crew_key(place), String(_crew_ids[place]))
 	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)
+
+
+# What a place is called in the save file: place_1, place_2.
+func _crew_key(place: int) -> String:
+	return "place_%d" % (place + 1)

@@ -11,6 +11,6 @@ name = "Gale"
 job = "Navigator"
 portrait = ExtResource("2_portrait")
 ability_name = "Tail wind"
-description = "A strong wind from behind for a few seconds, whichever way you sail."
+description = "Brings strong wind from behind."
 shout = "Hold on tight!"
 ability_scene = ExtResource("3_ability")

@@ -134,6 +134,20 @@ shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 12
 shadow_offset = Vector2(0, 6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_back"]
+bg_color = Color(0.11372549, 0.16862746, 0.21176471, 0.75)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(1, 0.7882353, 0.23529412, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sign"]
 content_margin_left = 16.0
 content_margin_top = 9.0
@@ -152,20 +166,6 @@ corner_radius_bottom_left = 14
 shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 4
 shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_back"]
-bg_color = Color(0.11372549, 0.16862746, 0.21176471, 0.75)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
-bg_color = Color(1, 0.7882353, 0.23529412, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
 
 [resource]
 default_font_size = 20
@@ -194,6 +194,12 @@ ProgressBar/styles/background = SubResource("StyleBoxFlat_bar_back")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_bar_fill")
 Sign/base_type = &"PanelContainer"
 Sign/styles/panel = SubResource("StyleBoxFlat_sign")
+TabButton/base_type = &"Button"
+TabButton/font_sizes/font_size = 26
+TabButton/styles/hover = SubResource("StyleBoxFlat_button_hover")
+TabButton/styles/hover_pressed = SubResource("StyleBoxFlat_button")
+TabButton/styles/normal = SubResource("StyleBoxFlat_card")
+TabButton/styles/pressed = SubResource("StyleBoxFlat_button")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
 Title/font_sizes/font_size = 46

@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://x7q7obqng28g"]
+
+[ext_resource type="Script" uid="uid://c4ovtyojyxqlb" path="res://scenes/ui/crew_card.gd" id="1_card"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://bxoqlnpnkpqru" path="res://assets/sprites/crew/boomer.svg" id="3_portrait"]
+
+[node name="CrewCard" type="PanelContainer"]
+offset_right = 540.0
+offset_bottom = 104.0
+theme = ExtResource("2_theme")
+theme_type_variation = &"Card"
+script = ExtResource("1_card")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="NameLine" type="HBoxContainer" parent="Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="Row/Text/NameLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Boomer the gunner"
+
+[node name="KeyLabel" type="Label" parent="Row/Text/NameLine"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"KeyCap"
+theme_override_font_sizes/font_size = 15
+text = "1"
+
+[node name="DescriptionLabel" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 0.7)
+theme_override_font_sizes/font_size = 16
+text = "What it does."
+
+[node name="AbilityLabel" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18431373, 0.41960785, 0.16470589, 1)
+theme_override_font_sizes/font_size = 16
+text = "Double load, every 20 s"
+
+[node name="ChooseButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Come aboard"

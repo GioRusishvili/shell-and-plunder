@@ -12,14 +12,22 @@
 [ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="10_sails"]
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
+[ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/crew_badge.tscn" id="c_badge"]
+[ext_resource type="Script" uid="uid://pjgc5gn3efdx" path="res://scenes/cove/crew_board.gd" id="c_board"]
+[ext_resource type="PackedScene" uid="uid://x7q7obqng28g" path="res://scenes/ui/crew_card.tscn" id="c_card"]
+[ext_resource type="Resource" uid="uid://cbwhqhg186nq3" path="res://data/crew/roster.tres" id="c_roster"]
+[ext_resource type="AudioStream" uid="uid://c2mv4hf8gl5xn" path="res://assets/audio/aboard.wav" id="s_aboard"]
 [ext_resource type="AudioStream" uid="uid://mrwdrt71str6" path="res://assets/audio/buy.wav" id="s_buy"]
 [ext_resource type="AudioStream" uid="uid://babl6ffgjpnkr" path="res://assets/audio/tick.wav" id="s_tick"]
 [ext_resource type="PackedScene" uid="uid://cfnclq1fh03t5" path="res://scenes/ui/sound_toggle.tscn" id="s_toggle"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
 [node name="HomeCove" type="Node2D"]
 script = ExtResource("1_cove")
 upgrades = Array[ExtResource("9_upgrade")]([ExtResource("8_hull"), ExtResource("10_sails"), ExtResource("11_reload"), ExtResource("12_cannons")])
 card_scene = ExtResource("7_card")
+roster = ExtResource("c_roster")
 sea_scene = "res://scenes/world/main.tscn"
 
 [node name="Ocean" parent="." instance=ExtResource("2_ocean")]
@@ -97,13 +105,28 @@ theme_override_constants/separation = 14
 
 [node name="Header" type="HBoxContainer" parent="UI/Screen/Shop/Content"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="ShopTitle" type="Label" parent="UI/Screen/Shop/Content/Header"]
+[node name="ShopTab" type="Button" parent="UI/Screen/Shop/Content/Header"]
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Shipwright"
+
+[node name="CrewTab" type="Button" parent="UI/Screen/Shop/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Crew"
+
+[node name="Space" type="Control" parent="UI/Screen/Shop/Content/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"Title"
-theme_override_font_sizes/font_size = 32
-text = "Shipwright"
+mouse_filter = 2
 
 [node name="GoldCounter" parent="UI/Screen/Shop/Content/Header" instance=ExtResource("6_gold")]
 unique_name_in_owner = true
@@ -114,6 +137,36 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="CrewBoard" type="VBoxContainer" parent="UI/Screen/Shop/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("c_board")
+card_scene = ExtResource("c_card")
+
+[node name="CrewRow" type="HBoxContainer" parent="UI/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -284.0
+offset_top = -246.0
+offset_right = -116.0
+offset_bottom = -142.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Badge1" parent="UI/Screen/CrewRow" instance=ExtResource("c_badge")]
+layout_mode = 2
+
+[node name="Badge2" parent="UI/Screen/CrewRow" instance=ExtResource("c_badge")]
+layout_mode = 2
 
 [node name="TickSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("s_tick")
@@ -139,3 +192,8 @@ theme_type_variation = &"Sign"
 
 [node name="SoundToggle" parent="UI/Screen/SoundSign" instance=ExtResource("s_toggle")]
 layout_mode = 2
+
+[node name="AboardSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_aboard")
+volume_db = -4.0
+bus = &"Effects"

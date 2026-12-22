@@ -1,12 +1,14 @@
 class_name HomeCove
 extends Node2D
 ## Home between runs, and the first thing you see: Old Barnacle naps at the pier while you
-## spend your treasure on upgrades. "Set sail" starts a run.
+## spend your treasure on upgrades and choose your crew. "Set sail" starts a run.
 
 ## What the shop sells, from top to bottom.
 @export var upgrades: Array[Upgrade] = []
 ## The card shown for each upgrade.
 @export var card_scene: PackedScene
+## Everyone who can be in the crew.
+@export var roster: CrewRoster
 ## The scene to sail out to.
 @export_file("*.tscn") var sea_scene: String = ""
 
@@ -15,9 +17,13 @@ var _cards: Array[UpgradeCard] = []
 @onready var _barnacle: OldBarnacleVisuals = $OldBarnacle
 @onready var _gold_counter: GoldCounter = %GoldCounter
 @onready var _card_list: VBoxContainer = %CardList
+@onready var _crew_tab: Button = %CrewTab
+@onready var _crew_board: CrewBoard = %CrewBoard
+@onready var _crew_row: HBoxContainer = %CrewRow
 @onready var _set_sail_button: Button = %SetSailButton
 @onready var _tick_sound: AudioStreamPlayer = $TickSound
 @onready var _buy_sound: AudioStreamPlayer = $BuySound
+@onready var _aboard_sound: AudioStreamPlayer = $AboardSound
 
 
 func _ready() -> void:
@@ -31,6 +37,14 @@ func _ready() -> void:
 		_card_list.add_child(card)
 		_cards.append(card)
 	_refresh()
+	_crew_board.show_roster(roster)
+	_crew_board.crew_changed.connect(_on_crew_changed)
+	_show_crew()
+	# The two tabs share a ButtonGroup: pressing one lets go of the other. So it is enough to
+	# listen to one of them.
+	_crew_tab.toggled.connect(_show_crew_board)
+	_show_crew_board(_crew_tab.button_pressed)
+	_lead_left_to_set_sail()
 	_set_sail_button.pressed.connect(_on_set_sail_pressed)
 	# Keyboards and gamepads need a starting point: the button that has the focus.
 	_set_sail_button.grab_focus()
@@ -43,6 +57,31 @@ func _refresh() -> void:
 	_gold_counter.show_gold(GameState.gold)
 	for card: UpgradeCard in _cards:
 		card.show_level(GameState.get_upgrade_level(card.upgrade), GameState.can_buy(card.upgrade))
+
+
+# With arrow keys, Godot moves the focus to the nearest button in that direction. Left from a card
+# that would be a tab, but the way out should be the shortest one.
+func _lead_left_to_set_sail() -> void:
+	for list: Control in [_card_list, _crew_board]:
+		for button: Node in list.find_children("*", "Button", true, false):
+			(button as Button).focus_neighbor_left = button.get_path_to(_set_sail_button)
+
+
+func _show_crew_board(on: bool) -> void:
+	_crew_board.visible = on
+	_card_list.visible = not on
+
+
+# The badges beside the ship: who sails on the next run, and the key for each.
+func _show_crew() -> void:
+	for place: int in GameState.CREW_PLACES:
+		var badge: CrewBadge = _crew_row.get_child(place) as CrewBadge
+		badge.show_member(roster.find(GameState.get_crew_id(place)), OldBarnacle.CREW_ACTIONS[place])
+
+
+func _on_crew_changed() -> void:
+	_aboard_sound.play()
+	_show_crew()
 
 
 func _on_buy_requested(upgrade: Upgrade) -> void:

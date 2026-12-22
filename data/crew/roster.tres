@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CrewRoster" format=3 uid="uid://cbwhqhg186nq3"]
+
+[ext_resource type="Script" uid="uid://dseeq2vd2suv2" path="res://scripts/crew_roster.gd" id="1_roster"]
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="2_member"]
+[ext_resource type="Resource" uid="uid://b8a0hbv1ilveh" path="res://data/crew/boomer.tres" id="3_boomer"]
+[ext_resource type="Resource" uid="uid://dxlmisab00tbc" path="res://data/crew/patch.tres" id="4_patch"]
+[ext_resource type="Resource" uid="uid://bi8y4vwgolfjr" path="res://data/crew/gale.tres" id="5_gale"]
+[ext_resource type="Resource" uid="uid://c5kjnj6snugix" path="res://data/crew/misty.tres" id="6_misty"]
+
+[resource]
+script = ExtResource("1_roster")
+members = Array[ExtResource("2_member")]([ExtResource("3_boomer"), ExtResource("4_patch"), ExtResource("5_gale"), ExtResource("6_misty")])

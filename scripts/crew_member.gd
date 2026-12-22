@@ -19,3 +19,12 @@ extends Resource
 @export var shout: String = ""
 ## A scene with a CrewAbility at the top.
 @export var ability_scene: PackedScene
+
+
+## Seconds until the ability can be used again. The number is in the ability's scene, so make one
+## to look at it. Writing it down here as well would mean two numbers that can disagree.
+func get_cooldown() -> float:
+	var ability: CrewAbility = ability_scene.instantiate() as CrewAbility
+	var seconds: float = ability.cooldown
+	ability.free()
+	return seconds

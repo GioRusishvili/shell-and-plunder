@@ -11,6 +11,6 @@ name = "Patch"
 job = "Carpenter"
 portrait = ExtResource("2_portrait")
 ability_name = "Quick repair"
-description = "Patches up 25 health over a few seconds."
+description = "Repairs 25 health bit by bit."
 shout = "Good as new!"
 ability_scene = ExtResource("3_ability")

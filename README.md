@@ -46,8 +46,8 @@ further next time. See the [devlog](docs/devlog.md) for how each step was built.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
   sails there to end the run with all your gold. If Old Barnacle sinks or you give up, a quarter
   of the run's gold is lost. The treasure from earlier runs is always safe.
-- Your **crew** helps when you call. The badges beside the cannons show when a crew member is ready
-  again. Two turtles sail with you:
+- Your **crew** helps when you call. Choose two turtles in the cove, under **Crew**. At sea, the badges
+  beside the cannons show when they are ready again:
   - **Boomer**, the gunner, loads both broadsides at once
   - **Patch**, the carpenter, patches up 25 health over a few seconds
   - **Gale**, the navigator, brings a strong wind from behind, whichever way you sail

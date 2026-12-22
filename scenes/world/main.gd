@@ -22,8 +22,8 @@ extends Node2D
 @export var cannons_upgrade: Upgrade
 
 @export_group("Crew")
-## Who is aboard, in the order of their keys. The ship has keys for two.
-@export var crew: Array[CrewMember] = []
+## Everyone who can be in the crew. Who really sails is chosen in the cove.
+@export var roster: CrewRoster
 
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
@@ -83,8 +83,7 @@ func _ready() -> void:
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
 	_apply_upgrades()
-	for place: int in mini(crew.size(), OldBarnacle.CREW_ACTIONS.size()):
-		_barnacle.take_aboard(crew[place], OldBarnacle.CREW_ACTIONS[place])
+	_take_crew_aboard()
 	_hud.show_crew(_barnacle.get_crew())
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
@@ -116,6 +115,13 @@ func _apply_upgrades() -> void:
 	_barnacle.add_speed(GameState.get_upgrade_bonus(sails_upgrade))
 	_barnacle.shorten_reload(GameState.get_upgrade_bonus(reload_upgrade))
 	_barnacle.add_cannon_damage(roundi(GameState.get_upgrade_bonus(cannons_upgrade)))
+
+
+func _take_crew_aboard() -> void:
+	for place: int in GameState.CREW_PLACES:
+		var member: CrewMember = roster.find(GameState.get_crew_id(place))
+		if member != null:
+			_barnacle.take_aboard(member, OldBarnacle.CREW_ACTIONS[place])
 
 
 func _physics_process(delta: float) -> void:

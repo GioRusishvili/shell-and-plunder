@@ -11,6 +11,6 @@ name = "Misty"
 job = "Smoke maker"
 portrait = ExtResource("2_portrait")
 ability_name = "Smoke screen"
-description = "Hides the ship in smoke. Crabs and forts lose sight of you until you fire."
+description = "Hides you in smoke until you fire."
 shout = "Now you see us..."
 ability_scene = ExtResource("3_ability")
