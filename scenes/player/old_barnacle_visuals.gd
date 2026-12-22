@@ -6,8 +6,8 @@ extends Node2D
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
 ## show_crew(), play_recoil(), play_hit(), play_block(), play_cheer(), play_work(), speed_ratio,
-## local_wind, left_reload, right_reload, is_tucked, is_under and sink_progress and nothing else, so
-## real sprites can replace these shapes later without touching the ship's logic.
+## local_wind, left_reload, right_reload, is_tucked, is_under, is_captain_aboard and sink_progress and
+## nothing else, so real sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -37,6 +37,8 @@ const DECK_RECT: Rect2 = Rect2(-50.0, -34.0, 98.0, 68.0)
 const DECK_CORNER_RADIUS: float = 18.0
 const CANNON_XS: Array[float] = [-26.0, 0.0, 26.0]
 const MAST_X: float = 8.0
+## Where Captain Snap stands: behind the helm.
+const CAPTAIN_SPOT: Vector2 = Vector2(-38.0, 0.0)
 ## Where the crew stands: two between the helm and the mast, and a guest beside the captain.
 const HAND_SPOTS: Array[Vector2] = [Vector2(-9.0, -15.0), Vector2(-9.0, 15.0), Vector2(-39.0, 22.0)]
 const YARD_HALF_LENGTH: float = 50.0
@@ -73,6 +75,9 @@ var is_under: bool = false:
 		is_under = value
 		# Below everything that floats, coins too, but still above the sea floor (the ocean is at -100).
 		z_index = -1 if value else 0
+
+## Whether Captain Snap stands at the helm. Set by the ship.
+var is_captain_aboard: bool = true
 
 ## How far the ship has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
 var sink_progress: float = 0.0:
@@ -332,8 +337,10 @@ func _draw_helm_and_captain() -> void:
 		var spoke: Vector2 = Vector2.from_angle(i * PI / 4.0) * 11.0
 		draw_line(helm - spoke, helm + spoke, Palette.WOOD_DARK, 2.0, true)
 	draw_circle(helm, 8.0, Palette.WOOD_DARK, false, 3.0, true)
+	if not is_captain_aboard:
+		return
 	# Captain Snap: a small turtle in a black tricorn hat, at the wheel.
-	var snap: Vector2 = Vector2(-38.0, 0.0)
+	var snap: Vector2 = CAPTAIN_SPOT
 	_draw_disc(snap, 8.0, skin_color, OUTLINE, 2.0)
 	var hat: PackedVector2Array = PackedVector2Array([snap + Vector2(4.0, 0.0), snap + Vector2(-9.0, -10.0), snap + Vector2(-9.0, 10.0)])
 	_draw_shape(hat, Palette.INK, Palette.INK, 2.0)

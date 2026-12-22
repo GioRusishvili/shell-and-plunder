@@ -51,7 +51,8 @@ signal died
 var sail_level: int = 0
 ## True once health has run out: the controls stop working and the ship goes under.
 var is_sunk: bool = false
-## True once the ship lies safe in the harbour: the controls stop working and nothing can hurt it.
+## True while the ship lies at anchor, in the harbour or at a beach: the controls don't work and nothing can
+## hurt it.
 var is_moored: bool = false
 ## Above 0, this much wind blows from right behind the ship instead of the weather's.
 var tail_wind: float = 0.0
@@ -139,8 +140,9 @@ func _physics_process(delta: float) -> void:
 		_read_controls()
 	if _is_emerging:
 		_make_room(delta)
-	_motor.wind = _wind_vector()
-	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
+	# The anchor holds against the wind and the current.
+	_motor.wind = Vector2.ZERO if is_moored else _wind_vector()
+	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) and not is_moored else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()
@@ -276,7 +278,7 @@ func repair(amount: int) -> void:
 	_health.heal(amount)
 
 
-## Ends the voyage in the harbour: sails down, helm loose, and out of harm's way.
+## Drops anchor: sails down, helm loose, and out of harm's way.
 func moor() -> void:
 	is_moored = true
 	_stop_moves()
@@ -286,6 +288,23 @@ func moor() -> void:
 	_motor.steer = 0.0
 	_hurtbox.set_active(false)
 	_pickup_magnet.set_active(false)
+
+
+## Weighs anchor: back to sea.
+func cast_off() -> void:
+	is_moored = false
+	_hurtbox.set_active(true)
+	_pickup_magnet.set_active(true)
+
+
+## Shows Captain Snap at the helm, or an empty helm while the captain is ashore.
+func set_captain_aboard(is_aboard: bool) -> void:
+	_visuals.is_captain_aboard = is_aboard
+
+
+## Where Captain Snap stands on deck, in the world.
+func get_captain_spot() -> Vector2:
+	return to_global(OldBarnacleVisuals.CAPTAIN_SPOT)
 
 
 ## How loaded a broadside is (`side` -1 = left, 1 = right): 0 just fired, 1 ready.
