@@ -16,6 +16,7 @@
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="14_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="15_cannons"]
 [ext_resource type="PackedScene" uid="uid://drp6xfgn2wmkb" path="res://scenes/world/island.tscn" id="16_island"]
+[ext_resource type="Script" uid="uid://bfqr8y8qfmdpr" path="res://scenes/world/archipelago.gd" id="17_archipelago"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -29,10 +30,9 @@ cannons_upgrade = ExtResource("15_cannons")
 
 [node name="Wind" parent="." instance=ExtResource("4_wind")]
 
-[node name="Islands" type="Node2D" parent="."]
-
-[node name="Island" parent="Islands" instance=ExtResource("16_island")]
-position = Vector2(940, -300)
+[node name="Archipelago" type="Node2D" parent="."]
+script = ExtResource("17_archipelago")
+island_scene = ExtResource("16_island")
 
 [node name="Pickups" type="Node2D" parent="."]
 

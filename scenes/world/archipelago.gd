@@ -1,0 +1,76 @@
+class_name Archipelago
+extends Node2D
+## Fills the sea with islands. Every run gets a new map, unless you set `map_seed`.
+##
+## Each new island tries a number of random spots and takes the one with the most open water
+## around it. That spreads the islands out, but never as neatly as a grid.
+
+@export var island_scene: PackedScene
+## Picks the map: the same number always gives the same islands. 0 means a new map each run.
+@export var map_seed: int = 0
+
+@export_group("Islands")
+@export_range(0, 100, 1) var island_count: int = 12
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var min_island_radius: float = 190.0
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var max_island_radius: float = 420.0
+
+@export_group("Open water")
+## Open water between any two shores. An island that can't keep this distance is left out.
+@export_range(0.0, 3000.0, 10.0, "suffix:px") var min_channel: float = 500.0
+## Open water around the start, the point (0, 0).
+@export_range(0.0, 3000.0, 10.0, "suffix:px") var start_clearance: float = 800.0
+## Open water between the islands and the edge of the map.
+@export_range(0.0, 3000.0, 10.0, "suffix:px") var edge_clearance: float = 400.0
+## Random spots tried for each island. More tries spread the islands more evenly.
+@export_range(1, 100, 1) var tries_per_island: int = 20
+
+var _islands: Array[Island] = []
+
+
+## Makes the islands of a round map with its middle at (0, 0).
+func generate(map_radius: float) -> void:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = map_seed if map_seed != 0 else randi()
+	for i: int in island_count:
+		var island: Island = island_scene.instantiate() as Island
+		island.radius = random.randf_range(min_island_radius, max_island_radius)
+		island.shape_seed = random.randi()
+		island.position = _first_spot(random, island) if i == 0 else _find_spot(random, island, map_radius)
+		if _open_water_around(island.position, island.get_reach()) < min_channel:
+			island.free()  # never entered the scene tree, so no need to wait with queue_free()
+			continue
+		add_child(island)
+		_islands.append(island)
+
+
+# The first island lies just outside the clear water, more or less straight ahead of the ship,
+# which starts facing up. So there is always something to find.
+func _first_spot(random: RandomNumberGenerator, island: Island) -> Vector2:
+	var direction: Vector2 = Vector2.UP.rotated(random.randf_range(-0.6, 0.6))
+	return direction * (start_clearance + island.get_reach())
+
+
+# The best of a few random spots: the one with the most open water around it.
+func _find_spot(random: RandomNumberGenerator, island: Island, map_radius: float) -> Vector2:
+	var reach: float = island.get_reach()
+	var nearest_to_start: float = start_clearance + reach
+	var best_spot: Vector2 = Vector2.ZERO
+	var most_water: float = -INF
+	for i: int in tries_per_island:
+		# There is more sea far out than near the middle. The square root makes up for that;
+		# without it, the islands would crowd together around the start.
+		var distance: float = sqrt(random.randf()) * (map_radius - edge_clearance - reach)
+		var spot: Vector2 = Vector2.from_angle(random.randf() * TAU) * maxf(distance, nearest_to_start)
+		var water: float = _open_water_around(spot, reach)
+		if water > most_water:
+			most_water = water
+			best_spot = spot
+	return best_spot
+
+
+# The distance from the shore of an island at `spot` to the nearest other shore.
+func _open_water_around(spot: Vector2, reach: float) -> float:
+	var nearest: float = INF
+	for other: Island in _islands:
+		nearest = minf(nearest, spot.distance_to(other.position) - reach - other.get_reach())
+	return nearest

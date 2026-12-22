@@ -1,12 +1,15 @@
 extends Node2D
 ## The main scene's own script. It wires its children together: children report
 ## upward with signals, and this script listens and calls down into the others.
-## It also runs the game: the WaveSpawner sends in crab ships, Esc pauses, and when Old
-## Barnacle sinks the game-over screen sums up the run. R returns to the home cove from
-## either screen.
+## It also runs the game: the Archipelago makes a new map, the WaveSpawner sends in crab
+## ships, Esc pauses, and when Old Barnacle sinks the game-over screen sums up the run. R
+## returns to the home cove from either screen.
 
 ## The scene to go back to when the run is over.
 @export_file("*.tscn") var home_scene: String = ""
+
+## Size of the round sea with the islands in it. At 250 px/s, crossing it takes about 35 s.
+@export_range(1000.0, 20000.0, 100.0, "suffix:px") var map_radius: float = 4400.0
 
 @export_group("Upgrades")
 ## The shop upgrade that adds health.
@@ -47,6 +50,7 @@ var _game_over: bool = false
 
 @onready var _camera: GameCamera = $GameCamera
 @onready var _barnacle: OldBarnacle = $OldBarnacle
+@onready var _archipelago: Archipelago = $Archipelago
 @onready var _targets: Node2D = $Targets
 @onready var _waves: WaveSpawner = $WaveSpawner
 @onready var _hud: HUD = $HUD
@@ -55,6 +59,7 @@ var _game_over: bool = false
 
 
 func _ready() -> void:
+	_archipelago.generate(map_radius)
 	_apply_upgrades()
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)

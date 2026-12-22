@@ -35,6 +35,11 @@ func _ready() -> void:
 	_rebuild()
 
 
+## The farthest the shore can be from the middle.
+func get_reach() -> float:
+	return radius * (1.0 + roughness)
+
+
 # The setters above also run while the scene is still loading, before the children exist.
 func _rebuild() -> void:
 	if not is_node_ready():
