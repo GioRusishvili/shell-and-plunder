@@ -60,14 +60,25 @@ func fire() -> bool:
 	if not is_ready():
 		return false
 	_reload_time_left = cooldown
-	_queued_cannons.clear()
+	var volley: Array[int] = []
 	for i: int in cannon_count:
-		_queued_cannons.append(i)
-	_queued_cannons.shuffle()  # cannons go off in a random order, like a real crew
-	_next_shot_in = 0.0
+		volley.append(i)
+	volley.shuffle()  # cannons go off in a random order, like a real crew
+	if _queued_cannons.is_empty():
+		_next_shot_in = 0.0
+	# After load_now() the last volley may still be going off; this one then follows it.
+	_queued_cannons.append_array(volley)
 	_fire_queued_shots()
 	fired.emit(global_transform.x.normalized())
 	return true
+
+
+## Finishes the reload at once.
+func load_now() -> void:
+	if is_ready():
+		return
+	_reload_time_left = 0.0
+	reloaded.emit()
 
 
 ## True when the battery is loaded and can fire.
@@ -95,7 +106,7 @@ func _physics_process(delta: float) -> void:
 
 func _fire_queued_shots() -> void:
 	while not _queued_cannons.is_empty() and _next_shot_in <= 0.0:
-		_shoot_cannon(_queued_cannons.pop_back())
+		_shoot_cannon(_queued_cannons.pop_front())
 		_next_shot_in += shot_stagger
 
 
