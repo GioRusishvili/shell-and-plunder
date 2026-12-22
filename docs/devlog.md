@@ -1312,3 +1312,50 @@ island. The average over all runs looked fine. One run out of six showed it.
 - How a position in the world becomes a position on the chart.
 - Why the island remembers that it was discovered, and not the minimap.
 - Why the map draws symbols and doesn't film the world.
+
+---
+
+## Step 19: Docking and treasure (2026-12-22)
+
+### What was built
+
+- **`DockZone`** (`scripts/components/dock_zone.gd`): a strip of water along the shore. A ship that
+  stays in it, slower than 60 px/s, for 3 seconds has docked.
+- **Treasure**: every island has a chest with 12 to 30 gold. The farther from the start, the more.
+  After docking, the coins fly over to the ship, and the chest stays open and empty.
+- **`DockPrompt`** (`scenes/ui/dock_prompt.tscn`): "Slow down to dock" beside an island, then a bar
+  that fills up.
+- **The minimap** shows a gold dot on islands that still have their treasure. Empty ones turn pale.
+- **Longer breaks**: 25 s between waves instead of 6, and 15 s before the first. A visit to the
+  nearest island takes 8 to 17 s.
+
+### Concepts
+
+- **`body_entered` and `body_exited`** together tell who is inside an area right now: remember the
+  ship when it enters, forget it when it leaves.
+- **Progress as a number from 0 to 1.** Each frame adds `delta / dock_time`, so after `dock_time`
+  seconds it reaches 1. The bar on the screen shows the same number, without any conversion.
+- **Wanted speed and real speed.** `velocity` is how fast a body *wants* to go.
+  `get_real_velocity()` is how far it really got. A ship pressed against the beach under full sail
+  wants 250 px/s, but lies still, so it counts as docked.
+- **A component that reports, an owner that decides.** `DockZone` only says "this ship has docked".
+  The island turns that into gold. In step 20, another island will turn the same signal into repairs.
+- **Old parts, new use.** The treasure needed no new coin code: `LootDrop` learned to `throw()` from
+  one spot to another, and `GoldCoin`, `PickupMagnet` and the gold counter do the rest.
+- **`ProgressBar`** is a ready-made `Control` with a value between a minimum and a maximum. The theme
+  gives it our colors.
+- **Risk and reward.** Docking means giving up your speed, the best defence a ship has. Far islands
+  pay more, but they are a long way from home. A choice like that is worth more than extra gold.
+
+### Key files
+
+- `scripts/components/dock_zone.gd`: `_physics_process()`
+- `scenes/world/island.gd`: `_on_docked()`
+- `scenes/world/archipelago.gd`: the treasure in `generate()`, `get_current_dock()`
+- `scenes/ui/dock_prompt.gd`: `show_docking()`
+
+### Before moving on, make sure you understand
+
+- The difference between `velocity` and `get_real_velocity()`.
+- Why `DockZone` doesn't know anything about gold.
+- How a coin gets from the chest to the gold counter, step by step.
