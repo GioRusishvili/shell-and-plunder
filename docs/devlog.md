@@ -1359,3 +1359,59 @@ island. The average over all runs looked fine. One run out of six showed it.
 - The difference between `velocity` and `get_real_velocity()`.
 - Why `DockZone` doesn't know anything about gold.
 - How a coin gets from the chest to the gold counter, step by step.
+
+---
+
+## Step 20: The shipwright and the crab fort (2026-12-22)
+
+### What was built
+
+- **`Landmark`** (`scenes/landmarks/landmark.gd`): what stands on an island. An island is now land
+  plus one landmark, and there are three kinds:
+  - **`TreasureChest`**: 12 to 30 gold, as before.
+  - **`Shipwright`**: repairs half of the full health, once. With a whole ship, the visit is saved
+    for later.
+  - **`CrabFort`**: a tower whose cannons follow the ship. It takes 120 damage to destroy, and then
+    the chest inside can be taken: 60 gold.
+- Every map has two shipwrights and two forts. Forts keep away from the start.
+- The minimap shows a coin, a blue cross or a red tower.
+- **A bump costs speed.** Before, a ship that hit something head-on lay still but kept its old
+  `velocity`, and shot off as soon as it turned.
+
+### Concepts
+
+- **A base class.** `Landmark` lists the questions: `can_visit()`, `visit()`, `get_hint()`,
+  `get_symbol()`. Each kind `extends Landmark` and *overrides* them with its own answers. The island,
+  the sign and the map ask the questions without knowing which kind they are talking to. A fourth
+  kind needs no change in any of them, apart from its own symbol on the map.
+- **Inheritance or composition?** Use inheritance when things answer the same questions in different
+  ways, and composition when a thing *has* something. The fort is a landmark, and it has a battery, a
+  hurtbox, health and a chest. That is why the chest is a child of the fort and not its parent class.
+- **Old parts, new enemy.** The fort's guns, hits, flash and chest are the components from steps 4,
+  5 and 19. Only the turning tower is new.
+- **`rotate_toward()`** turns an angle toward another by at most a given step, the short way round.
+  With 60° per second, a fast ship close by can outrun the cannons.
+- **Whom the ball meets first.** Cannonballs stop at land, so one could never reach a tower in the
+  middle. The part of the fort that can be hit is a ring that starts 24 px *before* the shore, and
+  the palisade along the beach shows why. The fort's own balls ignore land
+  (`projectile_blocked_by = 0`).
+- **Refactor first, then add.** The chest moved into its own scene before there was a second kind,
+  and the old tests had to give exactly the same results. Only then came something new.
+
+### Balance so far
+
+A scripted captain circling a fort needs 10 s and loses 40 of 100 health without upgrades. With
+everything bought it is 4 s and 12 of 200.
+
+### Key files
+
+- `scenes/landmarks/landmark.gd` and the three kinds beside it
+- `scenes/landmarks/crab_fort.gd`: `settle()`, `_physics_process()`
+- `scenes/world/archipelago.gd`: `_pick_kind()`, `_make_landmark()`
+- `scenes/player/old_barnacle.gd`: the lines after `move_and_slide()`
+
+### Before moving on, make sure you understand
+
+- What a base class is, and what overriding means.
+- Why the fort *has* a chest and *is* a landmark.
+- What you would need for a fourth kind of island.
