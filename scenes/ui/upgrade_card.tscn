@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c5augut5o3xmr"]
+
+[ext_resource type="Script" uid="uid://cupjxyoueiflc" path="res://scenes/ui/upgrade_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://cva576ntcgve3" path="res://scenes/ui/level_pips.gd" id="2_pips"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" uid="uid://cn10rnvk7m02t" path="res://assets/sprites/upgrades/hull.svg" id="4_icon"]
+
+[node name="UpgradeCard" type="PanelContainer"]
+offset_right = 540.0
+offset_bottom = 104.0
+theme = ExtResource("3_theme")
+theme_type_variation = &"Card"
+script = ExtResource("1_card")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="TitleLabel" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Upgrade"
+
+[node name="DescriptionLabel" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 0.7)
+theme_override_font_sizes/font_size = 16
+text = "What it does."
+
+[node name="Level" type="HBoxContainer" parent="Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Pips" type="Control" parent="Row/Text/Level"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 20)
+layout_mode = 2
+script = ExtResource("2_pips")
+
+[node name="BonusLabel" type="Label" parent="Row/Text/Level"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18431373, 0.41960785, 0.16470589, 1)
+theme_override_font_sizes/font_size = 16
+text = "+20 health"
+
+[node name="BuyButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 52)
+layout_mode = 2
+size_flags_vertical = 4
+text = "40 gold"
