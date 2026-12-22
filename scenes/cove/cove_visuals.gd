@@ -51,7 +51,7 @@ func _draw() -> void:
 	_draw_pier()
 	_draw_hut()
 	for i: int in PALMS.size():
-		_draw_palm(PALMS[i], i)
+		PalmArt.draw_palm(self, PALMS[i], i, _time)
 
 
 func _draw_land(shift: float, color: Color) -> void:
@@ -115,32 +115,3 @@ func _draw_hut() -> void:
 	var flutter: float = 3.0 * sin(_time * 5.0)
 	draw_colored_polygon(PackedVector2Array([ridge_top, ridge_top + Vector2(34.0, 4.0 + flutter), ridge_top + Vector2(0.0, 16.0)]), Palette.PIRATE_RED)
 	draw_circle(ridge_top, 4.5, Palette.WOOD_DARK, true, -1.0, true)
-
-
-func _draw_palm(at: Vector2, index: int) -> void:
-	var sway: float = 0.06 * sin(_time * 0.8 + index * 1.7)
-	for layer: int in 2:  # a shadow first, then the leaves
-		for i: int in 7:
-			var angle: float = TAU * i / 7.0 + index * 0.9 + sway
-			var leaf: PackedVector2Array = _leaf(at + (Vector2(10.0, 14.0) if layer == 0 else Vector2.ZERO), angle)
-			if layer == 0:
-				draw_colored_polygon(leaf, Palette.SHADOW)
-				continue
-			draw_colored_polygon(leaf, Palette.LEAF if i % 2 == 0 else Palette.SHELL)
-			leaf.append(leaf[0])
-			draw_polyline(leaf, Palette.TURTLE_OUTLINE, 2.0, true)
-			draw_line(at, at + Vector2.from_angle(angle) * 54.0, Palette.TURTLE_OUTLINE, 1.5, true)
-	for i: int in 3:
-		draw_circle(at + Vector2.from_angle(TAU * i / 3.0) * 6.0, 6.0, Palette.WOOD_DARK, true, -1.0, true)
-
-
-# A pointed leaf, 64 px long, growing out of `at`.
-func _leaf(at: Vector2, angle: float) -> PackedVector2Array:
-	var points: PackedVector2Array = PackedVector2Array()
-	for i: int in 9:
-		var t: float = i / 8.0
-		points.append(at + Vector2(64.0 * t, -11.0 * sin(PI * pow(t, 0.8))).rotated(angle))
-	for i: int in range(7, 0, -1):
-		var t: float = i / 8.0
-		points.append(at + Vector2(64.0 * t, 11.0 * sin(PI * pow(t, 0.8))).rotated(angle))
-	return points
