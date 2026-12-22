@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://cpbgr2at7fj8a"]
+
+[ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://jhb4qg1n8fj8" path="res://assets/sprites/upgrades/cannons.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"cannons"
+title = "Heavier cannonballs"
+description = "Hit harder with every shot."
+icon = ExtResource("2_icon")
+prices = Array[int]([60, 110, 170, 240, 320])
+bonus_per_level = 3.0
+bonus_format = "+%d damage"

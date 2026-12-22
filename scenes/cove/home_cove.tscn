@@ -9,10 +9,13 @@
 [ext_resource type="PackedScene" uid="uid://c5augut5o3xmr" path="res://scenes/ui/upgrade_card.tscn" id="7_card"]
 [ext_resource type="Resource" uid="uid://bbbfbigm1oq7s" path="res://data/upgrades/hull.tres" id="8_hull"]
 [ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="9_upgrade"]
+[ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="10_sails"]
+[ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
+[ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
 
 [node name="HomeCove" type="Node2D"]
 script = ExtResource("1_cove")
-upgrades = Array[ExtResource("9_upgrade")]([ExtResource("8_hull")])
+upgrades = Array[ExtResource("9_upgrade")]([ExtResource("8_hull"), ExtResource("10_sails"), ExtResource("11_reload"), ExtResource("12_cannons")])
 card_scene = ExtResource("7_card")
 sea_scene = "res://scenes/world/main.tscn"
 
@@ -80,7 +83,7 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -624.0
+offset_left = -678.0
 offset_right = -24.0
 grow_horizontal = 0
 grow_vertical = 2

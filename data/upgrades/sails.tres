@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://bedguefxj7lft"]
+
+[ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://cjgc2b35i4bvw" path="res://assets/sprites/upgrades/sails.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"sails"
+title = "Bigger sails"
+description = "Sail faster and turn quicker."
+icon = ExtResource("2_icon")
+prices = Array[int]([40, 70, 110, 160, 220])
+bonus_per_level = 15.0
+bonus_format = "+%d speed"

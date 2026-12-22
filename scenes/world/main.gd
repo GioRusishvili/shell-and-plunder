@@ -11,6 +11,12 @@ extends Node2D
 @export_group("Upgrades")
 ## The shop upgrade that adds health.
 @export var hull_upgrade: Upgrade
+## The shop upgrade that adds sailing speed.
+@export var sails_upgrade: Upgrade
+## The shop upgrade that takes seconds off the reload.
+@export var reload_upgrade: Upgrade
+## The shop upgrade that adds cannon damage.
+@export var cannons_upgrade: Upgrade
 
 @export_group("Waves")
 ## Health Old Barnacle gets back each time a wave is cleared.
@@ -71,9 +77,12 @@ func _ready() -> void:
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only
-# hears "this much more health"; it doesn't know there is a shop.
+# hears "this much more health" or "this much faster"; it doesn't know there is a shop.
 func _apply_upgrades() -> void:
 	_barnacle.add_max_health(roundi(GameState.get_upgrade_bonus(hull_upgrade)))
+	_barnacle.add_speed(GameState.get_upgrade_bonus(sails_upgrade))
+	_barnacle.shorten_reload(GameState.get_upgrade_bonus(reload_upgrade))
+	_barnacle.add_cannon_damage(roundi(GameState.get_upgrade_bonus(cannons_upgrade)))
 
 
 func _physics_process(delta: float) -> void:

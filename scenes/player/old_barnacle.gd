@@ -140,6 +140,23 @@ func add_max_health(amount: int) -> void:
 	_health.restore()
 
 
+## Makes the ship faster and more nimble, e.g. for a sail upgrade.
+func add_speed(amount: float) -> void:
+	_motor.add_speed(amount)
+
+
+## Takes `seconds` off the reload of both broadsides.
+func shorten_reload(seconds: float) -> void:
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.cooldown = maxf(battery.cooldown - seconds, 0.1)
+
+
+## Makes every cannonball hit harder.
+func add_cannon_damage(amount: int) -> void:
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.damage += amount
+
+
 ## Patches up the hull by `amount` health, up to the maximum.
 func repair(amount: int) -> void:
 	_health.heal(amount)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://c3w6u3fgra6oi"]
+
+[ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://devnkpyio3mna" path="res://assets/sprites/upgrades/reload.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"reload"
+title = "Drilled crew"
+description = "Reload the cannons faster."
+icon = ExtResource("2_icon")
+prices = Array[int]([30, 50, 80, 120, 170])
+bonus_per_level = 0.22
+bonus_format = "-%.2f s"

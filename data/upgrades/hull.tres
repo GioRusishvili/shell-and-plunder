@@ -9,6 +9,6 @@ id = &"hull"
 title = "Sturdier shell"
 description = "Take more hits before you sink."
 icon = ExtResource("2_icon")
-prices = Array[int]([40, 70, 110, 160, 220])
+prices = Array[int]([30, 60, 100, 160, 230])
 bonus_per_level = 20.0
 bonus_format = "+%d health"

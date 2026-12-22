@@ -46,6 +46,18 @@ var wind: Vector2 = Vector2.ZERO
 var turn_rate: float = 0.0
 
 
+## Raises the top speed by `amount`, e.g. for a sail upgrade. Everything else grows by the
+## same share. Otherwise a faster ship would take longer to get going and to stop, and turn
+## in a wider circle (turn radius = speed / turn rate), and could feel worse to sail.
+func add_speed(amount: float) -> void:
+	var growth: float = (max_speed + amount) / max_speed
+	max_speed *= growth
+	acceleration *= growth
+	deceleration *= growth
+	max_turn_rate *= growth
+	turn_acceleration *= growth
+
+
 ## Returns the ship's new heading (rotation in radians) after this frame's turning.
 func next_heading(heading: float, current_velocity: Vector2, delta: float) -> float:
 	# Water flowing past the hull helps a ship turn, so faster = sharper turning.
