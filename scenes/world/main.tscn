@@ -78,11 +78,12 @@ position = Vector2(220, -640)
 
 [node name="Projectiles" type="Node2D" parent="."]
 
-[node name="SeagullFlock" type="Node2D" parent="." node_paths=PackedStringArray("target", "effect_parent")]
+[node name="SeagullFlock" type="Node2D" parent="." node_paths=PackedStringArray("target", "effect_parent", "pickup_parent")]
 script = ExtResource("27_flock")
 gull_scene = ExtResource("28_gull")
 target = NodePath("../OldBarnacle")
 effect_parent = NodePath("../Projectiles")
+pickup_parent = NodePath("../Pickups")
 
 [node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "sea_current", "enemy_parent", "projectile_parent", "pickup_parent")]
 script = ExtResource("11_waves")

@@ -8,6 +8,15 @@
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
 [ext_resource type="AudioStream" uid="uid://d1l402n353kr1" path="res://assets/audio/gull_cry.wav" id="7_cry"]
 [ext_resource type="AudioStream" uid="uid://b2t7r3p65oxui" path="res://assets/audio/swoop.wav" id="8_swoop"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="9_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="10_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="11_flash"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="12_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="13_coin"]
+[ext_resource type="AudioStream" uid="uid://bpry5aa56d6jh" path="res://assets/audio/dizzy.wav" id="14_dizzy"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 38.0
 
 [node name="Seagull" type="Node2D"]
 script = ExtResource("1_gull")
@@ -25,6 +34,29 @@ script = ExtResource("2_visuals")
 [node name="ScreenEnabler" type="VisibleOnScreenEnabler2D" parent="Visuals"]
 rect = Rect2(-270, -270, 540, 540)
 
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("9_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("10_health")
+max_health = 20
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("12_loot")
+coin_scene = ExtResource("13_coin")
+gold = 15
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("11_flash")
+target = NodePath("../Visuals")
+
 [node name="CrySound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("7_cry")
 volume_db = -7.0
@@ -40,3 +72,11 @@ max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("6_effect")
 pitch_variation = 0.1
+
+[node name="DizzySound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("14_dizzy")
+volume_db = -6.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+pitch_variation = 0.08

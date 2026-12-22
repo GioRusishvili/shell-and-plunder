@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_save("dive", _make_dive(), 0.7)
 	_save("gull_cry", _make_gull_cry(), 0.6)
 	_save("swoop", _make_swoop(), 0.6)
+	_save("dizzy", _make_dizzy(), 0.5)
 	quit()
 
 
@@ -89,6 +90,18 @@ func _make_gull_cry() -> PackedFloat32Array:
 # Air rushing past, louder and higher the closer it gets.
 func _make_swoop() -> PackedFloat32Array:
 	return _swell(_noise(0.6, 500.0, 4200.0, 1.0), 0.45)
+
+
+# Little birds going round a sore head: chirps that get lower and slower.
+func _make_dizzy() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.2)
+	var at: float = 0.0
+	for i: int in 5:
+		var pitch: float = 2100.0 - 190.0 * i
+		_mix(sound, _swell(_tone(pitch, pitch * 1.35, 0.07, 6.0), 0.015), at, 0.8)
+		_mix(sound, _tone(pitch * 1.35, pitch * 0.9, 0.12, 14.0), at + 0.07, 0.8)
+		at += 0.17 + 0.02 * i
+	return sound
 
 
 # A deep thump that drops in pitch, a blast of noise that gets duller, and a rumble after it.

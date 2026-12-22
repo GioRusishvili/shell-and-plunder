@@ -15,6 +15,13 @@ var height: float = 90.0
 var is_swooping: bool = false
 ## It has found its spot: an exclamation mark.
 var is_alarmed: bool = false
+## It has bumped its head: spirals in its eyes.
+var is_dizzy: bool = false
+## It floats on the water, with stars around its head.
+var is_afloat: bool = false:
+	set(value):
+		is_afloat = value
+		z_index = -1 if value else 0  # below ships and coins
 
 var _time: float = 0.0
 var _fold: float = 0.0  # 0 = wings spread, 1 = folded back
@@ -35,6 +42,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Flapping, seen from above: the wings get shorter and longer.
 	var flap: float = lerpf(0.82 + 0.18 * sin(_time * 11.0), 1.0, _fold)
+	if is_afloat:
+		flap = 0.7 + 0.05 * sin(_time * 3.0)  # hanging limp in the water
 	# The higher the bird, the smaller and paler its shadow.
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * lerpf(1.0, 0.75, clampf(height / 160.0, 0.0, 1.0)))
 	for side: float in [-1.0, 1.0]:
@@ -50,6 +59,8 @@ func _draw() -> void:
 	_draw_scarf()
 	_draw_head()
 	draw_set_transform(Vector2.ZERO)
+	if is_afloat:
+		_draw_stars()
 	if is_alarmed:
 		MarkArt.draw_mark(self, "!", height + 45.0, _time)
 
@@ -81,7 +92,26 @@ func _draw_head() -> void:
 		var eye: Vector2 = HEAD + Vector2(4.0, 5.0 * side)
 		draw_circle(eye, 4.6, Palette.WHITE)
 		draw_circle(eye, 4.6, Palette.WOOD_DARK, false, 2.0, true)
-		draw_circle(eye + Vector2(1.4, 0.0), 2.0, Palette.INK)
+		if is_dizzy:
+			var spiral: PackedVector2Array = PackedVector2Array()
+			for i: int in 12:
+				spiral.append(eye + Vector2.from_angle(i * 0.9 + _time * 9.0 * side) * (0.33 * i))
+			draw_polyline(spiral, Palette.INK, 1.2, true)
+		else:
+			draw_circle(eye + Vector2(1.4, 0.0), 2.0, Palette.INK)
+
+
+# Three stars going round over its head.
+func _draw_stars() -> void:
+	const HEAD: Vector2 = Vector2(25.0, 0.0)
+	var up: Vector2 = Vector2(0.0, -16.0).rotated(-global_rotation)
+	for i: int in 3:
+		var angle: float = _time * 4.0 + TAU * i / 3.0
+		var at: Vector2 = HEAD + up + Vector2(cos(angle) * 24.0, sin(angle) * 9.0).rotated(-global_rotation)
+		var star: PackedVector2Array = PackedVector2Array()
+		for corner: int in 10:
+			star.append(at + Vector2.from_angle(TAU * corner / 10.0 - PI / 2.0 - global_rotation) * (8.0 if corner % 2 == 0 else 3.5))
+		_draw_shape(star, Palette.GOLD, Palette.GOLD_DARK)
 
 
 func _wing_points(side: float, flap: float) -> PackedVector2Array:

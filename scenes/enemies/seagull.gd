@@ -1,7 +1,8 @@
 class_name Seagull
 extends Node2D
 ## A pilot of the seagull air force. It circles over Old Barnacle, picks a spot and comes down on it
-## beak first. Up there, no cannon can reach it.
+## beak first. Up there, no cannon can reach it. But if it bumps into a closed shell, it lands on the
+## water and is too dizzy to fly for a while. Then it can be hit, and it drops its gold.
 ##
 ## The game is flat, so height is only pretended: this node is the gull's place on the water, where its
 ## shadow falls, and the visuals draw the bird further up. It can only hurt anybody at the very moment
@@ -13,9 +14,16 @@ extends Node2D
 ## - LOCKED: the mark stays where it is. Now is the time to get away from it.
 ## - STRIKING: down it comes.
 ## - CLIMBING: back up, and it starts all over.
+## - TUMBLING: it bumped into the shell, and falls head over tail onto the water.
+## - DAZED: it floats there, and cannonballs can hit it.
 ## - LEAVING: the fight is over, and it flies off.
 
-enum Phase { CIRCLING, AIMING, LOCKED, STRIKING, CLIMBING, LEAVING }
+## It has landed on the water, dizzy.
+signal dazed
+## It was hit too often: it has dropped its gold and flies off for good.
+signal defeated
+
+enum Phase { CIRCLING, AIMING, LOCKED, STRIKING, CLIMBING, TUMBLING, DAZED, LEAVING }
 
 @export_group("Flight")
 ## How far from its target it circles.
@@ -45,16 +53,29 @@ enum Phase { CIRCLING, AIMING, LOCKED, STRIKING, CLIMBING, LEAVING }
 ## The physics layers of the hurtboxes it can hit.
 @export_flags_2d_physics var strike_mask: int = 1  # player
 
+@export_group("Dazed")
+## How long it takes to fall onto the water.
+@export_range(0.05, 10.0, 0.05, "suffix:s") var tumble_time: float = 0.7
+## How far beside the ship it lands: within reach of a broadside.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var tumble_distance: float = 200.0
+## It lands as far ahead as the ship sails in this time. The ship is still in its shell then, so it comes past
+## the gull just when it can fire again.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var landing_lead: float = 1.0
+## How long it stays dizzy.
+@export_range(0.1, 60.0, 0.1, "suffix:s") var daze_time: float = 6.0
+
 @export_group("Effects")
 ## The burst shown when it hits something.
 @export var hit_effect_scene: PackedScene
 ## The splash shown when it hits nothing but water.
 @export var splash_scene: PackedScene
 
-## The ship it is after. Whoever makes the gull hands these two over before adding it.
+## The ship it is after. Whoever makes the gull hands these three over before adding it.
 var target: OldBarnacle
 ## Where its splashes and bursts go.
 var effect_parent: Node
+## Where its gold goes.
+var pickup_parent: Node
 
 var phase: Phase = Phase.CIRCLING
 
@@ -63,17 +84,28 @@ var _velocity: Vector2 = Vector2.ZERO
 var _height: float = 0.0
 var _circle_side: float = 1.0  # 1 = clockwise, -1 = the other way round
 var _strike_from: Vector2 = Vector2.ZERO
+var _tumble_from: Vector2 = Vector2.ZERO
+var _tumble_to: Vector2 = Vector2.ZERO
+var _is_called_off: bool = false  # it leaves as soon as it can fly
 
 @onready var _visuals: SeagullVisuals = $Visuals
 @onready var _mark: StrikeMark = $StrikeMark
 @onready var _cry_sound: EffectSound = $CrySound
 @onready var _swoop_sound: EffectSound = $SwoopSound
+@onready var _dizzy_sound: EffectSound = $DizzySound
+@onready var _hurtbox: Hurtbox = $Hurtbox
+@onready var _health: Health = $Health
+@onready var _hit_flash: HitFlash = $HitFlash
+@onready var _loot_drop: LootDrop = $LootDrop
 
 
 func _ready() -> void:
 	_circle_side = 1.0 if randf() < 0.5 else -1.0
 	_height = cruising_height
 	_mark.radius = strike_radius
+	_loot_drop.pickup_parent = pickup_parent
+	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_health.died.connect(_on_defeated)
 	_enter(Phase.CIRCLING)
 
 
@@ -102,13 +134,19 @@ func _physics_process(delta: float) -> void:
 		Phase.STRIKING:
 			_swoop()
 			if _phase_left <= 0.0:
-				_strike()
-				_enter(Phase.CLIMBING)
+				_enter(_strike())
 		Phase.CLIMBING:
 			position += _velocity * delta
 			_height = cruising_height * smoothstep(0.0, 1.0, 1.0 - _phase_left / climb_time)
 			if _phase_left <= 0.0:
 				_enter(Phase.CIRCLING)
+		Phase.TUMBLING:
+			_tumble()
+			if _phase_left <= 0.0:
+				_enter(Phase.DAZED)
+		Phase.DAZED:
+			if _phase_left <= 0.0:
+				_enter(Phase.LEAVING if _is_called_off else Phase.CLIMBING)
 		Phase.LEAVING:
 			position += _velocity * delta
 			_height = move_toward(_height, cruising_height * 1.5, cruising_height * delta)
@@ -118,9 +156,10 @@ func _physics_process(delta: float) -> void:
 	_mark.show_countdown(_get_countdown(), phase != Phase.AIMING)
 
 
-## Ends the attack: the gull flies off and is gone for good.
+## Ends the attack: the gull flies off and is gone for good. A dizzy one has to recover first.
 func leave() -> void:
-	if phase != Phase.LEAVING:
+	_is_called_off = true
+	if phase not in [Phase.TUMBLING, Phase.DAZED, Phase.LEAVING]:
 		_enter(Phase.LEAVING)
 
 
@@ -144,12 +183,24 @@ func _enter(new_phase: Phase) -> void:
 		Phase.CLIMBING:
 			_phase_left = climb_time
 			_velocity = Vector2.from_angle(rotation) * fly_speed * 1.5
+		Phase.TUMBLING:
+			_phase_left = tumble_time
+			_tumble_from = position
+			_tumble_to = _find_landing()
+		Phase.DAZED:
+			_phase_left = daze_time
+			_place_effect(splash_scene, position)
+			_dizzy_sound.play_varied()
+			dazed.emit()
 		Phase.LEAVING:
 			_phase_left = LEAVE_TIME
 			# Straight on, or up and away from wherever it was hanging in the air.
 			_velocity = Vector2.from_angle(rotation) * fly_speed * 1.5
 	_visuals.is_alarmed = phase == Phase.LOCKED
 	_visuals.is_swooping = phase == Phase.STRIKING
+	_visuals.is_dizzy = phase in [Phase.TUMBLING, Phase.DAZED]
+	_visuals.is_afloat = phase == Phase.DAZED
+	_hurtbox.set_active(phase == Phase.DAZED)
 	_mark.visible = phase in [Phase.AIMING, Phase.LOCKED, Phase.STRIKING]
 
 
@@ -199,13 +250,38 @@ func _swoop() -> void:
 	_height = cruising_height * 1.25 * (1.0 - t * t)
 
 
-# The beak arrives. Is anybody there?
-func _strike() -> void:
+# The beak arrives. Is anybody there? Returns what the gull does next.
+func _strike() -> Phase:
 	var hurtbox: Hurtbox = _find_hurtbox()
 	if hurtbox == null:
-		_place_effect(splash_scene)
-	elif hurtbox.take_hit(damage, Vector2.from_angle(rotation)):
-		_place_effect(hit_effect_scene)
+		_place_effect(splash_scene, _mark.global_position)
+		return Phase.CLIMBING
+	if hurtbox.take_hit(damage, Vector2.from_angle(rotation)):
+		_place_effect(hit_effect_scene, _mark.global_position)
+		return Phase.CLIMBING
+	return Phase.TUMBLING  # the shell was closed. Bonk!
+
+
+# From the shell to its landing place in a high arc, spinning.
+func _tumble() -> void:
+	var t: float = clampf(1.0 - _phase_left / tumble_time, 0.0, 1.0)
+	position = _tumble_from.lerp(_tumble_to, t)
+	rotation += TAU * 1.5 / tumble_time * get_physics_process_delta_time()
+	_height = 80.0 * 4.0 * t * (1.0 - t)
+
+
+# Beside the ship's course, where a broadside can reach it, and preferably on the side it came from. If
+# there is land ahead, it lands beside the ship instead.
+func _find_landing() -> Vector2:
+	const CLEARANCE: float = 40.0
+	var to_starboard: Vector2 = Vector2.from_angle(target.rotation + PI / 2.0) * tumble_distance
+	var side: float = 1.0 if to_starboard.dot(_strike_from - target.global_position) >= 0.0 else -1.0
+	for lead: float in [tumble_time + landing_lead, tumble_time]:
+		var ship_then: Vector2 = target.global_position + (target.velocity * lead).limit_length(max_lead)
+		for landing: Vector2 in [ship_then + to_starboard * side, ship_then - to_starboard * side]:
+			if OpenWater.is_at(self, landing, CLEARANCE):
+				return landing
+	return target.global_position  # land all around, but there is water where a ship is
 
 
 func _find_hurtbox() -> Hurtbox:
@@ -224,12 +300,36 @@ func _find_hurtbox() -> Hurtbox:
 	return null
 
 
-func _place_effect(scene: PackedScene) -> void:
-	if scene == null or not is_instance_valid(effect_parent):
+func _on_hurtbox_hit(hit_damage: int, _direction: Vector2) -> void:
+	_health.take_damage(hit_damage)
+	_hit_flash.flash()
+
+
+# Feathers and gold everywhere, and it has had enough.
+func _on_defeated() -> void:
+	const FEATHERS: PackedColorArray = [Palette.GULL, Palette.GULL_WING, Palette.WHITE]
+	var burst: HitBurst = hit_effect_scene.instantiate() as HitBurst
+	burst.power = 1.8
+	burst.splinter_count = 20
+	burst.splinter_colors = FEATHERS
+	_add_effect.call_deferred(burst, position)  # it was hit in the middle of a physics step
+	_loot_drop.drop(position)
+	_cry_sound.play_varied(1.4)
+	_enter(Phase.LEAVING)
+	defeated.emit()
+
+
+func _place_effect(scene: PackedScene, at: Vector2) -> void:
+	if scene != null:
+		_add_effect(scene.instantiate() as Node2D, at)
+
+
+func _add_effect(effect: Node2D, at: Vector2) -> void:
+	if not is_instance_valid(effect_parent):
+		effect.free()
 		return
-	var effect: Node2D = scene.instantiate() as Node2D
 	effect_parent.add_child(effect)
-	effect.global_position = _mark.global_position
+	effect.global_position = at
 	effect.reset_physics_interpolation()
 
 

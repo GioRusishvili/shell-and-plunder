@@ -5,11 +5,18 @@ extends Node2D
 ##
 ## It doesn't know about waves starting or ending; the main scene tells it.
 
+## A gull has bumped into the shell and floats on the water, dizzy.
+signal gull_dazed
+## A gull was shot, dropped its gold and has had enough.
+signal gull_defeated
+
 @export var gull_scene: PackedScene
 ## The ship the gulls are after.
 @export var target: OldBarnacle
 ## Where their splashes and bursts go.
 @export var effect_parent: Node
+## Where their gold goes.
+@export var pickup_parent: Node
 ## The first wave that brings a seagull.
 @export_range(1, 100, 1) var first_wave: int = 3
 ## How far from the target they appear: out of sight.
@@ -29,6 +36,9 @@ func send(count: int) -> void:
 		var gull: Seagull = gull_scene.instantiate() as Seagull
 		gull.target = target
 		gull.effect_parent = effect_parent
+		gull.pickup_parent = pickup_parent
+		gull.dazed.connect(gull_dazed.emit)
+		gull.defeated.connect(gull_defeated.emit)
 		gull.position = target.global_position + from_target * arrive_distance
 		gull.rotation = (-from_target).angle()
 		add_child(gull)
