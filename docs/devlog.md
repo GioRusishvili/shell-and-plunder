@@ -1980,3 +1980,56 @@ smaller (radius 24 instead of 40). A heavy ship simply needs time to turn, and n
 - Where the gull's node really is while the bird is high up.
 - Why sailing straight on gets you hit, and turning doesn't.
 - What would happen to the mark without `top_level`.
+
+---
+
+## Step 32: fighting back (2026-12-22)
+
+### What was built
+
+- **Bonk**: a seagull that strikes a closed shell bumps its head, tumbles through the air and lands on the water.
+- **Dazed**: it floats there for six seconds with spirals in its eyes and stars around its head. Now
+  cannonballs can hit it. It has 20 health, so two ordinary cannonballs are enough.
+- **Gold**: a beaten gull drops 15 gold and flies off for good. One that isn't beaten wakes up and attacks again.
+- **The crew points it out**: "It's dizzy! Shoot it!" Without a crew, the banner says so.
+- **A new sound**: little birds going round a sore head.
+
+### Measured, not guessed
+
+At first the gull landed right beside the ship. That looked right and was useless: a test ship bounced it 42 times and
+never once shot it. In the shell, the ship can't steer or fire, but it sails on. When it came out, the gull was
+already 320 px behind. Now the gull lands further ahead:
+
+| Lands ahead by | Shot, ordinary ship | Shot, fast ship |
+|---|---|---|
+| 0 s | 0 of 8 | 0 of 5 |
+| 0.6 s | 8 of 8 | 0 of 4 |
+| **1.0 s** | 7 of 8 | 4 of 6 |
+| 1.4 s | 6 of 8 | 4 of 6 |
+
+The test ship in this table steers and fires when the gull is right abeam. When it fires a little earlier, because
+cannonballs keep part of the ship's speed, it gets 20 of 22 at 1.0 s.
+
+### Concepts
+
+- **Risk and reward.** Turning and diving are safe, but earn nothing. Waiting in the path of the gull and
+  hiding at the last moment is risky, and pays. A good move gives you a reason to dare it.
+- **Reusing components.** `Hurtbox`, `Health`, `HitFlash` and `LootDrop` came from the crabs, unchanged. The gull
+  only decides *when* it can be hit.
+- **A return value instead of a flag.** `take_hit()` already returned `false` for a blocked hit (step 29).
+  `_strike()` passes that on by returning the next phase.
+- **An arc from one line.** `4 * t * (1 - t)` is 0 at the start, 1 in the middle and 0 at the end: a throw.
+- **Waiting your turn.** A dazed gull that is called off can't leave at once. It remembers the order
+  (`_is_called_off`) and follows it when it wakes up.
+
+### Key files
+
+- `scenes/enemies/seagull.gd`: `_strike()`, `_tumble()`, `_find_landing()`, `_on_defeated()`
+- `scenes/enemies/seagull.tscn`: the four components
+- `scenes/world/main.gd`: `_on_gull_dazed()`
+
+### Before moving on, make sure you understand
+
+- Why the gull can't be hit while it flies, although its `Hurtbox` is always there.
+- Why it has to land ahead of the ship and not beside it.
+- What `_strike()` returns, and who uses it.
