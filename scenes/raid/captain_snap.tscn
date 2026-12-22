@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://qfsn8n5rksk4"]
+
+[ext_resource type="Script" uid="uid://6h51kvrefbux" path="res://scenes/raid/captain_snap.gd" id="1_snap"]
+[ext_resource type="Script" uid="uid://nxwodmke3ybk" path="res://scenes/raid/captain_snap_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="3_magnet"]
+[ext_resource type="Script" uid="uid://cyylayolb3i1v" path="res://scripts/components/coin_sound.gd" id="4_coin"]
+[ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="5_coin"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+[ext_resource type="AudioStream" uid="uid://pipct47b7roe" path="res://assets/audio/step.wav" id="7_step"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 15.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 60.0
+
+[node name="CaptainSnap" type="CharacterBody2D"]
+collision_layer = 64
+collision_mask = 128
+motion_mode = 1
+script = ExtResource("1_snap")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="PickupMagnet" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("3_magnet")
+reach = 60.0
+
+[node name="ReachShape" type="CollisionShape2D" parent="PickupMagnet"]
+shape = SubResource("CircleShape2D_reach")
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0
+bus = &"Effects"
+script = ExtResource("4_coin")
+coin_stream = ExtResource("5_coin")
+
+[node name="StepSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_step")
+volume_db = -14.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+pitch_variation = 0.15

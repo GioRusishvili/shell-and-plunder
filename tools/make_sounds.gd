@@ -42,7 +42,16 @@ func _initialize() -> void:
 	_save("gull_cry", _make_gull_cry(), 0.6)
 	_save("swoop", _make_swoop(), 0.6)
 	_save("dizzy", _make_dizzy(), 0.5)
+	_save("step", _make_step(), 0.4)
 	quit()
+
+
+# A small foot in dry sand.
+func _make_step() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.14)
+	_mix(sound, _swell(_noise(0.12, 3200.0, 1100.0, 32.0), 0.012), 0.0, 1.0)
+	_mix(sound, _tone(150.0, 90.0, 0.08, 45.0), 0.0, 0.5)
+	return sound
 
 
 # Everything goes in with a soft, hollow thump.
