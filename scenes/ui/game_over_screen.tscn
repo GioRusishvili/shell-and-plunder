@@ -113,6 +113,22 @@ theme_override_font_sizes/font_size = 24
 text = "+0"
 horizontal_alignment = 2
 
+[node name="LostLabel" type="Label" parent="Screen/Panel/Content/Results"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
+theme_override_font_sizes/font_size = 24
+text = "Lost with the ship"
+
+[node name="LostValue" type="Label" parent="Screen/Panel/Content/Results"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
+theme_override_font_sizes/font_size = 24
+text = "-0"
+horizontal_alignment = 2
+
 [node name="Divider" type="HSeparator" parent="Screen/Panel/Content"]
 layout_mode = 2
 
@@ -129,6 +145,12 @@ text = "Your treasure"
 [node name="Treasure" parent="Screen/Panel/Content/TreasureRow" instance=ExtResource("3_gold")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="Tip" type="Label" parent="Screen/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Dock at your harbour to bring home every coin."
+horizontal_alignment = 1
 
 [node name="Hints" type="HBoxContainer" parent="Screen/Panel/Content"]
 layout_mode = 2

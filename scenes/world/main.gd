@@ -21,6 +21,11 @@ extends Node2D
 ## The shop upgrade that adds cannon damage.
 @export var cannons_upgrade: Upgrade
 
+@export_group("Gold")
+## The share of a run's gold that is only yours once you bring it home. It is lost when Old
+## Barnacle sinks or the run is given up.
+@export_range(0.0, 1.0, 0.05) var share_at_risk: float = 0.25
+
 @export_group("Waves")
 ## Health Old Barnacle gets back each time a wave is cleared.
 @export_range(0, 1000, 1) var repair_per_wave: int = 15
@@ -52,6 +57,8 @@ var time_afloat: float = 0.0
 
 var _game_over: bool = false
 var _came_home: bool = false
+# How much of this run's gold is already in the treasure.
+var _gold_banked: int = 0
 
 @onready var _camera: GameCamera = $GameCamera
 @onready var _barnacle: OldBarnacle = $OldBarnacle
@@ -115,7 +122,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not _game_over:
 		get_viewport().set_input_as_handled()
 		get_tree().paused = true
-		_pause_menu.open()
+		_pause_menu.open(gold - _gold_banked)
 
 
 func _resume() -> void:
@@ -152,8 +159,17 @@ func _on_crab_sunk() -> void:
 
 func _on_gold_collected(amount: int) -> void:
 	gold += amount
-	GameState.add_gold(amount)  # and into the treasure, which outlives this run
 	_hud.show_gold(gold)
+	_bank_gold()
+
+
+# Puts gold into the treasure, which outlives this run. At sea that is only the safe share, and
+# coming home adds the rest. So sinking, giving up and even closing the game need no rule of
+# their own: whatever ends the run, the part at risk was never banked.
+func _bank_gold() -> void:
+	var safe_gold: int = gold if _came_home else ceili(gold * (1.0 - share_at_risk))
+	GameState.add_gold(safe_gold - _gold_banked)
+	_gold_banked = safe_gold
 
 
 func _on_player_died() -> void:
@@ -165,6 +181,7 @@ func _on_came_home() -> void:
 	if _game_over:
 		return  # sank in the very moment of docking
 	_came_home = true
+	_bank_gold()
 	_barnacle.moor()
 	_end_run(came_home_delay)
 
@@ -178,7 +195,7 @@ func _end_run(delay: float) -> void:
 
 
 func _show_game_over() -> void:
-	_game_over_screen.open(_came_home, _waves.wave, ships_sunk, time_afloat, gold, GameState.gold)
+	_game_over_screen.open(_came_home, _waves.wave, ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
 
 
 func _on_target_destroyed() -> void:

@@ -18,8 +18,7 @@ func _ready() -> void:
 	_load()
 
 
-## Adds gold to the treasure and saves it right away, so it can't be lost however the run
-## or the game ends.
+## Adds gold to the treasure and saves it right away. From then on nothing can take it away.
 func add_gold(amount: int) -> void:
 	if amount <= 0:
 		return

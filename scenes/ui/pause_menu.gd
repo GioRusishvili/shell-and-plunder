@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause screen: the game dimmed behind a panel with the controls, and how to
-## resume or give up and sail home.
+## resume or give up the run.
 ##
 ## Its Process Mode is Always, so it keeps working while the rest of the game is
 ## paused. It only reports what the player asked for; the main scene does the actual
@@ -9,7 +9,7 @@ extends CanvasLayer
 
 ## The player pressed the pause key again to carry on.
 signal resume_requested
-## The player pressed the go-home key: end the run and return to the cove.
+## The player pressed the go-home key: give up the run and return to the cove.
 signal go_home_requested
 
 # `%Name` finds a node marked "Access as Unique Name" anywhere in this scene, so the
@@ -17,6 +17,7 @@ signal go_home_requested
 @onready var _controls: GridContainer = %Controls
 @onready var _resume_key: Label = %ResumeKey
 @onready var _go_home_key: Label = %GoHomeKey
+@onready var _go_home_text: Label = %GoHomeText
 
 
 func _ready() -> void:
@@ -28,7 +29,9 @@ func _ready() -> void:
 	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
-func open() -> void:
+## `gold_at_risk` is what giving up the run now would cost.
+func open(gold_at_risk: int) -> void:
+	_go_home_text.text = "Give up the run (lose %d gold)" % gold_at_risk if gold_at_risk > 0 else "Give up the run"
 	show()
 
 

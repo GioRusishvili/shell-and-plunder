@@ -19,6 +19,9 @@ signal go_home_requested
 @onready var _ships: Label = %ShipsValue
 @onready var _time: Label = %TimeValue
 @onready var _gold: Label = %GoldValue
+@onready var _lost_label: Label = %LostLabel
+@onready var _lost: Label = %LostValue
+@onready var _tip: Label = %Tip
 @onready var _treasure: GoldCounter = %Treasure
 @onready var _go_home_key: Label = %GoHomeKey
 
@@ -28,9 +31,9 @@ func _ready() -> void:
 	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
-## Fades in with the run's results. `treasure` is all the player's gold, with this run's
-## `gold_earned` already in it.
-func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, gold_earned: int, treasure: int) -> void:
+## Fades in with the run's results. `gold_lost` is the part of `gold` that went down with the
+## ship. `treasure` is all the player's gold, with what is left of this run's already in it.
+func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, gold: int, gold_lost: int, treasure: int) -> void:
 	if came_home:
 		_title.text = "Home safe!"
 		_subtitle.text = "Old Barnacle is back at the pier... and fell fast asleep."
@@ -40,16 +43,20 @@ func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, go
 	_wave.text = str(wave)
 	_ships.text = str(ships_sunk)
 	_time.text = _format_time(seconds_afloat)
-	_gold.text = "+%d" % gold_earned
-	_treasure.show_gold(treasure - gold_earned)
+	_gold.text = "+%d" % gold
+	_lost.text = "-%d" % gold_lost
+	for node: Label in [_lost_label, _lost, _tip]:
+		node.visible = gold_lost > 0
+	var treasure_before: int = treasure - (gold - gold_lost)
+	_treasure.show_gold(treasure_before)
 	show()
 	_screen.modulate.a = 0.0
 	# A Tween changes a property smoothly over time: here from see-through to solid.
 	var tween: Tween = create_tween()
 	tween.tween_property(_screen, ^"modulate:a", 1.0, fade_time)
-	if gold_earned > 0:
+	if treasure > treasure_before:
 		# tween_method() calls a function with every value on the way, so the number counts up.
-		tween.tween_method(_treasure.show_gold, treasure - gold_earned, treasure, count_time)
+		tween.tween_method(_treasure.show_gold, treasure_before, treasure, count_time)
 
 
 func _unhandled_input(event: InputEvent) -> void:
