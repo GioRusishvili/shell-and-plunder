@@ -52,7 +52,7 @@ var tail_wind: float = 0.0
 ## True while smoke hides the ship: crabs and forts can't see it.
 var is_in_smoke: bool = false
 
-## The Input Map actions that call the crew, in the order they came aboard.
+## The Input Map actions that call the crew, one for each place on the ship.
 const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
 
 var _sink_age: float = 0.0
@@ -99,9 +99,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_sail_level(1)
 	elif event.is_action_pressed(&"sail_down"):
 		_change_sail_level(-1)
-	for i: int in mini(_crew.size(), CREW_ACTIONS.size()):
-		if event.is_action_pressed(CREW_ACTIONS[i]):
-			_crew[i].use()
+	for ability: CrewAbility in _crew:
+		if event.is_action_pressed(ability.action):
+			ability.use()
 
 
 func _physics_process(delta: float) -> void:
@@ -187,16 +187,17 @@ func load_cannons() -> void:
 	_right_battery.load_now()
 
 
-## Takes a crew member aboard. The first one answers to `crew_1`, the second to `crew_2`.
-func take_aboard(member: CrewMember) -> void:
+## Takes a crew member aboard. From then on it answers to `action`.
+func take_aboard(member: CrewMember, action: StringName) -> void:
 	var ability: CrewAbility = member.ability_scene.instantiate() as CrewAbility
 	ability.member = member
+	ability.action = action
 	ability.ship = self
 	add_child(ability)
 	_crew.append(ability)
 
 
-## The abilities of everyone aboard, in the order of their keys.
+## The abilities of everyone aboard.
 func get_crew() -> Array[CrewAbility]:
 	return _crew
 

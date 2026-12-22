@@ -70,13 +70,13 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
 
 
-## Shows a badge for everyone aboard. `actions[i]` calls `crew[i]`.
-func show_crew(crew: Array[CrewAbility], actions: Array[StringName]) -> void:
+## Shows a badge for everyone aboard.
+func show_crew(crew: Array[CrewAbility]) -> void:
 	_crew = crew
 	for i: int in crew.size():
 		var badge: CrewBadge = crew_badge_scene.instantiate() as CrewBadge
 		_crew_row.add_child(badge)
-		badge.show_member(crew[i].member, actions[i])
+		badge.show_member(crew[i].member, crew[i].action)
 		_crew_badges.append(badge)
 		crew[i].used.connect(_crew_shout.say.bind(crew[i].member))
 		crew[i].refused.connect(badge.shake)

@@ -83,9 +83,9 @@ func _ready() -> void:
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
 	_apply_upgrades()
-	for member: CrewMember in crew:
-		_barnacle.take_aboard(member)
-	_hud.show_crew(_barnacle.get_crew(), OldBarnacle.CREW_ACTIONS)
+	for place: int in mini(crew.size(), OldBarnacle.CREW_ACTIONS.size()):
+		_barnacle.take_aboard(crew[place], OldBarnacle.CREW_ACTIONS[place])
+	_hud.show_crew(_barnacle.get_crew())
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
 	_pause_menu.resume_requested.connect(_resume)

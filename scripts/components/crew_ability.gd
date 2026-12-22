@@ -16,6 +16,8 @@ signal refused
 
 ## Whose ability this is.
 var member: CrewMember
+## The Input Map action that calls it.
+var action: StringName
 ## The ship it helps. Whoever makes the ability hands these over before adding it.
 var ship: OldBarnacle
 
