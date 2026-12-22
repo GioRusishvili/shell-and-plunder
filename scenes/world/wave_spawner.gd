@@ -44,9 +44,9 @@ enum Phase { BREAK, FIGHT, STOPPED }
 
 @export_group("Timing")
 ## Calm water before the first wave.
-@export_range(0.0, 60.0, 0.5, "suffix:s") var first_break: float = 3.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var first_break: float = 15.0
 ## The break between waves.
-@export_range(0.0, 60.0, 0.5, "suffix:s") var break_time: float = 6.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var break_time: float = 25.0
 ## Pause between one crab sailing in and the next.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var spawn_interval: float = 1.5
 ## How far from the target a crab appears: out of sight, so it sails in.
