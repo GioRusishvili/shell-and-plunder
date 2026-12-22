@@ -68,7 +68,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, TOWER_RADIUS - 18.0, Palette.WOOD_DARK, false, 3.0, true)
 	_draw_crew()
 	if is_puzzled:
-		PuzzledArt.draw_question_mark(self, 50.0, _time)
+		MarkArt.draw_mark(self, "?", 50.0, _time)
 
 
 func _draw_palisade() -> void:

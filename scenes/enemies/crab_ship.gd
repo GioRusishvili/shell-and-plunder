@@ -23,6 +23,9 @@ signal sunk
 @export_range(0.1, 20.0, 0.05) var health_scale: float = 1.0
 ## Multiplies the time its cannons take to reload; below 1 fires more often.
 @export_range(0.1, 5.0, 0.05) var reload_scale: float = 1.0
+## A guard lies at anchor until its target comes this close or hits it. From then on it hunts like
+## any other crab. 0 means it is no guard and hunts right away. Set it before adding the crab.
+@export_range(0.0, 5000.0, 10.0, "suffix:px") var guard_distance: float = 0.0
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var broadside_recoil: float = 20.0
 @export_range(0.0, 200.0, 1.0, "suffix:px/s") var hit_knockback: float = 40.0
 ## How long the sinking animation plays before the crab is removed.
@@ -33,6 +36,7 @@ signal sunk
 @export var sink_splash_scene: PackedScene
 
 var _sinking_time_left: float = -1.0  # below 0 while afloat
+var _is_at_anchor: bool = false
 
 @onready var _motor: ShipMotor = $ShipMotor
 @onready var _ai: BroadsideAI = $BroadsideAI
@@ -50,6 +54,7 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 
 
 func _ready() -> void:
+	_is_at_anchor = guard_distance > 0.0
 	# Call down: hand the components what they need.
 	_ai.course_finder = _course_finder
 	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
@@ -88,8 +93,10 @@ func _physics_process(delta: float) -> void:
 		_ai.neighbours = _find_neighbours()
 		# A captain who can't see the target has none: sails down, and wait.
 		var is_puzzled: bool = _has_lost_sight()
-		_ai.target = null if is_puzzled else target
-		_visuals.is_puzzled = is_puzzled
+		if _is_at_anchor and not is_puzzled and _is_target_close():
+			_weigh_anchor()
+		_ai.target = null if is_puzzled or _is_at_anchor else target
+		_visuals.is_puzzled = is_puzzled and not _is_at_anchor
 		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
 		_motor.throttle = _ai.throttle
 		_motor.steer = _ai.steer
@@ -99,7 +106,8 @@ func _physics_process(delta: float) -> void:
 			_left_battery.fire()
 		if _ai.wants_fire_right:
 			_right_battery.fire()
-	_motor.wind = wind.get_vector() if is_instance_valid(wind) else Vector2.ZERO
+	# An anchor holds against the wind.
+	_motor.wind = wind.get_vector() if is_instance_valid(wind) and not _is_at_anchor else Vector2.ZERO
 	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
@@ -122,6 +130,16 @@ func _has_lost_sight() -> bool:
 		return false
 	var ship: OldBarnacle = target as OldBarnacle
 	return ship != null and ship.is_in_smoke
+
+
+func _is_target_close() -> bool:
+	return is_instance_valid(target) and global_position.distance_to(target.global_position) < guard_distance
+
+
+# The guard has seen its target.
+func _weigh_anchor() -> void:
+	_is_at_anchor = false
+	_visuals.play_alarm()
 
 
 # Everything the lookout sees on the enemy layer (other crabs, barrels), except ourselves.
@@ -150,6 +168,8 @@ func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
 	if _health.is_dead():
 		return
 	_health.take_damage(damage)
+	if _is_at_anchor:
+		_weigh_anchor()
 	velocity += direction * hit_knockback
 	_hit_flash.flash()
 	_visuals.play_hit()

@@ -20,6 +20,7 @@ const MAST_X: float = 2.0
 const SAIL_HALF_WIDTH: float = 36.0
 const OUTLINE_WIDTH: float = 3.0
 const FLINCH_TIME: float = 0.45
+const ALARM_TIME: float = 1.2
 
 ## How fast the ship moves, from 0 (stopped) to 1 (top speed). Set by the ship.
 var speed_ratio: float = 0.0
@@ -43,6 +44,7 @@ var _time: float = 0.0
 var _paddle_phase: float = 0.0
 var _kick: Vector2 = Vector2.ZERO
 var _flinch_time_left: float = 0.0
+var _alarm_time_left: float = 0.0
 
 
 func _ready() -> void:
@@ -59,12 +61,18 @@ func play_hit() -> void:
 	_flinch_time_left = FLINCH_TIME
 
 
+## It has just seen its target: an exclamation mark for a moment.
+func play_alarm() -> void:
+	_alarm_time_left = ALARM_TIME
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_time += delta
 	_paddle_phase += lerpf(2.0, 9.0, speed_ratio) * delta
 	_flinch_time_left = maxf(_flinch_time_left - delta, 0.0)
+	_alarm_time_left = maxf(_alarm_time_left - delta, 0.0)
 	_kick = _kick.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))
 	queue_redraw()
 
@@ -89,7 +97,9 @@ func _draw() -> void:
 	if sink_progress > 0.0:
 		_draw_bubbles()
 	elif is_puzzled:
-		PuzzledArt.draw_question_mark(self, 75.0, _time)
+		MarkArt.draw_mark(self, "?", 75.0, _time)
+	elif _alarm_time_left > 0.0:
+		MarkArt.draw_mark(self, "!", 75.0, _time)
 
 
 func _draw_legs() -> void:

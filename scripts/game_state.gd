@@ -70,6 +70,11 @@ func is_rescued(id: StringName) -> bool:
 	return _rescued_ids.has(id)
 
 
+## How many have been brought home so far.
+func get_rescued_count() -> int:
+	return _rescued_ids.size()
+
+
 ## Someone was brought home and joins the crew for good. If there is an empty place on the ship,
 ## the new member takes it right away.
 func rescue(id: StringName) -> void:

@@ -7,6 +7,8 @@ extends Node
 ## - FIGHT: send in this wave's crabs, a few at a time, until all of them are sunk.
 ## - STOPPED: Old Barnacle has sunk; no more crabs.
 ##
+## It can also post guards somewhere. They don't belong to any wave.
+##
 ## It only reports what happens (signals); the main scene decides what that means for
 ## the HUD, the camera and Old Barnacle.
 
@@ -14,7 +16,7 @@ extends Node
 signal wave_started(number: int)
 ## The last crab of a wave was sunk.
 signal wave_cleared(number: int)
-## Any crab was sunk.
+## Any crab was sunk, a guard too.
 signal crab_sunk
 
 enum Phase { BREAK, FIGHT, STOPPED }
@@ -64,6 +66,10 @@ enum Phase { BREAK, FIGHT, STOPPED }
 ## Reloads never get shorter than this share of a normal crab's.
 @export_range(0.1, 1.0, 0.05) var min_reload_scale: float = 0.55
 
+@export_group("Guards")
+## A guard wakes up when its target comes closer than this.
+@export_range(0.0, 5000.0, 10.0, "suffix:px") var guard_distance: float = 700.0
+
 ## The current wave, or the last one during a break. 0 before the first.
 var wave: int = 0
 var phase: Phase = Phase.BREAK
@@ -102,6 +108,20 @@ func get_crab_count(number: int) -> int:
 	return first_wave_crabs + crabs_added_per_wave * (number - 1)
 
 
+## Posts crabs at anchor in a ring around `middle`, evenly spread.
+func post_guards(middle: Vector2, ring_radius: float, count: int) -> void:
+	var first_angle: float = randf() * TAU
+	for i: int in count:
+		var outward: float = first_angle + TAU * i / count
+		var crab: CrabShip = _make_crab()
+		crab.guard_distance = guard_distance
+		crab.position = middle + Vector2.from_angle(outward) * ring_radius
+		crab.rotation = outward + PI / 2.0  # side-on, with the cannons pointing out to sea
+		crab.sunk.connect(crab_sunk.emit)
+		enemy_parent.add_child(crab)
+		crab.reset_physics_interpolation()
+
+
 ## Stops sending crabs. Those still afloat lose their target, lower their sails and idle.
 func stop() -> void:
 	phase = Phase.STOPPED
@@ -123,13 +143,7 @@ func _spawn_crab() -> void:
 	_crabs_to_spawn -= 1
 	_crabs_afloat += 1
 	_next_spawn_in = spawn_interval
-	var crab: CrabShip = crab_scene.instantiate() as CrabShip
-	# Call down: hand the new crab everything it needs before it enters the scene.
-	crab.target = target
-	crab.wind = wind
-	crab.sea_current = sea_current
-	crab.projectile_parent = projectile_parent
-	crab.pickup_parent = pickup_parent
+	var crab: CrabShip = _make_crab()
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
 	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
@@ -140,6 +154,17 @@ func _spawn_crab() -> void:
 	crab.sunk.connect(_on_crab_sunk)
 	enemy_parent.add_child(crab)
 	crab.reset_physics_interpolation()
+
+
+# Call down: hands a new crab everything it needs before it enters the scene.
+func _make_crab() -> CrabShip:
+	var crab: CrabShip = crab_scene.instantiate() as CrabShip
+	crab.target = target
+	crab.wind = wind
+	crab.sea_current = sea_current
+	crab.projectile_parent = projectile_parent
+	crab.pickup_parent = pickup_parent
+	return crab
 
 
 # Picks the direction the next crab comes from. Turning by the "golden angle" (about 137.5°)

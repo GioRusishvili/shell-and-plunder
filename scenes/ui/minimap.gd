@@ -56,14 +56,16 @@ func _draw() -> void:
 	for island: Island in _islands:
 		if island.is_discovered:
 			_draw_island(island)
-		elif _get_symbol(island) == Landmark.Symbol.CASTAWAY:
-			_draw_symbol(Landmark.Symbol.CASTAWAY, _to_chart(island.position))
-		else:
+		elif _get_symbol(island) != Landmark.Symbol.CASTAWAY:
 			_draw_question_mark(_to_chart(island.position))
 	for crab_position: Vector2 in _crab_positions:
 		var at: Vector2 = _to_chart_inside(crab_position)
 		draw_circle(at, 4.5, Palette.CRAB_DARK, true, -1.0, true)
 		draw_circle(at, 3.0, Palette.CRAB, true, -1.0, true)
+	# The castaway comes after the crabs, or the guards would cover the mark.
+	for island: Island in _islands:
+		if _get_symbol(island) == Landmark.Symbol.CASTAWAY:
+			_draw_symbol(Landmark.Symbol.CASTAWAY, _to_chart(island.position))
 	_draw_ship(_to_chart_inside(_ship_position))
 
 

@@ -24,6 +24,12 @@ extends Node2D
 @export_group("Crew")
 ## Everyone who can be in the crew. Who really sails is chosen in the cove.
 @export var roster: CrewRoster
+## Crabs guarding the very first castaway.
+@export_range(0, 20, 1) var first_guards: int = 1
+## Extra guards for everyone rescued before.
+@export_range(0, 20, 1) var guards_added_per_rescue: int = 2
+## How far from the shore the guards lie at anchor.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var guards_from_shore: float = 170.0
 
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
@@ -113,7 +119,8 @@ func _ready() -> void:
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
 	if castaway != null:
-		_hud.announce("Smoke on the horizon!", "Someone is stranded: look for the ! on your map")
+		_post_guards()
+		_hud.announce("Smoke on the horizon!", "Crabs guard a stranded turtle: look for the ! on your map")
 
 
 # Every run, someone who isn't in the crew yet is stranded on an island. Null when nobody is
@@ -124,6 +131,14 @@ func _pick_castaway() -> CrewMember:
 		if not GameState.is_rescued(member.id):
 			missing.append(member)
 	return null if missing.is_empty() else missing.pick_random()
+
+
+# The more turtles got away, the better the crabs watch the next one.
+func _post_guards() -> void:
+	var island: Island = _archipelago.get_castaway_island()
+	if island != null:
+		var count: int = first_guards + guards_added_per_rescue * GameState.get_rescued_count()
+		_waves.post_guards(island.position, island.get_reach() + guards_from_shore, count)
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only

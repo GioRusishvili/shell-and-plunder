@@ -106,6 +106,14 @@ func get_islands() -> Array[Island]:
 	return _islands
 
 
+## The island with the castaway, or null when nobody is stranded.
+func get_castaway_island() -> Island:
+	for island: Island in _islands:
+		if island.landmark is Castaway:
+			return island
+	return null
+
+
 ## The island Old Barnacle is close enough to dock at, or null.
 func get_nearby_island() -> Island:
 	for island: Island in _islands:
