@@ -5,8 +5,9 @@ extends Node2D
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
-## play_recoil(), play_hit(), speed_ratio, local_wind, left_reload, right_reload and sink_progress and nothing
-## else, so real sprites can replace these shapes later without touching the ship's logic.
+## show_crew(), play_recoil(), play_hit(), play_cheer(), play_work(), speed_ratio, local_wind,
+## left_reload, right_reload and sink_progress and nothing else, so real sprites can replace these
+## shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -36,6 +37,8 @@ const DECK_RECT: Rect2 = Rect2(-50.0, -34.0, 98.0, 68.0)
 const DECK_CORNER_RADIUS: float = 18.0
 const CANNON_XS: Array[float] = [-26.0, 0.0, 26.0]
 const MAST_X: float = 8.0
+## Where the crew stands: two between the helm and the mast, and a guest beside the captain.
+const HAND_SPOTS: Array[Vector2] = [Vector2(-9.0, -15.0), Vector2(-9.0, 15.0), Vector2(-39.0, 22.0)]
 const YARD_HALF_LENGTH: float = 50.0
 const SAIL_HALF_WIDTH: float = 45.0
 ## How fast the sail animates between levels (full range per second).
@@ -65,6 +68,7 @@ var sink_progress: float = 0.0:
 		modulate = Color.WHITE.lerp(Color(0.45, 0.7, 0.95), p)
 		modulate.a = 1.0 - p * p
 
+var _hands: Array[DeckHand] = []
 var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by a broadside
 var _startled_time_left: float = 0.0  # > 0: eyes wide open after a hit
 
@@ -93,8 +97,30 @@ func _process(delta: float) -> void:
 	# Flippers paddle faster the faster the ship goes.
 	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
 	_update_blink(delta)
+	for hand: DeckHand in _hands:
+		hand.update(delta)
 	_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))  # spring back after a shot
 	queue_redraw()
+
+
+## Puts these turtles on deck instead of whoever was there. There is room for three.
+func show_crew(members: Array[CrewMember]) -> void:
+	_hands.clear()
+	for i: int in mini(members.size(), HAND_SPOTS.size()):
+		_hands.append(DeckHand.new(members[i], HAND_SPOTS[i]))
+
+
+## Good news: everyone on deck jumps for joy.
+func play_cheer() -> void:
+	for hand: DeckHand in _hands:
+		hand.set_mood(DeckHand.Mood.CHEERING)
+
+
+## One crew member gets busy, because the captain called.
+func play_work(member: CrewMember) -> void:
+	for hand: DeckHand in _hands:
+		if hand.member == member:
+			hand.set_mood(DeckHand.Mood.WORKING)
 
 
 ## Kicks the drawing sideways, away from a broadside on `side` (-1 left, +1 right).
@@ -102,9 +128,11 @@ func play_recoil(side: int) -> void:
 	_recoil = Vector2(0.0, -side * 6.0)
 
 
-## The sleepy turtle wakes up with a start: eyes wide open for a moment.
+## The sleepy turtle wakes up with a start: eyes wide open for a moment. The crew ducks.
 func play_hit() -> void:
 	_startled_time_left = STARTLED_DURATION
+	for hand: DeckHand in _hands:
+		hand.set_mood(DeckHand.Mood.DUCKING)
 
 
 func _update_blink(delta: float) -> void:
@@ -126,7 +154,8 @@ func _draw() -> void:
 	# The recoil kick and sinking (a slow spin as it shrinks) are drawn the same way.
 	var sink: float = sink_progress * sink_progress
 	var size: float = (1.0 + 0.012 * sin(_time * 2.0)) * lerpf(1.0, 0.5, sink)
-	draw_set_transform(_recoil, sink * 1.2, Vector2.ONE * size)
+	var ship: Transform2D = Transform2D(sink * 1.2, Vector2.ONE * size, 0.0, _recoil)
+	draw_set_transform_matrix(ship)
 	draw_colored_polygon(_ellipse_points(Vector2(4.0, 8.0), SHELL_RADII + Vector2(16.0, 14.0)), Palette.SHADOW)
 	_draw_flippers()
 	_draw_tail()
@@ -135,6 +164,8 @@ func _draw() -> void:
 	_draw_deck()
 	_draw_cannons()
 	_draw_helm_and_captain()
+	for hand: DeckHand in _hands:
+		hand.draw(self, ship)
 	_draw_mast_and_sail()
 	draw_set_transform(Vector2.ZERO)
 	if sink_progress > 0.0:

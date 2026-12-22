@@ -11,6 +11,10 @@ extends Resource
 ## What it does on board, e.g. "Gunner".
 @export var job: String = ""
 @export var portrait: Texture2D
+## The color of its hat, to tell the crew apart from above, on deck.
+@export var hat_color: Color = Color.WHITE
+## What it says when a wave is beaten.
+@export var cheer: String = ""
 
 @export_group("Ability")
 @export var ability_name: String = ""

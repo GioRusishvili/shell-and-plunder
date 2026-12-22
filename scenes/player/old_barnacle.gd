@@ -57,6 +57,7 @@ const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
 
 var _sink_age: float = 0.0
 var _crew: Array[CrewAbility] = []
+var _on_deck: Array[CrewMember] = []  # the crew and maybe a passenger
 
 @onready var _motor: ShipMotor = $ShipMotor
 @onready var _visuals: OldBarnacleVisuals = $Visuals
@@ -193,8 +194,20 @@ func take_aboard(member: CrewMember, action: StringName) -> void:
 	ability.member = member
 	ability.action = action
 	ability.ship = self
+	ability.used.connect(_visuals.play_work.bind(member))
 	add_child(ability)
 	_crew.append(ability)
+	_welcome(member)
+
+
+## Takes a castaway along. A passenger only stands on deck and has no key.
+func take_passenger(member: CrewMember) -> void:
+	_welcome(member)
+
+
+## Good news: the crew jumps for joy.
+func cheer() -> void:
+	_visuals.play_cheer()
 
 
 ## The abilities of everyone aboard.
@@ -223,6 +236,12 @@ func moor() -> void:
 func get_reload_progress(side: int) -> float:
 	var battery: CannonBattery = _left_battery if side < 0 else _right_battery
 	return battery.get_reload_progress()
+
+
+func _welcome(member: CrewMember) -> void:
+	_on_deck.append(member)
+	_visuals.show_crew(_on_deck)
+	_visuals.play_cheer()
 
 
 func _stop_crew() -> void:

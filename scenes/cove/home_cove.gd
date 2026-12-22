@@ -72,16 +72,22 @@ func _show_crew_board(on: bool) -> void:
 	_card_list.visible = not on
 
 
-# The badges beside the ship: who sails on the next run, and the key for each.
+# Who sails on the next run: on deck, and on the badges beside the ship with the key for each.
 func _show_crew() -> void:
+	var on_deck: Array[CrewMember] = []
 	for place: int in GameState.CREW_PLACES:
+		var member: CrewMember = roster.find(GameState.get_crew_id(place))
 		var badge: CrewBadge = _crew_row.get_child(place) as CrewBadge
-		badge.show_member(roster.find(GameState.get_crew_id(place)), OldBarnacle.CREW_ACTIONS[place])
+		badge.show_member(member, OldBarnacle.CREW_ACTIONS[place])
+		if member != null:
+			on_deck.append(member)
+	_barnacle.show_crew(on_deck)
 
 
 func _on_crew_changed() -> void:
 	_aboard_sound.play()
 	_show_crew()
+	_barnacle.play_cheer()
 
 
 func _on_buy_requested(upgrade: Upgrade) -> void:
