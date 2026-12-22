@@ -58,6 +58,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     map from the start. Crab ships lie at anchor around it and wake up when you come near, more of
     them for each turtle you have already rescued. Take the castaway aboard and sail home: if you sink
     or give up, the turtle is stranded again
+  - a **crab camp**, marked with a red **X** once you have found it. Here you go ashore yourself: Old Barnacle drops
+    anchor, and you walk over the gangplank as Captain Snap to fetch the treasure. Nothing happens at sea
+    meanwhile, but you can only land while no crab ships are after you. Cross the plank again to sail on
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -86,6 +89,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Hide in the shell | Space | A |
 | Dive (hold) | Shift | B |
 | Call a crew member | 1 / 2 | X / Y |
+| Walk (ashore) | W A S D or arrow keys | Left stick, D-pad |
 | Pause | Esc | Start |
 | Sound on / off | M | |
 | In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
@@ -120,12 +124,12 @@ godot -e --path .     # open the editor
   a harbour to sail home to
 - **v0.4 (done):** sound, and turtle crew members with abilities, rescued from the islands
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
-- **v0.6:** on-foot island raids
+- **v0.6 (in progress):** on-foot island raids. So far: going ashore at crab camps to fetch the treasure
 
 ## Project layout
 
 ```
-scenes/    one folder per feature: cove, player, crew, enemies, landmarks, projectiles, pickups, ui, world, effects
+scenes/    one folder per feature: cove, player, raid, crew, enemies, landmarks, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
 data/      what things cost and do, as resource files (upgrades/, crew/)
 assets/    sprites, audio, fonts (the sounds are made by tools/make_sounds.gd)
