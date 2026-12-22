@@ -22,7 +22,7 @@ func show_docking(island: Island) -> void:
 	if not zone.is_open:
 		_hint.text = island.landmark.get_hint()
 	else:
-		_hint.text = "Docking..." if is_docking else "Slow down to dock"
+		_hint.text = island.landmark.docking_hint if is_docking else island.landmark.dock_hint
 	_key.visible = zone.is_open and not is_docking
 	_bar.visible = zone.is_open
 	_bar.value = zone.progress

@@ -1,7 +1,7 @@
 class_name GameOverScreen
 extends CanvasLayer
-## Shown after Old Barnacle sinks: a summary of the run, the gold it added to the player's
-## treasure, and how to get back to the home cove.
+## Shown when a run is over, because Old Barnacle sank or came home: a summary of the run, the
+## gold it added to the player's treasure, and how to get back to the home cove.
 ## The game keeps running behind it (the sea still moves); it is not paused.
 
 ## The player pressed the go-home key: return to the cove.
@@ -13,6 +13,8 @@ signal go_home_requested
 @export_range(0.0, 10.0, 0.05, "suffix:s") var count_time: float = 1.0
 
 @onready var _screen: Control = $Screen
+@onready var _title: Label = %Title
+@onready var _subtitle: Label = %Subtitle
 @onready var _wave: Label = %WaveValue
 @onready var _ships: Label = %ShipsValue
 @onready var _time: Label = %TimeValue
@@ -28,7 +30,13 @@ func _ready() -> void:
 
 ## Fades in with the run's results. `treasure` is all the player's gold, with this run's
 ## `gold_earned` already in it.
-func open(wave: int, ships_sunk: int, seconds_afloat: float, gold_earned: int, treasure: int) -> void:
+func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, gold_earned: int, treasure: int) -> void:
+	if came_home:
+		_title.text = "Home safe!"
+		_subtitle.text = "Old Barnacle is back at the pier... and fell fast asleep."
+	else:
+		_title.text = "Shipwrecked!"
+		_subtitle.text = "Old Barnacle sank to the sea floor... and fell fast asleep."
 	_wave.text = str(wave)
 	_ships.text = str(ships_sunk)
 	_time.text = _format_time(seconds_afloat)

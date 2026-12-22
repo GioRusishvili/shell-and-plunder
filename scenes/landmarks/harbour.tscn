@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://b4w81mcxuk1v"]
+
+[ext_resource type="Script" uid="uid://ccogwcw2qta0m" path="res://scenes/landmarks/harbour.gd" id="1_harbour"]
+[ext_resource type="Script" uid="uid://bfojn8ihk6xn2" path="res://scenes/landmarks/harbour_visuals.gd" id="2_visuals"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pier"]
+resource_local_to_scene = true
+size = Vector2(108, 46)
+
+[node name="Harbour" type="Node2D"]
+script = ExtResource("1_harbour")
+clearing = 125.0
+dock_hint = "Slow down to go home"
+docking_hint = "Going home..."
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-130, -130, 420, 260)
+
+[node name="Pier" type="StaticBody2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="PierShape" type="CollisionShape2D" parent="Pier"]
+position = Vector2(184, 0)
+shape = SubResource("RectangleShape2D_pier")

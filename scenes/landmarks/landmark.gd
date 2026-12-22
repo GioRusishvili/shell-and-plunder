@@ -10,10 +10,14 @@ extends Node2D
 signal announced(title: String, detail: String)
 
 ## How the map shows it.
-enum Symbol { NONE, TREASURE, REPAIR, FORT }
+enum Symbol { NONE, TREASURE, REPAIR, FORT, HOME }
 
 ## Room it needs in the middle of the island, free of palms.
 @export_range(0.0, 1000.0, 5.0, "suffix:px") var clearing: float = 80.0
+## What the sign says when Old Barnacle could dock here.
+@export var dock_hint: String = "Slow down to dock"
+## What the sign says while Old Barnacle is docking.
+@export var docking_hint: String = "Docking..."
 
 ## Old Barnacle. Whoever makes the landmark hands these over before adding it.
 var player: OldBarnacle

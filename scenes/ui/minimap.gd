@@ -1,7 +1,7 @@
 @tool
 class_name Minimap
 extends Control
-## A round sea chart of the whole map: islands, crab ships, home and Old Barnacle.
+## A round sea chart of the whole map: islands, crab ships and Old Barnacle.
 ##
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
@@ -57,7 +57,6 @@ func _draw() -> void:
 			_draw_island(island)
 		else:
 			_draw_question_mark(_to_chart(island.position))
-	_draw_home(_to_chart(Vector2.ZERO))
 	for crab_position: Vector2 in _crab_positions:
 		var at: Vector2 = _to_chart_inside(crab_position)
 		draw_circle(at, 4.5, Palette.CRAB_DARK, true, -1.0, true)
@@ -87,6 +86,8 @@ func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
 		Landmark.Symbol.FORT:  # a red tower
 			draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), Palette.PIRATE_RED_DARK)
 			draw_rect(Rect2(at - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Palette.PIRATE_RED)
+		Landmark.Symbol.HOME:
+			_draw_home(at)
 
 
 # The island's own shoreline, shrunk. Every third point is plenty at this size.
@@ -106,7 +107,7 @@ func _draw_question_mark(at: Vector2) -> void:
 	draw_string(font, at + Vector2(-text_size.x * 0.5, text_size.y * 0.28), "?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Palette.WOOD_DARK)
 
 
-# A little pirate flag where the run began.
+# A little pirate flag for the harbour.
 func _draw_home(at: Vector2) -> void:
 	var top: Vector2 = at + Vector2(0.0, -13.0)
 	draw_colored_polygon(PackedVector2Array([top, top + Vector2(11.0, 4.0), top + Vector2(0.0, 8.0)]), Palette.PIRATE_RED)

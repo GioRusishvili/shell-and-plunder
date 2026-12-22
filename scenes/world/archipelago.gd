@@ -9,8 +9,10 @@ extends Node2D
 signal announced(title: String, detail: String)
 ## A crab fort has fallen.
 signal fort_destroyed
+## Old Barnacle has docked in the home harbour.
+signal came_home
 
-enum Kind { CHEST, SHIPWRIGHT, FORT }
+enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR }
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
@@ -23,6 +25,7 @@ enum Kind { CHEST, SHIPWRIGHT, FORT }
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var sight_distance: float = 600.0
 
 @export_group("Islands")
+## How many islands there are to find. The home harbour comes on top.
 @export_range(0, 100, 1) var island_count: int = 12
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var min_island_radius: float = 190.0
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var max_island_radius: float = 420.0
@@ -38,6 +41,7 @@ enum Kind { CHEST, SHIPWRIGHT, FORT }
 @export_range(0.0, 20000.0, 50.0, "suffix:px") var fort_distance: float = 2200.0
 ## Forts stand on islands of this size: small enough for their cannons to cover all shores.
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var fort_island_radius: float = 210.0
+@export_group("Treasure")
 ## Gold on an island right beside the start. Islands farther out hold more.
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
 ## Gold on an island at the edge of the map.
@@ -47,10 +51,18 @@ enum Kind { CHEST, SHIPWRIGHT, FORT }
 ## Where cannonballs and smoke go. Pick it in the Inspector.
 @export var projectile_parent: Node
 
+@export_group("Home harbour")
+@export var harbour_scene: PackedScene
+## Beside the start, the point (0, 0), with the pier pointing at the ship.
+@export var harbour_position: Vector2 = Vector2(-318.0, 0.0)
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var harbour_radius: float = 170.0
+## Coming home should be easy, so a ship can dock farther out than at other islands.
+@export_range(0.0, 1000.0, 5.0, "suffix:px") var harbour_dock_distance: float = 150.0
+
 @export_group("Open water")
 ## Open water between any two shores. An island that can't keep this distance is left out.
 @export_range(0.0, 3000.0, 10.0, "suffix:px") var min_channel: float = 500.0
-## Open water around the start, the point (0, 0).
+## Open water around the start, the point (0, 0). Only the harbour is closer.
 @export_range(0.0, 3000.0, 10.0, "suffix:px") var start_clearance: float = 800.0
 ## Open water between the islands and the edge of the map.
 @export_range(0.0, 3000.0, 10.0, "suffix:px") var edge_clearance: float = 400.0
@@ -64,6 +76,7 @@ var _islands: Array[Island] = []
 func generate(map_radius: float) -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
+	_add_harbour()
 	for i: int in island_count:
 		var kind: Kind = _pick_kind(i)
 		var island: Island = island_scene.instantiate() as Island
@@ -74,9 +87,7 @@ func generate(map_radius: float) -> void:
 		if _open_water_around(island.position, island.get_reach()) < min_channel:
 			island.free()  # never entered the scene tree, so no need to wait with queue_free()
 			continue
-		island.landmark = _make_landmark(kind, island.position.length() / map_radius)
-		add_child(island)
-		_islands.append(island)
+		_add_island(island, _make_landmark(kind, island.position.length() / map_radius))
 
 
 ## All islands of this map.
@@ -99,6 +110,23 @@ func _physics_process(_delta: float) -> void:
 		var to_shore: float = explorer.global_position.distance_to(island.position) - island.get_reach()
 		if to_shore < sight_distance:
 			island.is_discovered = true
+
+
+func _add_island(island: Island, landmark: Landmark) -> void:
+	island.landmark = landmark
+	add_child(island)
+	_islands.append(island)
+
+
+# Home looks the same on every map, so nothing about it is random.
+func _add_harbour() -> void:
+	var island: Island = island_scene.instantiate() as Island
+	island.radius = harbour_radius
+	island.roughness = 0.1
+	island.shape_seed = 1
+	island.dock_distance = harbour_dock_distance
+	island.position = harbour_position
+	_add_island(island, _make_landmark(Kind.HARBOUR, 0.0))
 
 
 # The first island, close to the start, always has a chest. Then come the special ones, while
@@ -124,6 +152,10 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			var fort: CrabFort = fort_scene.instantiate() as CrabFort
 			fort.destroyed.connect(fort_destroyed.emit)
 			landmark = fort
+		Kind.HARBOUR:
+			var harbour: Harbour = harbour_scene.instantiate() as Harbour
+			harbour.came_home.connect(came_home.emit)
+			landmark = harbour
 		_:
 			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
 			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
@@ -136,9 +168,10 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 
 
 # The first island lies just outside the clear water, more or less straight ahead of the ship,
-# which starts facing up. So there is always something to find.
+# which starts facing up. So there is always something to find. The harbour is on the left, so
+# it doesn't go as far to that side.
 func _first_spot(random: RandomNumberGenerator, island: Island) -> Vector2:
-	var direction: Vector2 = Vector2.UP.rotated(random.randf_range(-0.6, 0.6))
+	var direction: Vector2 = Vector2.UP.rotated(random.randf_range(-0.3, 0.6))
 	return direction * (start_clearance + island.get_reach())
 
 

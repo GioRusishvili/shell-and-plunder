@@ -2,8 +2,8 @@ extends Node2D
 ## The main scene's own script. It wires its children together: children report
 ## upward with signals, and this script listens and calls down into the others.
 ## It also runs the game: the Archipelago makes a new map, the WaveSpawner sends in crab
-## ships, Esc pauses, and when Old Barnacle sinks the game-over screen sums up the run. R
-## returns to the home cove from either screen.
+## ships and Esc pauses. A run ends when Old Barnacle sinks or docks in the home harbour; then
+## the game-over screen sums it up. R returns to the home cove from either screen.
 
 ## The scene to go back to when the run is over.
 @export_file("*.tscn") var home_scene: String = ""
@@ -38,6 +38,8 @@ extends Node2D
 @export_group("Game over")
 ## Seconds between Old Barnacle sinking and the game-over screen, to watch it go under.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var game_over_delay: float = 1.8
+## Seconds between docking in the harbour and the game-over screen.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var came_home_delay: float = 0.7
 ## Shake when Old Barnacle sinks.
 @export_range(0.0, 1.0, 0.05) var player_sunk_shake: float = 0.8
 
@@ -49,6 +51,7 @@ var gold: int = 0
 var time_afloat: float = 0.0
 
 var _game_over: bool = false
+var _came_home: bool = false
 
 @onready var _camera: GameCamera = $GameCamera
 @onready var _barnacle: OldBarnacle = $OldBarnacle
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_waves.crab_sunk.connect(_on_crab_sunk)
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_archipelago.announced.connect(_hud.announce)
+	_archipelago.came_home.connect(_on_came_home)
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
@@ -153,16 +157,28 @@ func _on_gold_collected(amount: int) -> void:
 
 
 func _on_player_died() -> void:
-	_game_over = true
 	_camera.add_trauma(player_sunk_shake)
+	_end_run(game_over_delay)
+
+
+func _on_came_home() -> void:
+	if _game_over:
+		return  # sank in the very moment of docking
+	_came_home = true
+	_barnacle.moor()
+	_end_run(came_home_delay)
+
+
+func _end_run(delay: float) -> void:
+	_game_over = true
 	_waves.stop()
 	# A one-off timer from the scene tree: no Timer node needed. `false` keeps it from
 	# running while the game is paused.
-	get_tree().create_timer(game_over_delay, false).timeout.connect(_show_game_over)
+	get_tree().create_timer(delay, false).timeout.connect(_show_game_over)
 
 
 func _show_game_over() -> void:
-	_game_over_screen.open(_waves.wave, ships_sunk, time_afloat, gold, GameState.gold)
+	_game_over_screen.open(_came_home, _waves.wave, ships_sunk, time_afloat, gold, GameState.gold)
 
 
 func _on_target_destroyed() -> void:

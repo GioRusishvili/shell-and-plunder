@@ -43,6 +43,8 @@ signal died
 var sail_level: int = 0
 ## True once health has run out: the controls stop working and the ship goes under.
 var is_sunk: bool = false
+## True once the ship lies safe in the harbour: the controls stop working and nothing can hurt it.
+var is_moored: bool = false
 
 var _sink_age: float = 0.0
 
@@ -78,7 +80,7 @@ func _ready() -> void:
 # Raising or lowering the sails is a one-off event, so it is handled here instead
 # of being checked every frame.
 func _unhandled_input(event: InputEvent) -> void:
-	if is_sunk:
+	if is_sunk or is_moored:
 		return
 	if event.is_action_pressed(&"sail_up"):
 		_change_sail_level(1)
@@ -89,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if is_sunk:
 		_sink(delta)
-	else:
+	elif not is_moored:
 		_read_controls()
 	_motor.wind = _wind_vector()
 	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
@@ -166,6 +168,17 @@ func add_cannon_damage(amount: int) -> void:
 ## Patches up the hull by `amount` health, up to the maximum.
 func repair(amount: int) -> void:
 	_health.heal(amount)
+
+
+## Ends the voyage in the harbour: sails down, helm loose, and out of harm's way.
+func moor() -> void:
+	is_moored = true
+	while sail_level > 0:
+		_change_sail_level(-1)
+	_motor.throttle = 0.0
+	_motor.steer = 0.0
+	_hurtbox.set_active(false)
+	_pickup_magnet.set_active(false)
 
 
 ## How loaded a broadside is (`side` -1 = left, 1 = right): 0 just fired, 1 ready.

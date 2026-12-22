@@ -100,4 +100,4 @@ func _show_wave_status() -> void:
 	if seconds_left > 0:
 		_wave_label.text = "Next wave in %d" % seconds_left
 	else:
-		_wave_label.text = "Wave %d" % waves.wave
+		_wave_label.text = "Wave %d" % waves.wave if waves.wave > 0 else ""

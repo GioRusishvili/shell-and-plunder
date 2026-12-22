@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://cqqforoarcm2o" path="res://scenes/landmarks/treasure_chest.tscn" id="19_chest"]
 [ext_resource type="PackedScene" uid="uid://bsb8n0tfdbxby" path="res://scenes/landmarks/shipwright.tscn" id="20_shipwright"]
 [ext_resource type="PackedScene" uid="uid://c0wy1ft65l7k0" path="res://scenes/landmarks/crab_fort.tscn" id="21_fort"]
+[ext_resource type="PackedScene" uid="uid://b4w81mcxuk1v" path="res://scenes/landmarks/harbour.tscn" id="22_harbour"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -46,6 +47,7 @@ shipwright_scene = ExtResource("20_shipwright")
 fort_scene = ExtResource("21_fort")
 pickup_parent = NodePath("../Pickups")
 projectile_parent = NodePath("../Projectiles")
+harbour_scene = ExtResource("22_harbour")
 
 [node name="Pickups" type="Node2D" parent="."]
 
@@ -58,13 +60,13 @@ projectile_parent = NodePath("../Projectiles")
 [node name="Targets" type="Node2D" parent="."]
 
 [node name="TargetBarrel" parent="Targets" instance=ExtResource("7_barrel")]
-position = Vector2(-360, -40)
+position = Vector2(360, -40)
 
 [node name="TargetBarrel2" parent="Targets" instance=ExtResource("7_barrel")]
-position = Vector2(380, -230)
+position = Vector2(-380, -420)
 
 [node name="TargetBarrel3" parent="Targets" instance=ExtResource("7_barrel")]
-position = Vector2(-220, -640)
+position = Vector2(220, -640)
 
 [node name="Enemies" type="Node2D" parent="."]
 
