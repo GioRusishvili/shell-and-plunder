@@ -13,6 +13,6 @@ portrait = ExtResource("2_portrait")
 hat_color = Color(1, 0.7882353, 0.23529412, 1)
 cheer = "Nothing I can't fix!"
 ability_name = "Quick repair"
-description = "Repairs 25 health bit by bit."
+description = "Repairs 20 health bit by bit."
 shout = "Good as new!"
 ability_scene = ExtResource("3_ability")
