@@ -40,15 +40,16 @@ enum Phase { CIRCLING, AIMING, LOCKED, STRIKING, CLIMBING, TUMBLING, DAZED, LEAV
 @export_range(0.0, 60.0, 0.1, "suffix:s") var max_circle_time: float = 5.0
 @export_range(0.05, 10.0, 0.05, "suffix:s") var aim_time: float = 1.0
 ## How long the mark stays in one place before the gull comes down. This decides how fair it is: a ship
-## needs about a second to turn away.
-@export_range(0.05, 10.0, 0.05, "suffix:s") var lock_time: float = 1.2
+## without better sails needs all of it to turn away.
+@export_range(0.05, 10.0, 0.05, "suffix:s") var lock_time: float = 1.4
 ## How long the way down takes.
 @export_range(0.05, 10.0, 0.05, "suffix:s") var strike_time: float = 0.5
 @export_range(0.05, 10.0, 0.05, "suffix:s") var climb_time: float = 1.0
 ## Whoever is this close to the middle of the mark gets hit.
 @export_range(1.0, 500.0, 1.0, "suffix:px") var strike_radius: float = 24.0
-## It never aims further ahead of the ship than this, or the mark would be off the screen.
-@export_range(0.0, 2000.0, 10.0, "suffix:px") var max_lead: float = 480.0
+## It never aims further up or down the screen than this, or the mark would be out of sight. So a fast ship
+## can outrun the gull that way. To the left and right, the screen is wide enough.
+@export_range(0.0, 2000.0, 10.0, "suffix:px") var max_lead: float = 520.0
 @export_range(0, 1000, 1) var damage: int = 15
 ## The physics layers of the hurtboxes it can hit.
 @export_flags_2d_physics var strike_mask: int = 1  # player
@@ -215,7 +216,12 @@ func _can_take_aim() -> bool:
 
 # Where the target will be when the beak arrives, if it simply sails on.
 func _predict_target() -> Vector2:
-	return target.global_position + (target.velocity * (lock_time + strike_time)).limit_length(max_lead)
+	return target.global_position + _keep_on_screen(target.velocity * (lock_time + strike_time))
+
+
+# Shortens the way ahead of the ship if it leads too far up or down.
+func _keep_on_screen(lead: Vector2) -> Vector2:
+	return lead * minf(1.0, max_lead / maxf(absf(lead.y), 1.0))
 
 
 # Around the target: sideways past it, and in or out when the distance isn't right.
@@ -277,7 +283,7 @@ func _find_landing() -> Vector2:
 	var to_starboard: Vector2 = Vector2.from_angle(target.rotation + PI / 2.0) * tumble_distance
 	var side: float = 1.0 if to_starboard.dot(_strike_from - target.global_position) >= 0.0 else -1.0
 	for lead: float in [tumble_time + landing_lead, tumble_time]:
-		var ship_then: Vector2 = target.global_position + (target.velocity * lead).limit_length(max_lead)
+		var ship_then: Vector2 = target.global_position + _keep_on_screen(target.velocity * lead)
 		for landing: Vector2 in [ship_then + to_starboard * side, ship_then - to_starboard * side]:
 			if OpenWater.is_at(self, landing, CLEARANCE):
 				return landing
