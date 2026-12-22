@@ -1924,3 +1924,59 @@ The first step of v0.5, which gives Old Barnacle two ways to defend itself and a
 - Why the ship's layer *and* its mask change.
 - Why going under is an event, but staying under is asked every frame.
 - What would happen without `_make_room()`.
+
+---
+
+## Step 31: the first seagull (2026-12-22)
+
+### What was built
+
+- **`Seagull`**: a pilot of the seagull air force, with goggles and a scarf. It circles out of reach, takes aim
+  and comes down beak first for 15 damage.
+- **`StrikeMark`**: shows on the water where it will strike. White means it is still taking aim, red means the spot is
+  fixed. When the ring has closed in, the gull is there.
+- **`SeagullFlock`**: sends one gull with every wave from the third on, and calls it off when the last crab is
+  sunk.
+- **Ways out**: turn away hard, dive, or hide in the shell. Misty's smoke stops it from taking aim.
+- **Two sounds**: a cry when it takes aim, and rushing air when it comes down.
+
+### Measured, not guessed
+
+At first the spot was fixed for only 0.7 seconds. Then a test sailed twelve times into each situation:
+
+| Reaction | Hit, fixed for 0.7 s | Hit, fixed for 1.2 s |
+|---|---|---|
+| sail straight on | 12 of 12 | 12 of 12 |
+| slow down | 12 of 12 | 12 of 12 |
+| turn away hard | 12 of 12 | 3 of 12 |
+| turn away hard, with sail upgrades | 12 of 12 | 0 of 12 |
+| dive or hide | 0 of 12 | 0 of 12 |
+
+The 0.7 column reacts after 0.25 seconds, the 1.2 column after 0.4, which is closer to a person. The mark also became
+smaller (radius 24 instead of 40). A heavy ship simply needs time to turn, and no amount of skill would have helped.
+
+### Concepts
+
+- **Pretended height.** The game is flat. The node is the gull's place on the *water*, where the shadow falls. The
+  bird is only drawn further up. Because the shadow moves separately from the bird, it looks like flying.
+- **Telegraphing.** An attack you can't see coming feels unfair, however weak it is. So the gull announces it:
+  a cry, a white mark, a red mark.
+- **Aiming ahead.** The mark isn't where the ship is, but where it *will be*:
+  `position + velocity * time`. That is also why turning helps: it makes the prediction wrong.
+- **Top Level.** A child normally moves along with its parent. With `top_level` on, the mark ignores its parent's
+  movement and stays where it is put.
+- **One function for changing phases.** Everything that happens when a phase begins is in `_enter()`: its time,
+  its sound, whether the mark shows. So no path into a phase can forget something.
+
+### Key files
+
+- `scenes/enemies/seagull.gd`: the phases, `_predict_target()`, `_strike()`
+- `scenes/enemies/seagull_visuals.gd`: the `up` line in `_draw()`
+- `scenes/enemies/strike_mark.gd`
+- `scenes/world/seagull_flock.gd`
+
+### Before moving on, make sure you understand
+
+- Where the gull's node really is while the bird is high up.
+- Why sailing straight on gets you hit, and turning doesn't.
+- What would happen to the mark without `top_level`.
