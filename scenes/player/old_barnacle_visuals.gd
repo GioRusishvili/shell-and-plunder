@@ -5,9 +5,9 @@ extends Node2D
 ## wooden pirate deck, a mast, a sail and cannons on its shell. It faces +X, like the ship.
 ##
 ## Only looks live here. The ship talks to this node through set_sail_level(),
-## show_crew(), play_recoil(), play_hit(), play_cheer(), play_work(), speed_ratio, local_wind,
-## left_reload, right_reload and sink_progress and nothing else, so real sprites can replace these
-## shapes later without touching the ship's logic.
+## show_crew(), play_recoil(), play_hit(), play_block(), play_cheer(), play_work(), speed_ratio,
+## local_wind, left_reload, right_reload, is_tucked and sink_progress and nothing else, so real
+## sprites can replace these shapes later without touching the ship's logic.
 ## (@tool makes Godot run this script in the editor too, so you can see the turtle there.)
 
 @export_group("Colors")
@@ -48,6 +48,10 @@ const SLEEPY_EYELID: float = 0.45
 const BLINK_DURATION: float = 0.15
 ## How long the turtle stays wide-eyed after being hit.
 const STARTLED_DURATION: float = 0.8
+## How fast head and flippers go into the shell and come out (all the way, per second).
+const TUCK_SPEED: float = 8.0
+## How long the spark stays where a cannonball bounced off.
+const SPARK_TIME: float = 0.3
 
 ## How fast the ship moves, from 0 (stopped) to 1 (top speed). Set by the ship.
 var speed_ratio: float = 0.0
@@ -58,6 +62,8 @@ var local_wind: Vector2 = Vector2.ZERO
 ## the cannon barrels slide back in while reloading and roll out when ready.
 var left_reload: float = 1.0
 var right_reload: float = 1.0
+## Whether head, flippers and tail are inside the shell. Set by the ship.
+var is_tucked: bool = false
 
 ## How far the ship has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
 var sink_progress: float = 0.0:
@@ -72,6 +78,9 @@ var _hands: Array[DeckHand] = []
 var _recoil: Vector2 = Vector2.ZERO  # how far the drawing is kicked sideways by a broadside
 var _startled_time_left: float = 0.0  # > 0: eyes wide open after a hit
 
+var _tuck_amount: float = 0.0  # 0 = everything out, 1 = everything in
+var _spark_spot: Vector2 = Vector2.ZERO
+var _spark_time_left: float = 0.0
 var _sail_amount: float = 0.5  # 0 = furled, 1 = full sail. 0.5 is what the editor shows.
 var _sail_target: float = 0.5
 var _paddle_phase: float = 0.0
@@ -94,10 +103,14 @@ func _process(delta: float) -> void:
 		return  # In the editor, stay still and only redraw when a color changes.
 	_time += delta
 	_sail_amount = move_toward(_sail_amount, _sail_target, SAIL_ANIM_SPEED * delta)
+	_tuck_amount = move_toward(_tuck_amount, 1.0 if is_tucked else 0.0, TUCK_SPEED * delta)
+	_spark_time_left = maxf(_spark_time_left - delta, 0.0)
 	# Flippers paddle faster the faster the ship goes.
 	_paddle_phase += lerpf(1.5, 7.0, speed_ratio) * delta
 	_update_blink(delta)
 	for hand: DeckHand in _hands:
+		if is_tucked:
+			hand.set_mood(DeckHand.Mood.DUCKING)
 		hand.update(delta)
 	_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))  # spring back after a shot
 	queue_redraw()
@@ -135,6 +148,14 @@ func play_hit() -> void:
 		hand.set_mood(DeckHand.Mood.DUCKING)
 
 
+## Something bounces off the shell: a knock, and a spark where it struck. `direction` is the way it
+## was travelling, in the ship's own space.
+func play_block(direction: Vector2) -> void:
+	_recoil = direction * 6.0
+	_spark_spot = -direction * SHELL_RADII
+	_spark_time_left = SPARK_TIME
+
+
 func _update_blink(delta: float) -> void:
 	_startled_time_left = maxf(_startled_time_left - delta, 0.0)
 	_blink_timer -= delta
@@ -167,6 +188,8 @@ func _draw() -> void:
 	for hand: DeckHand in _hands:
 		hand.draw(self, ship)
 	_draw_mast_and_sail()
+	if _spark_time_left > 0.0:
+		_draw_spark()
 	draw_set_transform(Vector2.ZERO)
 	if sink_progress > 0.0:
 		_draw_bubbles()
@@ -182,6 +205,18 @@ func _draw_bubbles() -> void:
 		draw_circle(at, 5.0 + 2.0 * sin(_time * 5.0 + i), Color(Palette.FOAM, 0.8))
 
 
+# A star that flares up, and a bright rim around the whole shell.
+func _draw_spark() -> void:
+	var strength: float = _spark_time_left / SPARK_TIME
+	var rim: PackedVector2Array = _ellipse_points(Vector2.ZERO, SHELL_RADII + Vector2.ONE * 3.0, 0.0, 48)
+	rim.append(rim[0])
+	draw_polyline(rim, Color(Palette.WHITE, 0.8 * strength), 5.0, true)
+	for i: int in 4:
+		var ray: Vector2 = Vector2.from_angle(i * PI / 4.0 + 0.3) * lerpf(34.0, 14.0, strength) * (1.0 if i % 2 == 0 else 0.6)
+		draw_line(_spark_spot - ray, _spark_spot + ray, Color(Palette.GOLD, strength), 4.0, true)
+	draw_circle(_spark_spot, 9.0 * strength, Color(Palette.WHITE, strength))
+
+
 func _draw_flippers() -> void:
 	var swing: float = sin(_paddle_phase) * lerpf(0.12, 0.5, speed_ratio)
 	for side: float in [-1.0, 1.0]:  # -1 = left (port), +1 = right (starboard)
@@ -191,22 +226,25 @@ func _draw_flippers() -> void:
 
 
 func _draw_flipper(pivot: Vector2, radii: Vector2, angle: float) -> void:
-	var center: Vector2 = pivot + Vector2.from_angle(angle) * radii.x * 0.7
+	# The shell is drawn later, so whatever is close enough to the middle disappears under it.
+	var center: Vector2 = pivot * lerpf(1.0, 0.25, _tuck_amount) + Vector2.from_angle(angle) * radii.x * 0.7
 	_draw_shape(_ellipse_points(center, radii, angle, 20), skin_color, OUTLINE)
 
 
 func _draw_tail() -> void:
 	var wag: float = sin(_paddle_phase * 0.5) * 4.0
-	_draw_shape(PackedVector2Array([Vector2(-70.0, -8.0), Vector2(-92.0, wag), Vector2(-70.0, 8.0)]), skin_color, OUTLINE)
+	var pulled_in: Vector2 = Vector2(30.0 * _tuck_amount, 0.0)
+	_draw_shape(PackedVector2Array([Vector2(-70.0, -8.0) + pulled_in, Vector2(-92.0, wag) + pulled_in, Vector2(-70.0, 8.0) + pulled_in]), skin_color, OUTLINE)
 
 
 func _draw_head() -> void:
-	_draw_disc(HEAD_CENTER, HEAD_RADIUS, skin_color, OUTLINE)
+	var center: Vector2 = HEAD_CENTER + Vector2(-40.0 * _tuck_amount, 0.0)
+	_draw_disc(center, HEAD_RADIUS, skin_color, OUTLINE)
 	# The face is seen from above, with "down" pointing forward: eyes, rosy cheeks, a little smile.
 	for side: float in [-1.0, 1.0]:
-		draw_colored_polygon(_ellipse_points(Vector2(95.0, 15.0 * side), Vector2(3.0, 5.0), 0.0, 12), Palette.BLUSH)
-		_draw_sleepy_eye(Vector2(88.0, 10.0 * side))
-	draw_arc(Vector2(96.0, 0.0), 6.0, -1.0, 1.0, 12, OUTLINE, 2.5, true)
+		draw_colored_polygon(_ellipse_points(center + Vector2(13.0, 15.0 * side), Vector2(3.0, 5.0), 0.0, 12), Palette.BLUSH)
+		_draw_sleepy_eye(center + Vector2(6.0, 10.0 * side))
+	draw_arc(center + Vector2(14.0, 0.0), 6.0, -1.0, 1.0, 12, OUTLINE, 2.5, true)
 
 
 func _draw_sleepy_eye(center: Vector2) -> void:

@@ -36,7 +36,27 @@ func _initialize() -> void:
 	_save("gust", _make_gust(), 0.7)
 	_save("puff", _make_puff(), 0.7)
 	_save("aboard", _make_aboard(), 0.6)
+	_save("tuck", _make_tuck(), 0.7)
+	_save("bounce", _make_bounce(), 0.8)
 	quit()
+
+
+# Everything goes in with a soft, hollow thump.
+func _make_tuck() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.3)
+	_mix(sound, _swell(_noise(0.16, 700.0, 1800.0, 10.0), 0.05), 0.0, 0.7)
+	_mix(sound, _tone(230.0, 95.0, 0.22, 16.0), 0.07, 1.0)
+	return sound
+
+
+# Bonk: an empty shell rings like a big coconut.
+func _make_bounce() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.45)
+	_mix(sound, _tone(430.0, 330.0, 0.4, 13.0), 0.0, 1.0)
+	_mix(sound, _tone(1010.0, 900.0, 0.25, 26.0), 0.0, 0.45)
+	_mix(sound, _tone(1720.0, 1650.0, 0.12, 45.0), 0.0, 0.25)
+	_mix(sound, _noise(0.05, 7000.0, 3000.0, 80.0), 0.0, 0.6)
+	return sound
 
 
 # A deep thump that drops in pitch, a blast of noise that gets duller, and a rumble after it.

@@ -4,13 +4,15 @@ extends CharacterBody2D
 ##
 ## This script only turns player input into orders and passes news along. The
 ## ShipMotor child does the sailing physics, the two CannonBattery children fire the
-## broadsides, Hurtbox and Health take the hits, PickupMagnet pulls in gold, and the
-## Visuals child does all the drawing.
+## broadsides, Hurtbox and Health take the hits, ShellTuck times the hiding, PickupMagnet pulls in
+## gold, and the Visuals child does all the drawing.
 
 ## Emitted when the sails are raised or lowered. Level 0 means the sails are furled.
 signal sail_level_changed(level: int, level_count: int)
 ## Emitted each time the ship takes damage.
 signal damaged(amount: int)
+## Emitted each time a cannonball bounces off the shell.
+signal blocked
 ## Emitted whenever the ship's health changes (for health bars).
 signal health_changed(current: int, maximum: int)
 ## Emitted each time a gold coin comes aboard.
@@ -66,10 +68,13 @@ var _on_deck: Array[CrewMember] = []  # the crew and maybe a passenger
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _shell_tuck: ShellTuck = $ShellTuck
 @onready var _pickup_magnet: PickupMagnet = $PickupMagnet
 @onready var _hull_shape: CollisionShape2D = $HullShape
 @onready var _sail_sound: EffectSound = $SailSound
 @onready var _coin_sound: CoinSound = $CoinSound
+@onready var _tuck_sound: EffectSound = $TuckSound
+@onready var _bounce_sound: EffectSound = $BounceSound
 
 
 func _ready() -> void:
@@ -82,6 +87,9 @@ func _ready() -> void:
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
 	_right_battery.fired.connect(_on_broadside_fired.bind(1))
 	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_hurtbox.blocked.connect(_on_hurtbox_blocked)
+	_shell_tuck.tucked_in.connect(_on_tuck_changed.bind(true))
+	_shell_tuck.came_out.connect(_on_tuck_changed.bind(false))
 	# A signal can be connected straight to another signal's emit(): when Health
 	# reports, the ship passes the same news on up to whoever listens to the ship.
 	_health.damaged.connect(damaged.emit)
@@ -100,6 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_sail_level(1)
 	elif event.is_action_pressed(&"sail_down"):
 		_change_sail_level(-1)
+	elif event.is_action_pressed(&"tuck"):
+		_shell_tuck.tuck()
 	for ability: CrewAbility in _crew:
 		if event.is_action_pressed(ability.action):
 			ability.use()
@@ -122,12 +132,15 @@ func _physics_process(delta: float) -> void:
 
 func _read_controls() -> void:
 	_motor.throttle = sail_throttles[sail_level]
+	_left_battery.carrier_velocity = velocity
+	_right_battery.carrier_velocity = velocity
+	if _shell_tuck.is_tucked():
+		_motor.steer = 0.0  # no flippers to steer with, and everybody on deck has ducked
+		return
 	# Steering is held down, so it is read every physics frame: -1 (left) to 1 (right).
 	# A gamepad stick gives values in between.
 	_motor.steer = Input.get_axis(&"steer_left", &"steer_right")
 	# Fire whenever a side is loaded while its button is held. Tapping works too.
-	_left_battery.carrier_velocity = velocity
-	_right_battery.carrier_velocity = velocity
 	if Input.is_action_pressed(&"fire_left"):
 		_left_battery.fire()
 	if Input.is_action_pressed(&"fire_right"):
@@ -210,6 +223,11 @@ func cheer() -> void:
 	_visuals.play_cheer()
 
 
+## The shell-tuck, e.g. for a display of when it is ready.
+func get_shell_tuck() -> ShellTuck:
+	return _shell_tuck
+
+
 ## The abilities of everyone aboard.
 func get_crew() -> Array[CrewAbility]:
 	return _crew
@@ -224,6 +242,7 @@ func repair(amount: int) -> void:
 func moor() -> void:
 	is_moored = true
 	_stop_crew()
+	_shell_tuck.stop()
 	while sail_level > 0:
 		_change_sail_level(-1)
 	_motor.throttle = 0.0
@@ -281,9 +300,24 @@ func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
 	_visuals.play_hit()
 
 
+# The cannonball does the bouncing. The ship only feels a knock.
+func _on_hurtbox_blocked(direction: Vector2) -> void:
+	_visuals.play_block(direction.rotated(-rotation))
+	_bounce_sound.play_varied()
+	blocked.emit()
+
+
+# `is_tucked` was bound in _ready: true when going in, false when coming out.
+func _on_tuck_changed(is_tucked: bool) -> void:
+	_hurtbox.is_armored = is_tucked
+	_visuals.is_tucked = is_tucked
+	_tuck_sound.play_varied(1.0 if is_tucked else 1.3)
+
+
 func _on_died() -> void:
 	is_sunk = true
 	_stop_crew()
+	_shell_tuck.stop()
 	# Physics settings can't change mid-hit, so these wait for the end of the frame.
 	_hull_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_active(false)

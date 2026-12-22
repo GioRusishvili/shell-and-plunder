@@ -12,10 +12,13 @@
 [ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="10_burst"]
 [ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="11_splash"]
 [ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="12_magnet"]
+[ext_resource type="Script" uid="uid://5hg5clwnwne5" path="res://scripts/components/shell_tuck.gd" id="13_tuck"]
+[ext_resource type="AudioStream" uid="uid://bcod1fnx4mblc" path="res://assets/audio/bounce.wav" id="s_bounce"]
 [ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="s_coin"]
 [ext_resource type="Script" uid="uid://cyylayolb3i1v" path="res://scripts/components/coin_sound.gd" id="s_coinscript"]
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
 [ext_resource type="AudioStream" uid="uid://dtyr7vgaxwtbv" path="res://assets/audio/sail.wav" id="s_sail"]
+[ext_resource type="AudioStream" uid="uid://br6ucwuwkms1d" path="res://assets/audio/tuck.wav" id="s_tuck"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
 radius = 56.0
@@ -79,6 +82,9 @@ shape = SubResource("CircleShape2D_reach")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("8_health")
 
+[node name="ShellTuck" type="Node" parent="."]
+script = ExtResource("13_tuck")
+
 [node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("9_flash")
 target = NodePath("../Visuals")
@@ -90,6 +96,23 @@ max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("s_effect")
 pitch_variation = 0.1
+
+[node name="TuckSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_tuck")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.05
+
+[node name="BounceSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_bounce")
+volume_db = -4.0
+max_distance = 1500.0
+max_polyphony = 3
+bus = &"Effects"
+script = ExtResource("s_effect")
+pitch_variation = 0.12
 
 [node name="CoinSound" type="AudioStreamPlayer" parent="."]
 volume_db = -8.0

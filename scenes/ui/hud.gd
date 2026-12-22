@@ -42,10 +42,16 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _passenger: HBoxContainer = $Passenger
 @onready var _passenger_face: TextureRect = $Passenger/Face
 @onready var _passenger_label: Label = $Passenger/WordsLabel
+@onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
 @onready var _wave_cleared_sound: AudioStreamPlayer = $WaveClearedSound
+
+
+func _ready() -> void:
+	if is_instance_valid(player):
+		player.get_shell_tuck().refused.connect(_tuck_badge.shake)
 
 
 func _process(delta: float) -> void:
@@ -55,6 +61,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		_left_gauge.show_reload(player.get_reload_progress(-1))
 		_right_gauge.show_reload(player.get_reload_progress(1))
+		_tuck_badge.show_progress(player.get_shell_tuck().get_progress())
 		_minimap.show_ships(player.global_position, player.rotation, _find_crabs())
 		# The canvas transform is what the camera does: it turns a spot in the world into one on
 		# the screen.

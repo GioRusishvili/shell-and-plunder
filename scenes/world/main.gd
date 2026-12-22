@@ -43,6 +43,8 @@ extends Node2D
 @export_group("Screen shake")
 ## Shake added each time Old Barnacle is hit (0 to 1; shakes add up).
 @export_range(0.0, 1.0, 0.05) var player_hit_shake: float = 0.45
+## How much the camera shakes when a cannonball bounces off the shell.
+@export_range(0.0, 1.0, 0.05) var player_blocked_shake: float = 0.15
 ## Shake added when a crab ship is sunk.
 @export_range(0.0, 1.0, 0.05) var crab_sunk_shake: float = 0.6
 ## Shake added when a crab fort falls.
@@ -115,6 +117,7 @@ func _ready() -> void:
 	_archipelago.announced.connect(_barnacle.cheer.unbind(2))
 	_archipelago.came_home.connect(_on_came_home)
 	_archipelago.castaway_came_aboard.connect(_on_castaway_came_aboard)
+	_barnacle.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
