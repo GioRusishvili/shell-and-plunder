@@ -41,6 +41,9 @@ sink_splash_scene = ExtResource("12_splash")
 [node name="Visuals" type="Node2D" parent="."]
 script = ExtResource("2_visuals")
 
+[node name="ScreenEnabler" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-130, -130, 260, 260)
+
 [node name="HullShape" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_hull")
 
