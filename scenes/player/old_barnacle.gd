@@ -203,6 +203,7 @@ func repair(amount: int) -> void:
 ## Ends the voyage in the harbour: sails down, helm loose, and out of harm's way.
 func moor() -> void:
 	is_moored = true
+	_stop_crew()
 	while sail_level > 0:
 		_change_sail_level(-1)
 	_motor.throttle = 0.0
@@ -215,6 +216,11 @@ func moor() -> void:
 func get_reload_progress(side: int) -> float:
 	var battery: CannonBattery = _left_battery if side < 0 else _right_battery
 	return battery.get_reload_progress()
+
+
+func _stop_crew() -> void:
+	for ability: CrewAbility in _crew:
+		ability.stop()
 
 
 func _wind_vector() -> Vector2:
@@ -248,6 +254,7 @@ func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:
 
 func _on_died() -> void:
 	is_sunk = true
+	_stop_crew()
 	# Physics settings can't change mid-hit, so these wait for the end of the frame.
 	_hull_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_active(false)

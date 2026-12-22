@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- shell behind the head -->
+  <ellipse cx="64" cy="98" rx="52" ry="34" fill="#3d9a45" stroke="#2f6b2a" stroke-width="5"/><path d="M40 78 L52 96 L40 116 M88 78 L76 96 L88 116 M52 96 H76" fill="none" stroke="#5cbf55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- head -->
+  <ellipse cx="64" cy="62" rx="42" ry="40" fill="#b5e07a" stroke="#2f6b2a" stroke-width="5"/>
+  <!-- a flat cap -->
+  <path d="M20 44 C18 14 98 6 106 40 L108 46 C80 34 48 36 20 46 Z" fill="#ffc93c" stroke="#b9771a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M20 46 C48 34 82 34 116 48 C112 56 100 52 90 49 C66 43 42 45 20 52 Z" fill="#b9771a"/>
+  <!-- a pencil behind the ear -->
+  <path d="M100 58 L122 28 L128 33 L107 63 Z" fill="#e8483f" stroke="#8a2420" stroke-width="3" stroke-linejoin="round"/>
+  <!-- friendly eyes behind round glasses -->
+  <circle cx="47" cy="64" r="13" fill="#ffffff" stroke="#8f5a2e" stroke-width="4.5"/>
+  <circle cx="81" cy="64" r="13" fill="#ffffff" stroke="#8f5a2e" stroke-width="4.5"/>
+  <path d="M60 63 H68" stroke="#8f5a2e" stroke-width="4.5"/>
+  <circle cx="49" cy="65" r="5" fill="#1d2b36"/><circle cx="79" cy="65" r="5" fill="#1d2b36"/>
+  <circle cx="51" cy="63" r="1.800" fill="#ffffff"/><circle cx="81" cy="63" r="1.800" fill="#ffffff"/>
+  <!-- a sticking plaster on the cheek -->
+  <g transform="rotate(-24 36 84)"><rect x="25" y="79" width="22" height="10" rx="5" fill="#fff4d6" stroke="#c98b4f" stroke-width="2.500"/><path d="M33 82 V86 M36 82 V86 M39 82 V86" stroke="#c98b4f" stroke-width="1.800"/></g>
+  <path d="M54 86 Q66 95 78 85" fill="none" stroke="#2f6b2a" stroke-width="4.500" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bvg014nr0867x"]
+
+[ext_resource type="Script" uid="uid://c512g8rlyy3ht" path="res://scenes/crew/quick_repair.gd" id="1_ability"]
+[ext_resource type="AudioStream" uid="uid://bih4slrvh8yik" path="res://assets/audio/repair.wav" id="2_sound"]
+[ext_resource type="Texture2D" uid="uid://b4vuernorcwy8" path="res://assets/sprites/effects/plus.svg" id="3_picture"]
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="QuickRepair" type="Node2D"]
+script = ExtResource("1_ability")
+cooldown = 45.0
+duration = 4.0
+
+[node name="Effect" type="CPUParticles2D" parent="."]
+emitting = false
+texture = ExtResource("3_picture")
+amount = 10
+lifetime = 1.1
+local_coords = true
+emission_shape = 1
+emission_sphere_radius = 65.0
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 45.0
+initial_velocity_max = 80.0
+scale_amount_min = 0.7
+scale_amount_max = 1.1
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_sound")
+volume_db = -4.0
+bus = &"Effects"

@@ -1,9 +1,10 @@
 class_name CrewAbility
-extends Node
+extends Node2D
 ## What a crew member does when the captain calls. After that it needs a while to get ready again.
 ##
 ## This is the base class. It takes care of the waiting; every ability overrides _act(), and
-## _is_useful() if there are moments when it would be wasted.
+## _is_useful() if there are moments when it would be wasted. It is a Node2D, so what an ability
+## shows (smoke, wind) goes along with the ship.
 
 ## The ability has just been used.
 signal used
@@ -36,6 +37,11 @@ func use() -> void:
 	_sound.play()
 	_act()
 	used.emit()
+
+
+## Ends whatever is still going on, e.g. when the ship sinks. Most abilities are over at once.
+func stop() -> void:
+	pass
 
 
 ## How far it is on the way to being ready: 0 just after use, 1 when it is.
