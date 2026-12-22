@@ -10,6 +10,11 @@ extends Area2D
 ## Emitted when something strikes this hurtbox. `direction` is the way the strike was
 ## travelling (length 1).
 signal hit(damage: int, direction: Vector2)
+## Emitted instead of `hit` when a strike glances off, because the hurtbox is armored.
+signal blocked(direction: Vector2)
+
+## While this is on, nothing gets through. The owner switches it.
+var is_armored: bool = false
 
 
 func _ready() -> void:
@@ -18,9 +23,14 @@ func _ready() -> void:
 	collision_mask = 0
 
 
-## Called by whatever struck this hurtbox (a cannonball, later maybe a ram or a claw).
-func take_hit(damage: int, direction: Vector2) -> void:
+## Called by whatever struck this hurtbox (a cannonball, later maybe a ram or a claw). Returns
+## whether the strike got through.
+func take_hit(damage: int, direction: Vector2) -> bool:
+	if is_armored:
+		blocked.emit(direction)
+		return false
 	hit.emit(damage, direction)
+	return true
 
 
 ## Turns the hurtbox on or off, e.g. off while its owner is sunk. Deferred, because

@@ -3,7 +3,9 @@ extends Area2D
 ## A cannonball skimming over the water. It flies in a straight line until it strikes
 ## a Hurtbox or an island, or until its flight time is up and it drops into the sea.
 ##
-## Either way it then becomes its own effect: the ball hides, a burst or a splash plays
+## An armored Hurtbox sends it back: it bounces off, hurts nobody any more and drops into the sea.
+##
+## In the end it becomes its own effect: the ball hides, a burst or a splash plays
 ## as its child, and the cannonball removes itself once that effect is gone.
 
 ## The splash shown when the ball drops into the sea.
@@ -13,6 +15,10 @@ extends Area2D
 ## What stops the ball without being hurt by it: islands. (Whom the ball can hurt is up to
 ## the CannonBattery that fires it.)
 @export_flags_2d_physics var blocked_by: int = 16  # world
+## Share of its speed the ball keeps when it bounces off a shell.
+@export_range(0.0, 1.0, 0.05) var bounce_speed: float = 0.6
+## How long a whole flight takes after a bounce. Off the top of a shell it is shorter.
+@export_range(0.05, 5.0, 0.05, "suffix:s") var bounce_time: float = 0.6
 
 ## Damage dealt on a hit.
 var damage: int = 10
@@ -59,7 +65,9 @@ func _on_area_entered(area: Area2D) -> void:
 	if _stopped or hurtbox == null:
 		return
 	var direction: Vector2 = velocity.normalized()
-	hurtbox.take_hit(damage, direction)
+	if not hurtbox.take_hit(damage, direction):
+		_bounce_off(hurtbox.global_position)
+		return
 	var burst: HitBurst = _make_effect(hit_effect_scene) as HitBurst
 	if burst != null:
 		burst.direction = direction
@@ -76,6 +84,20 @@ func _on_body_entered(body: Node2D) -> void:
 		burst.direction = -velocity.normalized()  # the sand sprays back at the shooter
 		burst.splinter_colors = PackedColorArray([Palette.SAND, Palette.SAND_WET, Palette.WHITE])
 	_stop_with(burst)
+
+
+# Bounces off something round with its middle at `middle`.
+func _bounce_off(middle: Vector2) -> void:
+	var outward: Vector2 = (global_position - middle).normalized()
+	if velocity.dot(outward) < 0.0:  # only if it isn't on its way out already
+		velocity = velocity.bounce(outward)
+	velocity *= bounce_speed
+	# From now on only land can stop it.
+	set_deferred(&"collision_mask", blocked_by)
+	# The arc goes on at the height the ball has now: as high on the way up as on the way down.
+	var progress: float = _age / flight_time
+	flight_time = bounce_time
+	_age = bounce_time * minf(progress, 1.0 - progress)
 
 
 func _make_effect(scene: PackedScene) -> Node2D:
