@@ -2162,3 +2162,59 @@ played well, and in 3 of 8 when it played carelessly. A beginner hardly notices 
 - Why a short dive was better than a long one, and what it costs now.
 - Why the gull needs the ship's turn rate, and not only its velocity.
 - Why "wave reached" is a slow way to compare two versions of the game.
+
+---
+
+## Step 35: going ashore (2026-12-23)
+
+### What was built
+
+- **Crab camps**, a new kind of island, two on every map. Dock at one, and Captain Snap walks over a gangplank to
+  the beach. From then on you play Snap: walk to the chest, gather the gold, cross the plank again and sail on.
+- **Captain Snap on foot**: walks in eight directions with the sailing keys, with stepping feet and soft footsteps.
+- **The sea stands still** during a raid. The ship lies at anchor where nothing can hurt it, and the next wave waits.
+  In return, nobody can land while crab ships are near.
+- **Palms** are drawn over Snap now, and turn see-through while Snap is under them.
+- A camp is a red **X** on the map once it is discovered. Its chest holds 40 to 55 gold, more than any other.
+- To dock a second time, a ship has to leave the island's dock zone first. Otherwise a ship at the beach would
+  send Snap ashore again and again.
+
+### Concepts
+
+- **Handing over control.** The ship and Snap never read the keys at the same time. While the ship `is_moored`, it ignores
+  them, and Snap only exists during a raid. Two nodes that both listen to W would both move.
+- **Who decides what.** The camp runs the raid, but knows nothing about waves, camera or HUD. It emits `raid_began` and
+  `raid_ended`, and `main.gd` does the rest. This is "call down, signal up" across the whole game.
+- **`Input.get_vector()`** turns four actions into one arrow that is never longer than 1. Adding up two directions by hand
+  gives an arrow of length 1.41 on the diagonal, so walking diagonally would be 41% faster.
+- **Two actions on one key.** W is both `sail_up` and `walk_up`. An action says what the player *means*, so each can get
+  another key later without touching the other.
+- **A line as a wall.** A `CollisionPolygon2D` with Build Mode *Segments* is only solid along its line. *Solids* would fill
+  the island, and Snap would stand inside a wall.
+- **New collision layers**: `on_foot` for whoever walks, `barrier` for what stops them. If Snap were on the layer `player`,
+  the dock zone would take Snap for a ship.
+- **Drawing order.** Nodes further down in the tree are drawn over those above. That is why the palms became a node of
+  their own, the last one of the island. `z_index` overrules this: Snap has 1 on the gangplank, to be seen over the ship.
+- **Camera zoom.** The camera follows whichever node is its `target`. For Snap it zooms from 0.85 to 1.5, a little
+  every frame, so your eyes can follow.
+
+### Checked
+
+- A raid from docking to sailing on: the shoreline held in all 16 directions, walking speed is 170 px/s straight and diagonally,
+  and pausing and giving up work ashore.
+- 300 random maps: two camps on each. On 180 of them, the plank was laid from 48 sides of each camp, and always ended on
+  dry sand.
+
+### Key files
+
+- `scenes/raid/captain_snap.gd`: `_walk()`, `cross()`
+- `scenes/landmarks/crab_camp.gd`: the phases, `visit()`, `_find_landing()`
+- `scenes/world/main.gd`: `_on_raid_began()`, `_on_raid_ended()`
+- `scenes/world/game_camera.gd`: `follow()`
+- `scenes/world/island_palms.gd`: the see-through palms
+
+### Before moving on, make sure you understand
+
+- What would happen if `_on_raid_ended()` forgot to call `cast_off()`.
+- Why Snap is on a layer of its own.
+- Why the camp emits a signal instead of moving the camera itself.
