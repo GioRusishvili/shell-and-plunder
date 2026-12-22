@@ -19,6 +19,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_output_path = args[1]
+	# A desktop can slow down a window that is covered by another one. So nothing is drawn to the
+	# window, and the one picture that counts is drawn at the end.
+	RenderingServer.render_loop_enabled = false
 	if args.size() >= 3:
 		_frames_left = maxi(args[2].to_int(), 1)
 	root.add_child(scene.instantiate())
@@ -29,6 +32,7 @@ func _process(_delta: float) -> bool:
 	_frames_left -= 1
 	if _frames_left > 0:
 		return false
+	RenderingServer.force_draw(false)
 	var err: Error = root.get_texture().get_image().save_png(_output_path)
 	if err != OK:
 		printerr("screenshot: could not save ", _output_path, ": ", error_string(err))
