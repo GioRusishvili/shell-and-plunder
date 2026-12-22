@@ -39,6 +39,8 @@ func _initialize() -> void:
 	_save("tuck", _make_tuck(), 0.7)
 	_save("bounce", _make_bounce(), 0.8)
 	_save("dive", _make_dive(), 0.7)
+	_save("gull_cry", _make_gull_cry(), 0.6)
+	_save("swoop", _make_swoop(), 0.6)
 	quit()
 
 
@@ -71,6 +73,22 @@ func _make_dive() -> PackedFloat32Array:
 		_mix(sound, _tone(pitch, pitch * 2.1, 0.08, 26.0), at, 0.45 * (1.0 - at * 0.6))
 		at += 0.06 + 0.014 * i
 	return sound
+
+
+# "Kyow! Kyow!" Each cry jumps up and slides down, and overtones make it shrill.
+func _make_gull_cry() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.85)
+	for at: float in [0.0, 0.34]:
+		for overtone: int in range(1, 5):
+			var volume: float = 1.0 / overtone
+			_mix(sound, _swell(_tone(850.0 * overtone, 1450.0 * overtone, 0.08, 1.0), 0.02), at, volume)
+			_mix(sound, _tone(1450.0 * overtone, 780.0 * overtone, 0.3, 7.0), at + 0.08, volume)
+	return _overdrive(sound, 1.3)
+
+
+# Air rushing past, louder and higher the closer it gets.
+func _make_swoop() -> PackedFloat32Array:
+	return _swell(_noise(0.6, 500.0, 4200.0, 1.0), 0.45)
 
 
 # A deep thump that drops in pitch, a blast of noise that gets duller, and a rumble after it.

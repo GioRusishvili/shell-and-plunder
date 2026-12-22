@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dv7mt46acy2oe"]
+
+[ext_resource type="Script" uid="uid://csxjv3wxno2ah" path="res://scenes/enemies/seagull.gd" id="1_gull"]
+[ext_resource type="Script" uid="uid://bmgio6c5mk66h" path="res://scenes/enemies/seagull_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://dq5iigj5wflcc" path="res://scenes/enemies/strike_mark.gd" id="3_mark"]
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="4_burst"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="5_splash"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+[ext_resource type="AudioStream" uid="uid://d1l402n353kr1" path="res://assets/audio/gull_cry.wav" id="7_cry"]
+[ext_resource type="AudioStream" uid="uid://b2t7r3p65oxui" path="res://assets/audio/swoop.wav" id="8_swoop"]
+
+[node name="Seagull" type="Node2D"]
+script = ExtResource("1_gull")
+hit_effect_scene = ExtResource("4_burst")
+splash_scene = ExtResource("5_splash")
+
+[node name="StrikeMark" type="Node2D" parent="."]
+visible = false
+top_level = true
+script = ExtResource("3_mark")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="ScreenEnabler" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-270, -270, 540, 540)
+
+[node name="CrySound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_cry")
+volume_db = -7.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+pitch_variation = 0.12
+
+[node name="SwoopSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("8_swoop")
+volume_db = -7.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+pitch_variation = 0.1
