@@ -1523,3 +1523,53 @@ at exit` and `resources still in use at exit`. It is harmless: the computer take
 - Which sounds have a place in the world, and which don't.
 - Why the cannon's sound is in the smoke and not in the ship.
 - What a bus is good for.
+
+---
+
+## Step 23: Boomer, the first crew member (2026-12-22)
+
+### What was built
+
+- **`CrewMember`** (`scripts/crew_member.gd`): a resource like `Upgrade`, one file per turtle in
+  `data/crew/`. It holds the name, the portrait, the shout and the ability's scene.
+- **`CrewAbility`** (`scripts/components/crew_ability.gd`): the base class of all abilities. It takes
+  care of the waiting time and refuses a call that would do nothing.
+- **`DoubleLoad`** (`scenes/crew/double_load.tscn`): Boomer's ability. Both broadsides are loaded again
+  at once, so you can fire, press **1** and fire again. After that Boomer needs 20 seconds.
+- **`CrewBadge`** and **`CrewShout`**: the face beside the cannons, and the shout above the ship.
+- For now Boomer is always aboard. `main.gd` has a `crew` list in the Inspector.
+
+### Concepts
+
+- **A scene inside a resource.** `boomer.tres` holds a `PackedScene`: the data says *which* behavior
+  belongs to Boomer, without knowing what it does. The ship makes the scene and calls `use()`.
+- **Template method.** `use()` in the base class is the same for everyone: check, start the clock, play
+  the sound, act, report. Only the step `_act()` is left empty for each ability to fill in. The
+  landmarks override whole answers; here only the middle of a fixed routine changes.
+- **Cooldown.** A number counts down in `_physics_process`. It stops while the game is paused, because
+  the ability stops too.
+- **Say no properly.** A call at the wrong moment does nothing, but the badge shakes. Without that, it
+  feels as if the key were broken.
+- **From the world to the screen.** The HUD ignores the camera. `get_canvas_transform()` is what the
+  camera does, so multiplying with it gives the ship's place on the screen for the shout.
+- **Old code meets new rules.** A volley takes 0.14 s to roll out, and nobody could fire again within
+  that time, so `fire()` could safely forget the rest of the last one. Boomer makes it possible, and
+  two cannonballs would have vanished.
+
+### Balance, by simulation
+
+Ten runs each, fighting only. With Boomer the bot got 0.6 to 0.7 waves further and brought in about 30%
+more gold. Cooldowns of 14 and 10 seconds hardly added more, so it stays at 20.
+
+### Key files
+
+- `scripts/components/crew_ability.gd`: `use()`
+- `scenes/crew/double_load.gd`: everything that is special about Boomer
+- `scenes/player/old_barnacle.gd`: `take_aboard()`, `CREW_ACTIONS`
+- `scripts/components/cannon_battery.gd`: `load_now()`, `fire()`
+
+### Before moving on, make sure you understand
+
+- What is in `boomer.tres`, and what is in `double_load.tscn`.
+- Which parts of `use()` every ability shares.
+- Why the badge shakes when both broadsides are already loaded.
