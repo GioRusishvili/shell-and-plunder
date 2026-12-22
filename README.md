@@ -21,6 +21,8 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
 
 ## How to play
 
+- The game opens in your **home cove**. Spend gold there on permanent upgrades, then press
+  **Set sail!** to start a run.
 - Raise the sails to pick up speed, and steer. Old Barnacle is big and heavy: it takes time
   to speed up, slow down and turn.
 - Cannons only fire **sideways**. Turn side-on to a target, then fire the left (Q) or right
@@ -35,7 +37,8 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
   quick: they blink and then sink after about 30 seconds.
 - Three floating **practice barrels** near the start are there to try your aim on.
 - When Old Barnacle sinks, a summary shows how the run went. All the gold you collected is
-  yours to keep: it is saved the moment it comes aboard.
+  yours to keep: it is saved the moment it comes aboard. Then it's back to the cove to
+  spend it.
 
 ## Controls
 
@@ -46,8 +49,9 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
 | Steer left / right | A / D or ← / → | Left stick, D-pad left/right |
 | Fire left broadside | Q | LB / LT |
 | Fire right broadside | E | RB / RT |
-| Restart (game over / pause screen) | R | Back / Select |
+| Return to the cove (pause screen / after sinking) | R | Back / Select |
 | Pause | Esc | Start |
+| In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
 Letter keys are bound by physical position, so they stay in the same place on any keyboard
 layout.
@@ -83,8 +87,9 @@ godot -e --path .     # open the editor
 ## Project layout
 
 ```
-scenes/    one folder per feature: player, enemies, projectiles, pickups, ui, world, effects
+scenes/    one folder per feature: cove, player, enemies, projectiles, pickups, ui, world, effects
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
+data/      what things cost and do, as resource files (upgrades/)
 assets/    sprites, audio, fonts
 tools/     editor/dev helpers, not part of the game
 docs/      devlog.md, the learning log for each development step

@@ -2,7 +2,11 @@ extends Node2D
 ## The main scene's own script. It wires its children together: children report
 ## upward with signals, and this script listens and calls down into the others.
 ## It also runs the game: the WaveSpawner sends in crab ships, Esc pauses, and when Old
-## Barnacle sinks the game-over screen sums up the run. R restarts from either screen.
+## Barnacle sinks the game-over screen sums up the run. R returns to the home cove from
+## either screen.
+
+## The scene to go back to when the run is over.
+@export_file("*.tscn") var home_scene: String = ""
 
 @export_group("Upgrades")
 ## The shop upgrade that adds health.
@@ -49,8 +53,8 @@ func _ready() -> void:
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
 	_pause_menu.resume_requested.connect(_resume)
-	_pause_menu.restart_requested.connect(_restart)
-	_game_over_screen.restart_requested.connect(_restart)
+	_pause_menu.go_home_requested.connect(_go_home)
+	_game_over_screen.go_home_requested.connect(_go_home)
 	# The signal's arguments (current, maximum) match show_health's, so it connects directly.
 	_barnacle.health_changed.connect(_hud.show_health)
 	_hud.show_health(_barnacle.get_health(), _barnacle.get_max_health())
@@ -91,11 +95,11 @@ func _resume() -> void:
 	get_tree().paused = false
 
 
-func _restart() -> void:
-	# Pausing belongs to the whole scene tree, not to this scene, so it would survive
-	# the reload: unpause first.
+func _go_home() -> void:
+	# Pausing belongs to the whole scene tree, not to this scene, so the cove would start
+	# frozen: unpause first.
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_file(home_scene)
 
 
 func _on_player_damaged(_amount: int) -> void:

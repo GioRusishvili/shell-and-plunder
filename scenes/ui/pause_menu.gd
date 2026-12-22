@@ -1,22 +1,22 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause screen: the game dimmed behind a panel with the controls, and how to
-## resume or restart.
+## resume or give up and sail home.
 ##
 ## Its Process Mode is Always, so it keeps working while the rest of the game is
 ## paused. It only reports what the player asked for; the main scene does the actual
-## pausing and restarting.
+## pausing and leaving.
 
 ## The player pressed the pause key again to carry on.
 signal resume_requested
-## The player pressed the restart key.
-signal restart_requested
+## The player pressed the go-home key: end the run and return to the cove.
+signal go_home_requested
 
 # `%Name` finds a node marked "Access as Unique Name" anywhere in this scene, so the
 # path doesn't break when the layout around it changes.
 @onready var _controls: GridContainer = %Controls
 @onready var _resume_key: Label = %ResumeKey
-@onready var _restart_key: Label = %RestartKey
+@onready var _go_home_key: Label = %GoHomeKey
 
 
 func _ready() -> void:
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_add_control_row([&"steer_left", &"steer_right"], "Steer")
 	_add_control_row([&"fire_left", &"fire_right"], "Fire the left / right broadside")
 	_resume_key.text = InputHints.key_name(&"pause")
-	_restart_key.text = InputHints.key_name(&"restart")
+	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
 func open() -> void:
@@ -42,9 +42,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()  # nobody else should react to this press
 		resume_requested.emit()
-	elif event.is_action_pressed(&"restart"):
+	elif event.is_action_pressed(&"go_home"):
 		get_viewport().set_input_as_handled()
-		restart_requested.emit()
+		go_home_requested.emit()
 
 
 # Adds one row to the controls table: the keys on a keycap, then what they do.

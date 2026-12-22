@@ -78,13 +78,13 @@ text = "Resume"
 custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
 
-[node name="RestartKey" type="Label" parent="Screen/Panel/Content/Hints"]
+[node name="GoHomeKey" type="Label" parent="Screen/Panel/Content/Hints"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"KeyCap"
 text = "R"
 horizontal_alignment = 1
 
-[node name="RestartText" type="Label" parent="Screen/Panel/Content/Hints"]
+[node name="GoHomeText" type="Label" parent="Screen/Panel/Content/Hints"]
 layout_mode = 2
-text = "Restart"
+text = "End the run, sail home"

@@ -1,11 +1,11 @@
 class_name GameOverScreen
 extends CanvasLayer
 ## Shown after Old Barnacle sinks: a summary of the run, the gold it added to the player's
-## treasure, and how to start again.
+## treasure, and how to get back to the home cove.
 ## The game keeps running behind it (the sea still moves); it is not paused.
 
-## The player pressed the restart key.
-signal restart_requested
+## The player pressed the go-home key: return to the cove.
+signal go_home_requested
 
 ## How long the screen takes to fade in.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var fade_time: float = 0.6
@@ -18,12 +18,12 @@ signal restart_requested
 @onready var _time: Label = %TimeValue
 @onready var _gold: Label = %GoldValue
 @onready var _treasure: GoldCounter = %Treasure
-@onready var _restart_key: Label = %RestartKey
+@onready var _go_home_key: Label = %GoHomeKey
 
 
 func _ready() -> void:
 	hide()
-	_restart_key.text = InputHints.key_name(&"restart")
+	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
 ## Fades in with the run's results. `treasure` is all the player's gold, with this run's
@@ -45,9 +45,9 @@ func open(wave: int, ships_sunk: int, seconds_afloat: float, gold_earned: int, t
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"restart"):
+	if visible and event.is_action_pressed(&"go_home"):
 		get_viewport().set_input_as_handled()
-		restart_requested.emit()
+		go_home_requested.emit()
 
 
 # 102.4 seconds -> "1:42"

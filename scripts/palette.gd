@@ -24,6 +24,11 @@ const CRAB_DARK := Color("b8422a")
 const NAVY := Color("3d5fc4")
 const NAVY_DARK := Color("27397a")
 
+# Island
+const SAND := Color("f9e2a6")
+const SAND_WET := Color("e6c486")
+const LEAF := Color("63c25c")
+
 # Ship parts
 const WOOD := Color("c98b4f")
 const WOOD_DARK := Color("8f5a2e")

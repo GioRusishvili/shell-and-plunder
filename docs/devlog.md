@@ -952,3 +952,63 @@ as 0. Saving takes about 0.1 ms.
 - Why the treasure survives `reload_current_scene()` but the run's gold doesn't.
 - The difference between `res://` and `user://`.
 - Why the save is written to a temporary file first.
+
+---
+
+## Step 13: The home cove and the first upgrade (2026-12-22)
+
+### What was built
+
+- **The home cove** (`scenes/cove/home_cove.tscn`): Old Barnacle moored at a pier, a shop panel
+  and a "Set sail!" button. The game now opens here.
+- **`Upgrade`** (`scripts/upgrade.gd`), a custom resource, and the first one:
+  `data/upgrades/hull.tres`. "Sturdier shell" has 5 levels of +20 health, for 40, 70, 110, 160
+  and 220 gold. These prices are a first guess; step 14 balances them.
+- **`GameState`** now also keeps the upgrade levels, and `buy_upgrade()` pays, raises the level
+  and saves.
+- **`main.gd`** gives the ship its extra health at the start of every run.
+- **`UpgradeCard`** and **`LevelPips`** for the shop, and button styles in the UI theme.
+- **R now means "go home"** on the pause and summary screens. The Input Map action was renamed
+  from `restart` to `go_home`.
+
+The whole loop works: sail → sink → summary → cove → upgrade → sail out stronger.
+
+### Concepts
+
+- **A custom `Resource`** is a bundle of data with its own Inspector. Nodes *do* things in a
+  scene; resources *describe* things in a file. `upgrade.gd` says what an upgrade consists of,
+  and every `.tres` file is one filled-in form.
+  - Changing a price means changing a number in the Inspector, not code. A fourth upgrade in the
+    shop will be a fourth file.
+- **Description and progress are separate.** The `.tres` says what level 3 costs. `GameState`
+  says you own 2 levels. The first is the same for every player, the second is yours.
+- **One slice from end to end.** This step built one upgrade completely, from the button to the
+  health bar, rather than four upgrades halfway. That shows early whether all the parts fit.
+- **Changing scenes**: `change_scene_to_file()` throws away the current scene and loads another.
+  Autoloads stay, so `GameState` is how the cove and the sea share what they know.
+- **`@export_file`** stores the *path* of a scene. The cove leads to the sea and the sea leads
+  to the cove. If each held the other as a `PackedScene`, loading one would need the other to be
+  loaded first, round and round.
+- **`Button`, `pressed` and focus.** One `pressed` signal covers a mouse click, Enter and a
+  gamepad's A. Without a mouse, one button always has the **focus** and the arrows move it.
+  `grab_focus()` picks the first one; without it, a keyboard player is stuck.
+- **A card reports, the shop decides.** `UpgradeCard` emits `buy_requested` and never touches the
+  gold. The cove asks `GameState`, which checks the price itself, so no button can cheat.
+- **Drawing the same shape many times.** The beach is one land shape drawn five times, each
+  shifted a little: two bands of shallow water, white foam, wet sand, dry sand.
+- **Reusing a `Visuals` node.** The moored turtle is only Old Barnacle's drawing script, with no
+  ship around it. That works because the art never depended on the ship's logic.
+
+### Key files
+
+- `scripts/upgrade.gd` and `data/upgrades/hull.tres`
+- `scripts/game_state.gd`: `can_buy()` and `buy_upgrade()`
+- `scenes/cove/home_cove.gd`: `_ready()`, `_refresh()`
+- `scenes/world/main.gd`: `_apply_upgrades()`, `_go_home()`
+
+### Before moving on, make sure you understand
+
+- The difference between a resource and a node.
+- What is stored in `hull.tres`, and what is stored in the save file.
+- Why the two scenes hold each other's path rather than a `PackedScene`.
+- Why `GameState` checks the price although the button is already disabled.
