@@ -1,8 +1,9 @@
 @tool
 class_name IslandVisuals
 extends Node2D
-## Draws an island seen from above: shallow water, foam washing up the beach, sand, grass and
-## palms. The island hands it the shoreline; everything else follows from that.
+## Draws the ground of an island seen from above: shallow water, foam washing up the beach, sand and
+## grass. The island hands it the shoreline; everything else follows from that. It also decides where the
+## palms grow, but IslandPalms draws them, because they are higher than what stands on the ground.
 
 ## How far the grass stays from the shore, as a share of the island's size.
 @export_range(0.0, 1.0, 0.01) var beach_width: float = 0.3
@@ -41,6 +42,11 @@ func show_island(shore: PackedVector2Array, art_seed: int, clearing: float) -> v
 	queue_redraw()
 
 
+## Where the palms grow.
+func get_palms() -> PackedVector2Array:
+	return _palms
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -77,8 +83,6 @@ func _draw() -> void:
 	for pebble: Vector2 in _pebbles:
 		draw_circle(pebble, 4.5, Palette.SAND_WET, true, -1.0, true)
 		draw_circle(pebble + Vector2(-1.0, -1.5), 2.0, Palette.WHITE, true, -1.0, true)
-	for i: int in _palms.size():
-		PalmArt.draw_palm(self, _palms[i], i, _time)
 
 
 # The shoreline moved outward by `distance` pixels (inward if negative).

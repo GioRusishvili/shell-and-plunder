@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cxlvnw0qcw0pn" path="res://scenes/world/island.gd" id="1_island"]
 [ext_resource type="Script" uid="uid://bu215wyq624mx" path="res://scenes/world/island_visuals.gd" id="2_visuals"]
 [ext_resource type="Script" uid="uid://d01t4ai5jj1ql" path="res://scripts/components/dock_zone.gd" id="3_dock"]
+[ext_resource type="Script" uid="uid://dwridfywebkqv" path="res://scenes/world/island_palms.gd" id="4_palms"]
 
 [node name="Island" type="StaticBody2D"]
 collision_layer = 16
@@ -21,3 +22,8 @@ collision_layer = 0
 script = ExtResource("3_dock")
 
 [node name="DockShape" type="CollisionPolygon2D" parent="DockZone"]
+
+[node name="Palms" type="Node2D" parent="."]
+script = ExtResource("4_palms")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Palms"]

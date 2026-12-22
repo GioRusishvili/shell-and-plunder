@@ -49,5 +49,10 @@ func get_hint() -> String:
 	return ""
 
 
+## Whoever is walking around on the island because of this landmark, or null.
+func get_visitor() -> Node2D:
+	return null
+
+
 func get_symbol() -> Symbol:
 	return Symbol.NONE

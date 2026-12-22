@@ -39,6 +39,7 @@ const WAVES: Array[int] = [2, 3, 4, 5, 7]
 
 @onready var _shore_shape: CollisionPolygon2D = $ShoreShape
 @onready var _visuals: IslandVisuals = $Visuals
+@onready var _palms: IslandPalms = $Palms
 @onready var _dock_zone: DockZone = $DockZone
 @onready var _dock_shape: CollisionPolygon2D = $DockZone/DockShape
 
@@ -48,14 +49,17 @@ func _ready() -> void:
 	if landmark == null:
 		return
 	add_child(landmark)
+	move_child(_palms, -1)  # last again, so the palms are drawn over the landmark
 	landmark.settle(get_shore())
 	_dock_zone.docked.connect(landmark.visit)
 
 
 # Whether docking makes sense can change at any moment, so it is asked every frame.
 func _physics_process(_delta: float) -> void:
-	if not Engine.is_editor_hint():
-		_dock_zone.is_open = landmark != null and landmark.can_visit()
+	if Engine.is_editor_hint() or landmark == null:
+		return
+	_dock_zone.is_open = landmark.can_visit()
+	_palms.visitor = landmark.get_visitor()
 
 
 ## The farthest the shore can be from the middle.
@@ -80,6 +84,7 @@ func _rebuild() -> void:
 	var shore: PackedVector2Array = _make_shore()
 	_shore_shape.polygon = shore
 	_visuals.show_island(shore, shape_seed, landmark.clearing if landmark != null else 0.0)
+	_palms.show_palms(_visuals.get_palms())
 	var dock_outline: PackedVector2Array = PackedVector2Array()
 	for point: Vector2 in shore:
 		dock_outline.append(point + point.normalized() * dock_distance)
