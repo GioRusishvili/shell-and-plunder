@@ -21,13 +21,13 @@ extends CanvasLayer
 ## The islands, for the hint beside one where the ship can dock. Pick it in the Inspector.
 @export var archipelago: Archipelago
 ## The badge shown for each crew member.
-@export var crew_badge_scene: PackedScene
+@export var badge_scene: PackedScene
 
 ## How far above the middle of the ship the crew's shouts appear, in pixels on the screen.
 const SHOUT_HEIGHT: float = 95.0
 
 var _crew: Array[CrewAbility] = []
-var _crew_badges: Array[CrewBadge] = []
+var _crew_badges: Array[AbilityBadge] = []
 
 @onready var _health_bar: HealthBar = $HealthBar
 @onready var _ships_sunk_label: Label = $ShipsSunkLabel
@@ -89,7 +89,7 @@ func show_passenger(member: CrewMember) -> void:
 func show_crew(crew: Array[CrewAbility]) -> void:
 	_crew = crew
 	for i: int in crew.size():
-		var badge: CrewBadge = crew_badge_scene.instantiate() as CrewBadge
+		var badge: AbilityBadge = badge_scene.instantiate() as AbilityBadge
 		_crew_row.add_child(badge)
 		badge.show_member(crew[i].member, crew[i].action)
 		_crew_badges.append(badge)

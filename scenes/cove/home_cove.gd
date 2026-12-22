@@ -77,7 +77,7 @@ func _show_crew() -> void:
 	var on_deck: Array[CrewMember] = []
 	for place: int in GameState.CREW_PLACES:
 		var member: CrewMember = roster.find(GameState.get_crew_id(place))
-		var badge: CrewBadge = _crew_row.get_child(place) as CrewBadge
+		var badge: AbilityBadge = _crew_row.get_child(place) as AbilityBadge
 		badge.show_member(member, OldBarnacle.CREW_ACTIONS[place])
 		if member != null:
 			on_deck.append(member)

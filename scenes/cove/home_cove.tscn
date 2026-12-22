@@ -12,7 +12,7 @@
 [ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="10_sails"]
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
-[ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/crew_badge.tscn" id="c_badge"]
+[ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="Script" uid="uid://pjgc5gn3efdx" path="res://scenes/cove/crew_board.gd" id="c_board"]
 [ext_resource type="PackedScene" uid="uid://x7q7obqng28g" path="res://scenes/ui/crew_card.tscn" id="c_card"]
 [ext_resource type="Resource" uid="uid://cbwhqhg186nq3" path="res://data/crew/roster.tres" id="c_roster"]

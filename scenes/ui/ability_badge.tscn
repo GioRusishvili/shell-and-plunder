@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cx7bb1yha0jn8"]
 
-[ext_resource type="Script" uid="uid://durn51dmtdlm3" path="res://scenes/ui/crew_badge.gd" id="1_badge"]
+[ext_resource type="Script" uid="uid://durn51dmtdlm3" path="res://scenes/ui/ability_badge.gd" id="1_badge"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 
-[node name="CrewBadge" type="Control"]
+[node name="AbilityBadge" type="Control"]
 custom_minimum_size = Vector2(76, 104)
 layout_mode = 3
 anchors_preset = 0
