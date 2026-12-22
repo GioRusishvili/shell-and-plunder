@@ -2,7 +2,7 @@ extends Node2D
 ## The main scene's own script. It wires its children together: children report
 ## upward with signals, and this script listens and calls down into the others.
 ## It also runs the game: the WaveSpawner sends in crab ships, Esc pauses, and when Old
-## Barnacle sinks the game-over screen shows the score. R restarts from either screen.
+## Barnacle sinks the game-over screen sums up the run. R restarts from either screen.
 
 @export_group("Waves")
 ## Health Old Barnacle gets back each time a wave is cleared.
@@ -123,7 +123,7 @@ func _on_player_died() -> void:
 
 
 func _show_game_over() -> void:
-	_game_over_screen.open(ships_sunk, time_afloat)
+	_game_over_screen.open(_waves.wave, ships_sunk, time_afloat, gold, GameState.gold)
 
 
 func _on_target_destroyed() -> void:

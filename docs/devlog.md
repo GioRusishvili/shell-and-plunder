@@ -891,3 +891,64 @@ At 170 px you always get something, and going after the rest is worth the detour
 - Why the coins are scattered with `call_deferred()`.
 - What would go wrong without `is_claimed()`.
 - Why the coin speeds up as it flies.
+
+---
+
+## Step 12: Saving and the run summary (2026-12-22)
+
+### What was built
+
+- **`GameState`** (`scripts/game_state.gd`), the project's first **autoload**: the player's
+  treasure, which survives restarts and closing the game.
+- **`SaveData`** (`scripts/save_data.gd`): static helpers that read and write `user://save.cfg`.
+- **Gold is saved the moment a coin comes aboard**, not at the end of the run. The plan was to
+  save when a run ends, but a run can end in many ways: sinking, restarting, closing the window,
+  Stop in the editor, a crash. Saving right away covers them all with one line.
+- **The game-over screen is now a run summary**: wave reached, ships sunk, time afloat, gold
+  plundered, and the treasure counting up.
+
+Tested in separate launches: gold survives the game being killed mid-run. A damaged save is
+copied to `save_broken.cfg` instead of being lost, and nonsense values ("lots", -50) count
+as 0. Saving takes about 0.1 ms.
+
+### Concepts
+
+- **An autoload** is a node Godot creates once at launch, before the first scene, and keeps when
+  scenes change or reload. Scripts reach it by name: `GameState.gold`.
+  - It suits things that are truly global and outlive a scene. Overused, it lets anything
+    change anything, which makes bugs hard to trace. So the run's score stays in `main.gd` and
+    the wind stays a node in the sea.
+  - The script has no `class_name`: the autoload's name would clash with it.
+- **`user://`** is the game's own folder for saves and settings. `res://` is the project, and
+  it is read-only in an exported game. On Linux, `user://` is
+  `~/.local/share/godot/app_userdata/Shell & Plunder/`. In the editor: Project → Open User Data
+  Folder.
+- **`ConfigFile`** reads and writes a small text file of sections and keys.
+  - `get_value("treasure", "gold", 0)` returns 0 when the key is missing, so a save from an
+    older version still loads after new things are added.
+  - JSON would work too, but it turns every number into a float.
+- **Write, then rename.** Writing straight over the save could leave half a file if the power
+  goes out. A new file is written next to it and then renamed over it, so there is always one
+  complete save.
+- **Don't trust a file.** Anyone can edit it. `_load()` checks the type and the range before
+  using a value. That's what `is int` and `maxi(..., 0)` are for.
+- **`Variant`** is the type that can hold anything. A value from a file has to start as one,
+  because nobody knows yet what is in it.
+- **`tween_method()`** calls a function with every value between two numbers. That's how the
+  treasure counts up.
+- **`GridContainer`** lays its children out in rows with a fixed number of columns: a label, its
+  value, the next label, its value.
+
+### Key files
+
+- `scripts/game_state.gd`: `add_gold()`, `_load()`, `_save()`
+- `scripts/save_data.gd`: `read()` and `write()`
+- `scenes/world/main.gd`: `_on_gold_collected()`, the two different golds
+- `scenes/ui/game_over_screen.gd`: `open()`
+
+### Before moving on, make sure you understand
+
+- The difference between `gold` in `main.gd` and `GameState.gold`.
+- Why the treasure survives `reload_current_scene()` but the run's gold doesn't.
+- The difference between `res://` and `user://`.
+- Why the save is written to a temporary file first.

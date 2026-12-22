@@ -1,6 +1,7 @@
 class_name GameOverScreen
 extends CanvasLayer
-## Shown after Old Barnacle sinks: the run's results and how to start again.
+## Shown after Old Barnacle sinks: a summary of the run, the gold it added to the player's
+## treasure, and how to start again.
 ## The game keeps running behind it (the sea still moves); it is not paused.
 
 ## The player pressed the restart key.
@@ -8,9 +9,15 @@ signal restart_requested
 
 ## How long the screen takes to fade in.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var fade_time: float = 0.6
+## How long the treasure takes to count up by the gold this run brought in.
+@export_range(0.0, 10.0, 0.05, "suffix:s") var count_time: float = 1.0
 
 @onready var _screen: Control = $Screen
-@onready var _stats: Label = %Stats
+@onready var _wave: Label = %WaveValue
+@onready var _ships: Label = %ShipsValue
+@onready var _time: Label = %TimeValue
+@onready var _gold: Label = %GoldValue
+@onready var _treasure: GoldCounter = %Treasure
 @onready var _restart_key: Label = %RestartKey
 
 
@@ -19,13 +26,22 @@ func _ready() -> void:
 	_restart_key.text = InputHints.key_name(&"restart")
 
 
-## Fades in, showing how many ships were sunk and how long the run lasted.
-func open(ships_sunk: int, seconds_afloat: float) -> void:
-	_stats.text = "Ships sunk: %d\nTime afloat: %s" % [ships_sunk, _format_time(seconds_afloat)]
+## Fades in with the run's results. `treasure` is all the player's gold, with this run's
+## `gold_earned` already in it.
+func open(wave: int, ships_sunk: int, seconds_afloat: float, gold_earned: int, treasure: int) -> void:
+	_wave.text = str(wave)
+	_ships.text = str(ships_sunk)
+	_time.text = _format_time(seconds_afloat)
+	_gold.text = "+%d" % gold_earned
+	_treasure.show_gold(treasure - gold_earned)
 	show()
 	_screen.modulate.a = 0.0
 	# A Tween changes a property smoothly over time: here from see-through to solid.
-	create_tween().tween_property(_screen, ^"modulate:a", 1.0, fade_time)
+	var tween: Tween = create_tween()
+	tween.tween_property(_screen, ^"modulate:a", 1.0, fade_time)
+	if gold_earned > 0:
+		# tween_method() calls a function with every value on the way, so the number counts up.
+		tween.tween_method(_treasure.show_gold, treasure - gold_earned, treasure, count_time)
 
 
 func _unhandled_input(event: InputEvent) -> void:

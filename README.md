@@ -34,7 +34,8 @@ before Old Barnacle goes under. See the [devlog](docs/devlog.md) for how each st
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
   quick: they blink and then sink after about 30 seconds.
 - Three floating **practice barrels** near the start are there to try your aim on.
-- Your score is the number of ships sunk before Old Barnacle sinks.
+- When Old Barnacle sinks, a summary shows how the run went. All the gold you collected is
+  yours to keep: it is saved the moment it comes aboard.
 
 ## Controls
 

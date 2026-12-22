@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://3loc15tmsuhr" path="res://scenes/ui/game_over_screen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="3_gold"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 layer = 10
@@ -50,13 +51,82 @@ layout_mode = 2
 text = "Old Barnacle sank to the sea floor... and fell fast asleep."
 horizontal_alignment = 1
 
-[node name="Stats" type="Label" parent="Screen/Panel/Content"]
+[node name="Results" type="GridContainer" parent="Screen/Panel/Content"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="WaveLabel" type="Label" parent="Screen/Panel/Content/Results"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Wave reached"
+
+[node name="WaveValue" type="Label" parent="Screen/Panel/Content/Results"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "Ships sunk: 0
-Time afloat: 0:00"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "1"
+horizontal_alignment = 2
+
+[node name="ShipsLabel" type="Label" parent="Screen/Panel/Content/Results"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ships sunk"
+
+[node name="ShipsValue" type="Label" parent="Screen/Panel/Content/Results"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "0"
+horizontal_alignment = 2
+
+[node name="TimeLabel" type="Label" parent="Screen/Panel/Content/Results"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Time afloat"
+
+[node name="TimeValue" type="Label" parent="Screen/Panel/Content/Results"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "0:00"
+horizontal_alignment = 2
+
+[node name="GoldLabel" type="Label" parent="Screen/Panel/Content/Results"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Gold plundered"
+
+[node name="GoldValue" type="Label" parent="Screen/Panel/Content/Results"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "+0"
+horizontal_alignment = 2
+
+[node name="Divider" type="HSeparator" parent="Screen/Panel/Content"]
+layout_mode = 2
+
+[node name="TreasureRow" type="HBoxContainer" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TreasureLabel" type="Label" parent="Screen/Panel/Content/TreasureRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Your treasure"
+
+[node name="Treasure" parent="Screen/Panel/Content/TreasureRow" instance=ExtResource("3_gold")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Hints" type="HBoxContainer" parent="Screen/Panel/Content"]
 layout_mode = 2
