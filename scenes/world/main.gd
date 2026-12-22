@@ -109,6 +109,7 @@ func _on_crab_sunk() -> void:
 
 func _on_gold_collected(amount: int) -> void:
 	gold += amount
+	GameState.add_gold(amount)  # and into the treasure, which outlives this run
 	_hud.show_gold(gold)
 
 
