@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" uid="uid://b4w81mcxuk1v" path="res://scenes/landmarks/harbour.tscn" id="22_harbour"]
 [ext_resource type="Resource" uid="uid://cbwhqhg186nq3" path="res://data/crew/roster.tres" id="23_roster"]
 [ext_resource type="PackedScene" uid="uid://bjngmq5ragyv0" path="res://scenes/landmarks/castaway.tscn" id="26_castaway"]
+[ext_resource type="Script" uid="uid://cestsh7spt8rj" path="res://scenes/world/seagull_flock.gd" id="27_flock"]
+[ext_resource type="PackedScene" uid="uid://dv7mt46acy2oe" path="res://scenes/enemies/seagull.tscn" id="28_gull"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -75,6 +77,12 @@ position = Vector2(220, -640)
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Projectiles" type="Node2D" parent="."]
+
+[node name="SeagullFlock" type="Node2D" parent="." node_paths=PackedStringArray("target", "effect_parent")]
+script = ExtResource("27_flock")
+gull_scene = ExtResource("28_gull")
+target = NodePath("../OldBarnacle")
+effect_parent = NodePath("../Projectiles")
 
 [node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "sea_current", "enemy_parent", "projectile_parent", "pickup_parent")]
 script = ExtResource("11_waves")

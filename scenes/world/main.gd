@@ -81,6 +81,7 @@ var _gold_banked: int = 0
 @onready var _archipelago: Archipelago = $Archipelago
 @onready var _targets: Node2D = $Targets
 @onready var _waves: WaveSpawner = $WaveSpawner
+@onready var _flock: SeagullFlock = $SeagullFlock
 @onready var _hud: HUD = $HUD
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _game_over_screen: GameOverScreen = $GameOverScreen
@@ -191,12 +192,15 @@ func _on_player_damaged(_amount: int) -> void:
 
 
 func _on_wave_started(number: int) -> void:
-	_hud.show_wave_started(number, _waves.get_crab_count(number))
+	var gulls: int = _flock.get_gull_count(number)
+	_flock.send(gulls)
+	_hud.show_wave_started(number, _waves.get_crab_count(number), gulls)
 
 
 func _on_wave_cleared(number: int) -> void:
 	var health_before: int = _barnacle.get_health()
 	_barnacle.repair(repair_per_wave)
+	_flock.call_off()
 	_hud.show_wave_cleared(number, _barnacle.get_health() - health_before)
 	_barnacle.cheer()
 	if not _barnacle.get_crew().is_empty():
@@ -255,6 +259,7 @@ func _on_castaway_came_aboard(member: CrewMember) -> void:
 func _end_run(delay: float) -> void:
 	_game_over = true
 	_waves.stop()
+	_flock.call_off()
 	# A one-off timer from the scene tree: no Timer node needed. `false` keeps it from
 	# running while the game is paused.
 	get_tree().create_timer(delay, false).timeout.connect(_show_game_over)

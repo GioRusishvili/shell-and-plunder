@@ -124,9 +124,11 @@ func show_gold(amount: int) -> void:
 
 
 ## Announces a new wave.
-func show_wave_started(number: int, crab_count: int) -> void:
-	var ships: String = "1 crab ship" if crab_count == 1 else "%d crab ships" % crab_count
-	_wave_banner.announce("Wave %d" % number, ships)
+func show_wave_started(number: int, crab_count: int, gull_count: int) -> void:
+	var enemies_coming: String = "1 crab ship" if crab_count == 1 else "%d crab ships" % crab_count
+	if gull_count > 0:
+		enemies_coming += " and a seagull" if gull_count == 1 else " and %d seagulls" % gull_count
+	_wave_banner.announce("Wave %d" % number, enemies_coming)
 	_wave_started_sound.play()
 
 

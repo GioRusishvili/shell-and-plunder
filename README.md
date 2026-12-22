@@ -38,6 +38,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   sail into it.
 - **Crab navy ships** attack in **waves**, each bigger than the last. They circle you, then
   turn side-on to fire their own broadsides. Keep moving and turn hard to make them miss.
+- From wave 3 on, a **seagull** helps them. It circles out of reach of your cannons, then marks a spot on the
+  water: white while it takes aim, red once the spot is fixed. Turn away hard, dive, or hide in the shell.
+  Sailing on or slowing down is not enough.
 - Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an
   island. From wave 5 on, the crabs also get tougher.
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
