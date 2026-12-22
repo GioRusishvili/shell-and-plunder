@@ -134,6 +134,12 @@ func get_max_health() -> int:
 	return _health.max_health
 
 
+## Raises the maximum health by `amount` and fills it up, e.g. for a hull upgrade.
+func add_max_health(amount: int) -> void:
+	_health.max_health += amount
+	_health.restore()
+
+
 ## Patches up the hull by `amount` health, up to the maximum.
 func repair(amount: int) -> void:
 	_health.heal(amount)

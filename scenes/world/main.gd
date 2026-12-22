@@ -4,6 +4,10 @@ extends Node2D
 ## It also runs the game: the WaveSpawner sends in crab ships, Esc pauses, and when Old
 ## Barnacle sinks the game-over screen sums up the run. R restarts from either screen.
 
+@export_group("Upgrades")
+## The shop upgrade that adds health.
+@export var hull_upgrade: Upgrade
+
 @export_group("Waves")
 ## Health Old Barnacle gets back each time a wave is cleared.
 @export_range(0, 1000, 1) var repair_per_wave: int = 15
@@ -41,6 +45,7 @@ var _game_over: bool = false
 
 
 func _ready() -> void:
+	_apply_upgrades()
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
 	_pause_menu.resume_requested.connect(_resume)
@@ -59,6 +64,12 @@ func _ready() -> void:
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
+
+
+# Upgrades are bought between runs, so once at the start of a run is enough. The ship only
+# hears "this much more health"; it doesn't know there is a shop.
+func _apply_upgrades() -> void:
+	_barnacle.add_max_health(roundi(GameState.get_upgrade_bonus(hull_upgrade)))
 
 
 func _physics_process(delta: float) -> void:

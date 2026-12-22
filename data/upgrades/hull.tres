@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://bbbfbigm1oq7s"]
+
+[ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://cn10rnvk7m02t" path="res://assets/sprites/upgrades/hull.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"hull"
+title = "Sturdier shell"
+description = "Take more hits before you sink."
+icon = ExtResource("2_icon")
+prices = Array[int]([40, 70, 110, 160, 220])
+bonus_per_level = 20.0
+bonus_format = "+%d health"
