@@ -1573,3 +1573,67 @@ more gold. Cooldowns of 14 and 10 seconds hardly added more, so it stays at 20.
 - What is in `boomer.tres`, and what is in `double_load.tscn`.
 - Which parts of `use()` every ability shares.
 - Why the badge shakes when both broadsides are already loaded.
+
+---
+
+## Step 24: Patch, Gale and Misty (2026-12-22)
+
+### What was built
+
+- **`LastingAbility`** (`scripts/components/lasting_ability.gd`): the base for abilities that go on for
+  a while and wear off. It extends `CrewAbility`, so the cooldown and the refusing come along.
+- **`QuickRepair`** (Patch, the carpenter): 25 health over 4 seconds, every 45 seconds. Refused when
+  the hull is whole.
+- **`TailWind`** (Gale, the navigator): 4 seconds of strong wind from right behind the ship, every 20
+  seconds. Refused when the sails are down.
+- **`SmokeScreen`** (Misty, the smoke maker): 6 seconds of smoke, every 35 seconds. Crabs and forts lose
+  sight of the ship, stop and show a question mark. Firing gives the ship away.
+- For now Patch and Gale are aboard. `crew` on the `Main` node in `main.tscn` decides who sails.
+
+### Concepts
+
+- **Three layers of one idea.** `CrewAbility` knows about cooldowns, `LastingAbility` adds a clock that
+  runs out, and `SmokeScreen` only says what smoke does. Each layer calls the empty functions of the
+  next one: `use()` calls `_act()`, which calls `_begin()`.
+- **`super()`.** `LastingAbility` has its own `_physics_process()`, which replaces the one it inherits.
+  `super(delta)` runs that one too. Without it the cooldown would never count down.
+- **Clean up in one place.** An effect can end because time is up, because the ship fires, sinks or
+  docks. All of them go through `_finish()`, so the wind can't blow forever by mistake.
+- **Particles.** A `CPUParticles2D` node draws many small pictures that are born, move and fade. A
+  `Gradient` sets the color over a particle's life, a `Curve` its size. **Local Coords** decides whether
+  particles move along with the ship (Patch's plus signs, Gale's streaks) or stay where they were
+  born (Misty's smoke).
+- **Whole numbers and small steps.** 25 health over 240 frames is 0.1 a frame, and health is a whole
+  number. So Patch works out how much is due *by now* and gives what is still missing.
+- **Changing what others know.** Misty doesn't touch a single crab. The ship says `is_in_smoke`, and each
+  crab and fort decides for itself what that means. A crab simply hands its `BroadsideAI` no target,
+  and idling without one was already there.
+
+### Balance, by simulation
+
+One crew member at a time, no upgrades. "Fighting" is 16 runs each, "islands" is 12 runs each with
+treasure, forts and sailing home when hurt.
+
+| Aboard | Fighting: wave | gold | Islands: wave | gold |
+|---|---|---|---|---|
+| nobody | 3.4 | 74 | 2.9 | 112 |
+| Boomer | 3.9 | 87 | 3.2 | 112 |
+| Patch | 4.4 | 107 | 3.8 | 170 |
+| Gale | 3.6 | 74 | 3.1 | 125 |
+| Misty | 3.6 | 67 | 3.4 | 134 |
+
+Patch is clearly the strongest. The gaps between the others are small enough to be luck, and the bot
+never uses the smoke to get away or the wind to dodge. The final tuning comes in step 28.
+
+### Key files
+
+- `scripts/components/lasting_ability.gd`
+- `scenes/crew/quick_repair.gd`, `tail_wind.gd`, `smoke_screen.gd`: a few lines each
+- `scenes/player/old_barnacle.gd`: `tail_wind`, `is_in_smoke`, `_stop_crew()`
+- `scenes/enemies/crab_ship.gd`: `_has_lost_sight()`
+
+### Before moving on, make sure you understand
+
+- What `super(delta)` does in `LastingAbility`, and what would go wrong without it.
+- Why the smoke stays behind while the plus signs come along.
+- Where you would start to add a fifth crew member.
