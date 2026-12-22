@@ -112,6 +112,8 @@ func _ready() -> void:
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)
 	_waves.crab_sunk.connect(_on_crab_sunk)
+	_flock.gull_dazed.connect(_on_gull_dazed)
+	_flock.gull_defeated.connect(_barnacle.cheer)
 	_barnacle.gold_collected.connect(_on_gold_collected)
 	_archipelago.announced.connect(_hud.announce)
 	# Islands only announce good news. unbind() drops the title and detail, which cheer() can't take.
@@ -206,6 +208,14 @@ func _on_wave_cleared(number: int) -> void:
 	if not _barnacle.get_crew().is_empty():
 		var member: CrewMember = _barnacle.get_crew().pick_random().member
 		_hud.show_shout(member, member.cheer)
+
+
+# The moment to strike back is short, so somebody points it out.
+func _on_gull_dazed() -> void:
+	if _barnacle.get_crew().is_empty():
+		_hud.announce("Bonk!", "The seagull is dizzy: shoot it before it wakes up")
+	else:
+		_hud.show_shout(_barnacle.get_crew().pick_random().member, "It's dizzy! Shoot it!")
 
 
 func _on_crab_sunk() -> void:

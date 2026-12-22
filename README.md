@@ -41,6 +41,8 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - From wave 3 on, a **seagull** helps them. It circles out of reach of your cannons, then marks a spot on the
   water: white while it takes aim, red once the spot is fixed. Turn away hard, dive, or hide in the shell.
   Sailing on or slowing down is not enough.
+- **Hide in the shell just before it hits**, and the seagull bumps into it and lands on the water ahead of you,
+  dizzy. You have six seconds to shoot it for its gold.
 - Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an
   island. From wave 5 on, the crabs also get tougher.
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
