@@ -1153,3 +1153,55 @@ each other. A test that counted the stopped balls showed it: 0 of 12.
 - When to use `CharacterBody2D`, `Area2D` and `StaticBody2D`.
 - Why the same `shape_seed` always gives the same island.
 - Why the ball must ignore bodies that aren't on the `world` layer.
+
+---
+
+## Step 16: The archipelago (2026-12-22)
+
+### What was built
+
+- **`Archipelago`** (`scenes/world/archipelago.gd`): fills a round sea with about 12 islands, new
+  every run. The start stays clear, and the first island always lies ahead of the ship.
+- **`SeaCurrent`** (`scenes/world/sea_current.gd`): beyond the edge of the map, the water runs back
+  toward the middle. It pushes the player and the crabs alike.
+- **The ocean shows the edge**: darker water with streaks of foam running inward.
+- **Only visible islands are animated.**
+- `main.gd` holds the size of the map (`map_radius`) and hands it to the islands, the current and
+  the ocean, so there is one number to change.
+
+### Concepts
+
+- **Procedural generation** means that rules make the content, not a designer. The work moves from
+  "where does this island go?" to "what makes a good map?".
+- **Best of several tries.** Each island tries 20 random spots and takes the one with the most open
+  water around it. One random spot each would leave clumps and big holes; a grid would look
+  artificial.
+- **`sqrt(randf())` for a circle.** A ring far out has more room than one near the middle. With a
+  plain random distance, the islands would crowd together around the start.
+- **A map seed** decides everything: sizes, places and the seed of every island. `map_seed = 0`
+  picks a new one each run. Any other number brings back the same map, handy for hunting a bug.
+- **Checking rules by the hundred.** Nobody can look at 400 maps, but a script can: no channel was
+  narrower than 500 px, and no island was too close to the start.
+- **`VisibleOnScreenEnabler2D`** switches a node off while it is outside the screen. Twelve islands
+  redrawing their surf and palms took 21 ms per frame, more than the 16.7 ms there are at 60 fps.
+  With only the visible ones it is 3 ms.
+- **Measure first.** The game still looked fine with one island. Timing a frame showed the problem,
+  and also that the fix worked.
+- **A soft wall.** The current is just one more thing added to a ship's motion, next to the wind.
+  It gets stronger the farther out you go, so there is no sudden stop.
+- **`resource_local_to_scene`** gives every instance of a scene its own copy of a resource. Without
+  it, the cove and the sea would share one ocean material, edge included.
+
+### Key files
+
+- `scenes/world/archipelago.gd`: `generate()`, `_find_spot()`
+- `scenes/world/sea_current.gd`: `get_current()`
+- `scripts/components/ship_motor.gd`: `next_velocity()`, the line with `drift`
+- `scenes/world/ocean.gdshader`: `streak()` and part 3 of `fragment()`
+- `scenes/world/main.gd`: `_ready()`
+
+### Before moving on, make sure you understand
+
+- Why each island tries several spots, and what more or fewer tries would change.
+- What you would do to play the same map twice.
+- Why the current gets stronger little by little.
