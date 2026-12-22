@@ -51,7 +51,6 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 
 func _ready() -> void:
 	# Call down: hand the components what they need.
-	_ai.target = target
 	_ai.course_finder = _course_finder
 	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
 	for battery: CannonBattery in [_left_battery, _right_battery]:
@@ -73,7 +72,6 @@ func _ready() -> void:
 ## Changes who this crab hunts. With no target (null) it lowers its sails and idles.
 func set_target(new_target: Node2D) -> void:
 	target = new_target
-	_ai.target = new_target
 
 
 ## False once it has started to sink.
@@ -88,6 +86,10 @@ func _physics_process(delta: float) -> void:
 		_ai.left_loaded = _left_battery.is_ready()
 		_ai.right_loaded = _right_battery.is_ready()
 		_ai.neighbours = _find_neighbours()
+		# A captain who can't see the target has none: sails down, and wait.
+		var is_puzzled: bool = _has_lost_sight()
+		_ai.target = null if is_puzzled else target
+		_visuals.is_puzzled = is_puzzled
 		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
 		_motor.throttle = _ai.throttle
 		_motor.steer = _ai.steer
@@ -112,6 +114,14 @@ func _process(_delta: float) -> void:
 	_visuals.sail_amount = _motor.throttle
 	_visuals.left_reload = _left_battery.get_reload_progress()
 	_visuals.right_reload = _right_battery.get_reload_progress()
+
+
+# Whether the target is hidden in smoke.
+func _has_lost_sight() -> bool:
+	if not is_instance_valid(target):
+		return false
+	var ship: OldBarnacle = target as OldBarnacle
+	return ship != null and ship.is_in_smoke
 
 
 # Everything the lookout sees on the enemy layer (other crabs, barrels), except ourselves.

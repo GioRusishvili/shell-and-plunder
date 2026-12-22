@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- shell behind the head -->
+  <ellipse cx="64" cy="98" rx="52" ry="34" fill="#3d9a45" stroke="#2f6b2a" stroke-width="5"/><path d="M40 78 L52 96 L40 116 M88 78 L76 96 L88 116 M52 96 H76" fill="none" stroke="#5cbf55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- a hood -->
+  <path d="M10 100 C2 40 30 4 66 6 C104 6 126 44 118 100 C104 112 24 112 10 100 Z" fill="#7a63b8" stroke="#46367a" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="64" cy="66" rx="39" ry="38" fill="#8fd0b4" stroke="#46367a" stroke-width="5"/>
+  <!-- heavy eyelids: nothing surprises Misty -->
+  <circle cx="48" cy="64" r="11" fill="#ffffff" stroke="#2f6b2a" stroke-width="3.500"/>
+  <circle cx="80" cy="64" r="11" fill="#ffffff" stroke="#2f6b2a" stroke-width="3.500"/>
+  <circle cx="48" cy="67" r="5" fill="#46367a"/><circle cx="80" cy="67" r="5" fill="#46367a"/>
+  <path d="M36.500 63 A11.500 11.500 0 0 1 59.500 63 Z M68.500 63 A11.500 11.500 0 0 1 91.500 63 Z" fill="#6fb89a" stroke="#2f6b2a" stroke-width="3.500" stroke-linejoin="round"/>
+  <path d="M56 87 Q64 91 73 86" fill="none" stroke="#2f6b2a" stroke-width="4.500" stroke-linecap="round"/>
+  <!-- wisps of smoke -->
+  <g fill="#ffffff" stroke="#c9d3da" stroke-width="3"><circle cx="20" cy="108" r="13"/><circle cx="40" cy="114" r="11"/><circle cx="108" cy="110" r="13"/><circle cx="90" cy="116" r="10"/><circle cx="64" cy="119" r="9"/></g>
+</svg>

@@ -15,6 +15,8 @@ signal damaged(amount: int)
 signal health_changed(current: int, maximum: int)
 ## Emitted each time a gold coin comes aboard.
 signal gold_collected(amount: int)
+## Emitted each time a broadside goes off.
+signal fired
 ## Emitted once, when the ship's health runs out and it starts to sink.
 signal died
 
@@ -47,6 +49,8 @@ var is_sunk: bool = false
 var is_moored: bool = false
 ## Above 0, this much wind blows from right behind the ship instead of the weather's.
 var tail_wind: float = 0.0
+## True while smoke hides the ship: crabs and forts can't see it.
+var is_in_smoke: bool = false
 
 ## The Input Map actions that call the crew, in the order they came aboard.
 const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
@@ -247,6 +251,7 @@ func _change_sail_level(step: int) -> void:
 func _on_broadside_fired(direction: Vector2, side: int) -> void:
 	velocity -= direction * broadside_recoil  # the kick pushes us away from the shot
 	_visuals.play_recoil(side)
+	fired.emit()
 
 
 func _on_hurtbox_hit(damage: int, direction: Vector2) -> void:

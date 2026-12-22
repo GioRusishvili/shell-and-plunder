@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CrewMember" format=3 uid="uid://c5kjnj6snugix"]
+
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="1_member"]
+[ext_resource type="Texture2D" uid="uid://bly8sh6r8ouqs" path="res://assets/sprites/crew/misty.svg" id="2_portrait"]
+[ext_resource type="PackedScene" uid="uid://cv7tnyyovy8sc" path="res://scenes/crew/smoke_screen.tscn" id="3_ability"]
+
+[resource]
+script = ExtResource("1_member")
+id = &"misty"
+name = "Misty"
+job = "Smoke maker"
+portrait = ExtResource("2_portrait")
+ability_name = "Smoke screen"
+description = "Hides the ship in smoke. Crabs and forts lose sight of you until you fire."
+shout = "Now you see us..."
+ability_scene = ExtResource("3_ability")

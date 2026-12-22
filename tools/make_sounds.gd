@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_save("sea", _make_sea(), 0.6)
 	_save("load", _make_load(), 0.8)
 	_save("gust", _make_gust(), 0.7)
+	_save("puff", _make_puff(), 0.7)
 	quit()
 
 
@@ -183,6 +184,14 @@ func _make_gust() -> PackedFloat32Array:
 	_mix(sound, _swell(_tone(420.0, 760.0, SECONDS, 3.0), 0.5), 0.0, 0.22)
 	for i: int in sound.size():
 		sound[i] *= 0.8 + 0.2 * sin(TAU * 5.0 * i / RATE)
+	return sound
+
+
+# A soft thump and a long hiss.
+func _make_puff() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(1.3)
+	_mix(sound, _tone(150.0, 50.0, 0.3, 14.0), 0.0, 1.0)
+	_mix(sound, _swell(_noise(1.3, 2600.0, 500.0, 3.5), 0.03), 0.0, 1.0)
 	return sound
 
 

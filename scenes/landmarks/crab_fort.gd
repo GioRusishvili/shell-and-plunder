@@ -54,10 +54,14 @@ func settle(shore: PackedVector2Array) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_visuals.is_puzzled = false
 	if _health.is_dead() or player.is_sunk:
 		return
 	var to_player: Vector2 = player.global_position - global_position
 	if to_player.length() > attack_range:
+		return
+	if player.is_in_smoke:
+		_visuals.is_puzzled = true
 		return
 	var flight: float = to_player.length() / _battery.projectile_speed
 	var aim: float = (to_player + player.velocity * flight * lead_accuracy).angle()

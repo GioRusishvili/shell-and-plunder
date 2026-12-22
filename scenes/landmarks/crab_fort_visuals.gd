@@ -17,14 +17,18 @@ var aim: float = 0.0
 ## 0 = untouched, 1 = in ruins.
 var damage: float = 0.0
 var is_destroyed: bool = false
+## Whether the gun crew has lost sight of the ship.
+var is_puzzled: bool = false
 
 var _posts: PackedVector2Array = PackedVector2Array()
+var _time: float = 0.0
 var _kick: float = 0.0  # how far the cannons have jumped back, 0 to 1
 
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	_time += delta
 	_kick = move_toward(_kick, 0.0, delta * 3.0)
 	queue_redraw()
 
@@ -63,6 +67,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, TOWER_RADIUS - 18.0, Palette.WOOD, true, -1.0, true)
 	draw_circle(Vector2.ZERO, TOWER_RADIUS - 18.0, Palette.WOOD_DARK, false, 3.0, true)
 	_draw_crew()
+	if is_puzzled:
+		PuzzledArt.draw_question_mark(self, 50.0, _time)
 
 
 func _draw_palisade() -> void:

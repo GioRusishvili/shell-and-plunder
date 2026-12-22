@@ -95,6 +95,7 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 	if not is_instance_valid(target):
 		throttle = 0.0
 		steer = 0.0
+		_lined_up_time = 0.0  # it has to aim again when it finds a target
 		return
 	var to_target: Vector2 = target.global_position - position
 	var to_aim: Vector2 = _aim_point(position, velocity) - position

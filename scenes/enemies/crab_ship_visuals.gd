@@ -28,6 +28,8 @@ var sail_amount: float = 0.0
 ## How loaded each broadside is, from 0 (just fired) to 1 (ready). Set by the ship.
 var left_reload: float = 1.0
 var right_reload: float = 1.0
+## Whether it has lost sight of its target. Set by the ship.
+var is_puzzled: bool = false
 ## How far it has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
 var sink_progress: float = 0.0:
 	set(value):
@@ -86,6 +88,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if sink_progress > 0.0:
 		_draw_bubbles()
+	elif is_puzzled:
+		PuzzledArt.draw_question_mark(self, 75.0, _time)
 
 
 func _draw_legs() -> void:
