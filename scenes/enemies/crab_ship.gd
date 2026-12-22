@@ -13,6 +13,8 @@ signal sunk
 @export var target: Node2D
 ## The wind this ship sails in.
 @export var wind: Wind
+## The current this ship sails in.
+@export var sea_current: SeaCurrent
 ## Where this ship's cannonballs and muzzle smoke go.
 @export var projectile_parent: Node
 ## Where the gold it drops goes.
@@ -89,6 +91,7 @@ func _physics_process(delta: float) -> void:
 		if _ai.wants_fire_right:
 			_right_battery.fire()
 	_motor.wind = wind.get_vector() if is_instance_valid(wind) else Vector2.ZERO
+	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()

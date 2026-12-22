@@ -42,6 +42,9 @@ var steer: float = 0.0
 ## The wind as one arrow: direction it blows toward, length 0 (calm) to 1 (strongest).
 ## Set every frame; leave at zero for no wind.
 var wind: Vector2 = Vector2.ZERO
+## The current in the water around the ship, in pixels per second. Set every frame; leave at
+## zero for still water.
+var current: Vector2 = Vector2.ZERO
 ## The current turn rate in radians per second. The owner can read it but should not set it.
 var turn_rate: float = 0.0
 
@@ -73,9 +76,9 @@ func next_heading(heading: float, current_velocity: Vector2, delta: float) -> fl
 ## at `current_velocity`.
 func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> Vector2:
 	var forward: Vector2 = Vector2.from_angle(heading)
-	# The wind carries the ship along a little, like a gentle current. Work out the
+	# The current carries the ship along, and so does the wind, a little. Work out the
 	# motion through the water first, then add the drift back on at the end.
-	var drift: Vector2 = wind * wind_drift_speed
+	var drift: Vector2 = current + wind * wind_drift_speed
 	var through_water: Vector2 = current_velocity - drift
 	# Split the motion into "along the nose" and "sliding sideways".
 	var forward_speed: float = through_water.dot(forward)

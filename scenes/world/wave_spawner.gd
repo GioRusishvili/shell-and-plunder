@@ -25,6 +25,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export var target: Node2D
 ## The wind the crabs sail in.
 @export var wind: Wind
+## The current the crabs sail in.
+@export var sea_current: SeaCurrent
 ## Where the crabs are added.
 @export var enemy_parent: Node
 ## Where the crabs' cannonballs and smoke go.
@@ -127,6 +129,7 @@ func _spawn_crab() -> void:
 	# Call down: hand the new crab everything it needs before it enters the scene.
 	crab.target = target
 	crab.wind = wind
+	crab.sea_current = sea_current
 	crab.projectile_parent = projectile_parent
 	crab.pickup_parent = pickup_parent
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)

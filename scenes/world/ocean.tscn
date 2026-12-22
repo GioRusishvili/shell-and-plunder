@@ -1,11 +1,14 @@
 [gd_scene format=3 uid="uid://ca4hqgo5nfada"]
 
 [ext_resource type="Shader" uid="uid://dk2r3olho4cyh" path="res://scenes/world/ocean.gdshader" id="1_shader"]
+[ext_resource type="Script" uid="uid://c8s14p5f3xqt4" path="res://scenes/world/ocean.gd" id="2_ocean"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ocean"]
+resource_local_to_scene = true
 shader = ExtResource("1_shader")
 
 [node name="Ocean" type="Polygon2D"]
 z_index = -100
 material = SubResource("ShaderMaterial_ocean")
+script = ExtResource("2_ocean")
 polygon = PackedVector2Array(-32768, -32768, 32768, -32768, 32768, 32768, -32768, 32768)

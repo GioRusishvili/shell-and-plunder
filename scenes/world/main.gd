@@ -50,6 +50,8 @@ var _game_over: bool = false
 
 @onready var _camera: GameCamera = $GameCamera
 @onready var _barnacle: OldBarnacle = $OldBarnacle
+@onready var _ocean: Ocean = $Ocean
+@onready var _sea_current: SeaCurrent = $SeaCurrent
 @onready var _archipelago: Archipelago = $Archipelago
 @onready var _targets: Node2D = $Targets
 @onready var _waves: WaveSpawner = $WaveSpawner
@@ -59,7 +61,10 @@ var _game_over: bool = false
 
 
 func _ready() -> void:
+	# The size of the map is set in one place. Everyone who needs it gets it from here.
 	_archipelago.generate(map_radius)
+	_sea_current.radius = map_radius
+	_ocean.show_edge(map_radius, _sea_current.width)
 	_apply_upgrades()
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)

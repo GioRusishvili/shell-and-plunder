@@ -17,6 +17,7 @@
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="15_cannons"]
 [ext_resource type="PackedScene" uid="uid://drp6xfgn2wmkb" path="res://scenes/world/island.tscn" id="16_island"]
 [ext_resource type="Script" uid="uid://bfqr8y8qfmdpr" path="res://scenes/world/archipelago.gd" id="17_archipelago"]
+[ext_resource type="Script" uid="uid://da6ks2w71b4ha" path="res://scenes/world/sea_current.gd" id="18_current"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -30,15 +31,19 @@ cannons_upgrade = ExtResource("15_cannons")
 
 [node name="Wind" parent="." instance=ExtResource("4_wind")]
 
+[node name="SeaCurrent" type="Node" parent="."]
+script = ExtResource("18_current")
+
 [node name="Archipelago" type="Node2D" parent="."]
 script = ExtResource("17_archipelago")
 island_scene = ExtResource("16_island")
 
 [node name="Pickups" type="Node2D" parent="."]
 
-[node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind", "projectile_parent") instance=ExtResource("2_barnacle")]
+[node name="OldBarnacle" parent="." node_paths=PackedStringArray("wind", "sea_current", "projectile_parent") instance=ExtResource("2_barnacle")]
 rotation = -1.5707964
 wind = NodePath("../Wind")
+sea_current = NodePath("../SeaCurrent")
 projectile_parent = NodePath("../Projectiles")
 
 [node name="Targets" type="Node2D" parent="."]
@@ -56,11 +61,12 @@ position = Vector2(-220, -640)
 
 [node name="Projectiles" type="Node2D" parent="."]
 
-[node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "enemy_parent", "projectile_parent", "pickup_parent")]
+[node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "sea_current", "enemy_parent", "projectile_parent", "pickup_parent")]
 script = ExtResource("11_waves")
 crab_scene = ExtResource("8_crab")
 target = NodePath("../OldBarnacle")
 wind = NodePath("../Wind")
+sea_current = NodePath("../SeaCurrent")
 enemy_parent = NodePath("../Enemies")
 projectile_parent = NodePath("../Projectiles")
 pickup_parent = NodePath("../Pickups")

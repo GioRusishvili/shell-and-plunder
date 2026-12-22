@@ -25,6 +25,8 @@ signal died
 @export var starting_sail_level: int = 0
 ## The wind this ship sails in. Pick it in the Inspector; leave empty for no wind.
 @export var wind: Wind
+## The current this ship sails in. Pick it in the Inspector; leave empty for still water.
+@export var sea_current: SeaCurrent
 ## Where this ship's cannonballs and muzzle smoke go. Pick it in the Inspector.
 @export var projectile_parent: Node
 ## How hard a broadside shoves the ship sideways, away from the shot.
@@ -90,6 +92,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_read_controls()
 	_motor.wind = _wind_vector()
+	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()
