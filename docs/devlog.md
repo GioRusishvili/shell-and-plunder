@@ -1415,3 +1415,60 @@ everything bought it is 4 s and 12 of 200.
 - What a base class is, and what overriding means.
 - Why the fort *has* a chest and *is* a landmark.
 - What you would need for a fourth kind of island.
+
+---
+
+## Step 21: Sailing home, and version 0.3.0 (2026-12-22)
+
+### What was built
+
+- **`Harbour`** (`scenes/landmarks/harbour.gd`): a small island beside the start, the same on every
+  map, with a hut and a solid pier. Sailing back and docking there ends the run safely. The map
+  marks it with the flag.
+- **A quarter of a run's gold is at risk.** It is lost when Old Barnacle sinks or the run is given up
+  with R. The pause screen says what giving up would cost, and the summary what went down with the
+  ship. The treasure from earlier runs is never touched.
+- The summary has two endings: "Shipwrecked!" and "Home safe!".
+- **Version 0.3.0.**
+
+### Concepts
+
+- **A rule without special cases.** The first idea was to take a quarter away when the ship sinks.
+  But then giving up needs the same line, and closing the window in the last second would save
+  everything. So it works the other way round: three quarters of every coin go into the treasure at
+  once, and coming home adds the rest. However a run ends, the part at risk was never banked.
+- **The base class pays off.** The harbour is a fourth `Landmark`. Docking, the sign and the map
+  needed almost nothing new.
+- **State that belongs to one kind stays in that kind.** Every run starts at the pier, so the
+  harbour only takes visits after the ship has been away. The `DockZone` knows nothing about it: it
+  asks `can_visit()`, as it does everywhere.
+- **Risk and reward.** Every wave brings more gold than the last, and more danger. A roguelite gets
+  interesting when stopping is a real option.
+
+### A bug only the bot found
+
+One simulated run "went home" after 30 seconds. The ship was pinned against the harbour in a fight,
+under full sail but lying still, and that counts as docking. At a treasure island this is handy. At
+home it ended the run. Now the sails must be down there, which nobody does by accident.
+
+### Balance, by simulation
+
+The bot learned to visit islands, storm forts, get repairs and turn for home when hurt.
+
+- Without upgrades, a run brings about 45 gold from fighting alone and 120 with islands.
+- Buying everything takes about 67 minutes of sailing when every run ends at the bottom of the sea,
+  and 50 when the bot sails home in time: 10 to 16 runs. Step 14 measured 40 for good players.
+- So the prices from step 14 stay as they are.
+
+### Key files
+
+- `scenes/world/main.gd`: `_bank_gold()`, `_end_run()`
+- `scenes/landmarks/harbour.gd`: `can_visit()`, `settle()`
+- `scenes/world/archipelago.gd`: `_add_harbour()`
+- `scenes/ui/game_over_screen.gd`: `open()`
+
+### Before moving on, make sure you understand
+
+- Why closing the window in the middle of a run costs exactly as much as sinking.
+- Why the harbour says no at the start of a run.
+- Where you would change how much is at risk.
