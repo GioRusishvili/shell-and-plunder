@@ -1952,6 +1952,9 @@ At first the spot was fixed for only 0.7 seconds. Then a test sailed twelve time
 | turn away hard, with sail upgrades | 12 of 12 | 0 of 12 |
 | dive or hide | 0 of 12 | 0 of 12 |
 
+**Corrected in step 33:** the 3 of 12 was one lucky run. Over six runs, a ship without sail upgrades was hit about
+half the time. The spot is now fixed for 1.4 seconds.
+
 The 0.7 column reacts after 0.25 seconds, the 1.2 column after 0.4, which is closer to a person. The mark also became
 smaller (radius 24 instead of 40). A heavy ship simply needs time to turn, and no amount of skill would have helped.
 
@@ -2033,3 +2036,62 @@ cannonballs keep part of the ship's speed, it gets 20 of 22 at 1.0 s.
 - Why the gull can't be hit while it flies, although its `Hurtbox` is always there.
 - Why it has to land ahead of the ship and not beside it.
 - What `_strike()` returns, and who uses it.
+
+---
+
+## Step 33: seagulls in the waves (2026-12-22)
+
+### What was built
+
+- **More gulls**: one in waves 3 and 4, two in waves 5 and 6, three from wave 7 on.
+- **Taking turns**: while one gull attacks, the others circle. The next one starts 1.5 seconds after an attack is over,
+  and it is always the one that has waited longest.
+- **Elbow room**: the gulls circle the same way round and push each other apart, so two never look like one.
+- **On the map**: white wings show gulls that are further away. Close ones aren't drawn, because they hid the ship's arrow.
+- **A longer warning**: the spot is now fixed for 1.4 seconds instead of 1.2.
+
+### Measured, not guessed
+
+Three gulls for 90 seconds, against a test ship that reacts after 0.4 seconds:
+
+| | Attacks | Landed less than 1.7 s after another |
+|---|---|---|
+| everyone attacks when they like | 22 to 24 | 4 to 7 |
+| taking turns | 20 to 21 | 0 |
+
+**A mistake found on the way.** In step 31, turning away was measured with a single run: 3 hits in 12. Six runs show that
+a ship without sail upgrades was really hit about half the time:
+
+| Spot fixed for | Turning away, no upgrades | Turning away, better sails |
+|---|---|---|
+| 1.2 s | 35 of 72 | 3 of 72 |
+| **1.4 s** | 0 of 72 | 0 of 72 |
+
+**An idea that failed.** A shorter warning for fast ships sounded clever, but they were then hit in 21 of 48 turns. A fast
+ship covers more water, but it doesn't turn away any sooner. The idea was thrown out again.
+
+**A limit in the wrong place.** The gull only aimed 480 px ahead, so that the mark stays on the screen. A fast ship simply
+outran it, and then the shell trick didn't work either. But the screen is much wider than it is high, so now the limit
+(520 px) only counts up and down.
+
+### Concepts
+
+- **Attack tokens.** Many games let only a few enemies attack at a time. The others look dangerous but wait. The fight feels
+  full without being unfair.
+- **Who decides?** A gull doesn't know the other gulls. The flock does, so the flock decides whose turn it is and calls
+  `attack()`. The gull only answers whether it `can_attack()`.
+- **Separation.** Every gull gets a push away from its neighbours, stronger the closer they are. Bird flocks, fish
+  and crowds in games are built from simple rules like this one.
+- **One run is not a measurement.** Wind and chance change every run. Only many runs show what is normal.
+
+### Key files
+
+- `scenes/world/seagull_flock.gd`: `_physics_process()`, `get_gull_count()`, `_find_push()`
+- `scenes/enemies/seagull.gd`: `can_attack()`, `attack()`, `_keep_on_screen()`
+- `scenes/ui/minimap.gd`: `_draw_gull()`
+
+### Before moving on, make sure you understand
+
+- Why the flock decides who attacks, and not the gulls themselves.
+- What `mini(1 + (wave - first_wave) / waves_per_gull, max_gulls)` gives for wave 6.
+- Why 3 hits in 12 can be wrong although it was really measured.
