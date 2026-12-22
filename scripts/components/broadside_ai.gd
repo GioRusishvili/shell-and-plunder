@@ -18,6 +18,9 @@ var target: Node2D
 ## Whether each broadside is loaded. Set by the ship every physics frame.
 var left_loaded: bool = true
 var right_loaded: bool = true
+## Ships and obstacles close by that it should steer clear of. Set by the ship every
+## physics frame.
+var neighbours: Array[Node2D] = []
 
 @export_group("Sailing")
 ## Closer than this, stop heading straight in and start circling.
@@ -34,6 +37,12 @@ var right_loaded: bool = true
 @export_range(0.0, 1.0, 0.05) var approach_throttle: float = 1.0
 @export_range(0.0, 1.0, 0.05) var circle_throttle: float = 0.7
 @export_range(0.0, 1.0, 0.05) var attack_throttle: float = 0.8
+
+@export_group("Keeping apart")
+## Starts steering away from neighbours closer than this.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var avoid_distance: float = 240.0
+## How strongly neighbours push the ship off its course. 0 ignores them.
+@export_range(0.0, 5.0, 0.1) var avoid_strength: float = 1.5
 
 @export_group("Gunnery")
 ## How far from exactly side-on the target can be for a broadside to fire.
@@ -98,6 +107,7 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 			throttle = attack_throttle
 			# Exactly side-on to the spot we're aiming at, whatever the distance.
 			desired_heading = to_aim.angle() + _circle_direction * PI / 2.0
+	desired_heading = _steer_clear(position, desired_heading)
 	steer = _steer_toward(heading, desired_heading, turn_rate)
 	_decide_fire(heading, to_aim, delta)
 
@@ -154,6 +164,16 @@ func _decide_fire(heading: float, to_aim: Vector2, delta: float) -> void:
 	if _lined_up_time >= aim_time:
 		wants_fire_left = left_off < right_off
 		wants_fire_right = not wants_fire_left
+
+
+# Bends a heading away from the neighbours. Each one adds a push straight away from it:
+# nothing at avoid_distance, growing to full strength up close.
+func _steer_clear(position: Vector2, desired: float) -> float:
+	var push: Vector2 = Vector2.ZERO
+	for neighbour: Node2D in neighbours:
+		var away: Vector2 = position - neighbour.global_position
+		push += away.normalized() * clampf(1.0 - away.length() / avoid_distance, 0.0, 1.0)
+	return (Vector2.from_angle(desired) + push * avoid_strength).angle()
 
 
 # Steers toward a heading, easing off early because the turn keeps going for a moment

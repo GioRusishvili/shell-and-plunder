@@ -21,6 +21,9 @@ height = 112.0
 radius = 52.0
 height = 124.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_lookout"]
+radius = 240.0
+
 [node name="CrabShip" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 19
@@ -90,6 +93,14 @@ script = ExtResource("8_hurtbox")
 [node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(8, 0)
 shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="Lookout" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="LookoutShape" type="CollisionShape2D" parent="Lookout"]
+shape = SubResource("CircleShape2D_lookout")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("9_health")

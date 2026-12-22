@@ -35,6 +35,8 @@ var _sinking_time_left: float = -1.0  # below 0 while afloat
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _hull_shape: CollisionShape2D = $HullShape
+@onready var _lookout: Area2D = $Lookout
+@onready var _lookout_shape: CollisionShape2D = $Lookout/LookoutShape
 
 
 func _ready() -> void:
@@ -43,6 +45,7 @@ func _ready() -> void:
 	_ai.set_cannons(_left_battery.projectile_speed, _left_battery.projectile_speed * _left_battery.flight_time, _left_battery.inherit_velocity)
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.projectile_parent = projectile_parent
+	(_lookout_shape.shape as CircleShape2D).radius = _ai.avoid_distance
 	# Signal up: hear what they report.
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
 	_right_battery.fired.connect(_on_broadside_fired.bind(1))
@@ -62,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_ai.left_loaded = _left_battery.is_ready()
 		_ai.right_loaded = _right_battery.is_ready()
+		_ai.neighbours = _find_neighbours()
 		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
 		_motor.throttle = _ai.throttle
 		_motor.steer = _ai.steer
@@ -82,6 +86,13 @@ func _process(_delta: float) -> void:
 	_visuals.sail_amount = _motor.throttle
 	_visuals.left_reload = _left_battery.get_reload_progress()
 	_visuals.right_reload = _right_battery.get_reload_progress()
+
+
+# Everything the lookout sees on the enemy layer (other crabs, barrels), except ourselves.
+func _find_neighbours() -> Array[Node2D]:
+	var found: Array[Node2D] = _lookout.get_overlapping_bodies()
+	found.erase(self)
+	return found
 
 
 # Sinking: the sails are down, the crab coasts to a stop, and the visuals go under.
