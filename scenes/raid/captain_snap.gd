@@ -27,6 +27,10 @@ signal gold_collected(amount: int)
 ## Everybody on the ship's deck is drawn this small, compared to Snap ashore.
 @export_range(0.1, 1.0, 0.05) var size_on_deck: float = 0.55
 
+## Where the player wants to go: an arrow no longer than 1. Unlike the velocity, it still points at a wall
+## that Snap has run into.
+var walk_direction: Vector2 = Vector2.ZERO
+
 var _is_crossing: bool = false
 var _cross_from: Vector2 = Vector2.ZERO
 var _cross_to: Vector2 = Vector2.ZERO
@@ -65,11 +69,11 @@ func cross(from: Vector2, to: Vector2, is_going_ashore: bool) -> void:
 func _walk(delta: float) -> void:
 	# get_vector() turns four actions into one arrow that is never longer than 1. Adding up two of them
 	# by hand would make walking diagonally faster.
-	var direction: Vector2 = Input.get_vector(&"walk_left", &"walk_right", &"walk_up", &"walk_down")
-	velocity = velocity.move_toward(direction * walk_speed, acceleration * delta)
+	walk_direction = Input.get_vector(&"walk_left", &"walk_right", &"walk_up", &"walk_down")
+	velocity = velocity.move_toward(walk_direction * walk_speed, acceleration * delta)
 	move_and_slide()
-	if not direction.is_zero_approx():
-		_face(direction.angle(), delta)
+	if not walk_direction.is_zero_approx():
+		_face(walk_direction.angle(), delta)
 
 
 # Straight on, without looking out for anything: the shoreline would stop Snap otherwise.

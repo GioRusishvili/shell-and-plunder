@@ -26,8 +26,8 @@ enum Phase { IDLE, LANDING, ASHORE, LEAVING }
 @export_group("Shore")
 ## How far up the beach the gangplank reaches.
 @export_range(0.0, 500.0, 1.0, "suffix:px") var plank_on_beach: float = 52.0
-## Snap goes back aboard this close to the end of the gangplank.
-@export_range(1.0, 500.0, 1.0, "suffix:px") var plank_reach: float = 26.0
+## Snap goes back aboard this close to the end of the gangplank, when walking toward the ship.
+@export_range(1.0, 500.0, 1.0, "suffix:px") var plank_reach: float = 34.0
 ## Whoever is on foot stops this far from the water.
 @export_range(0.0, 200.0, 1.0, "suffix:px") var dry_feet: float = 14.0
 
@@ -77,7 +77,7 @@ func _physics_process(_delta: float) -> void:
 		var from_plank: float = to_local(_snap.global_position).distance_to(_landing)
 		if from_plank > plank_reach * 2.0:
 			_has_left_plank = true
-		elif _has_left_plank and from_plank < plank_reach:
+		elif _has_left_plank and from_plank < plank_reach and _is_snap_heading_aboard():
 			_go_aboard()
 
 
@@ -117,6 +117,13 @@ func get_visitor() -> Node2D:
 
 func get_symbol() -> Symbol:
 	return Symbol.NONE if is_used else Symbol.CAMP
+
+
+# Whoever only strolls along the beach walks past the gangplank. The dot product of two arrows of length 1
+# is 1 if they point the same way, 0 at a right angle, and 0.5 at 60 degrees.
+func _is_snap_heading_aboard() -> bool:
+	var to_ship: Vector2 = to_global(_landing).direction_to(player.get_captain_spot())
+	return _snap.walk_direction.dot(to_ship) > 0.5
 
 
 func _go_aboard() -> void:

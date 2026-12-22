@@ -2195,6 +2195,9 @@ played well, and in 3 of 8 when it played carelessly. A beginner hardly notices 
   the dock zone would take Snap for a ship.
 - **Drawing order.** Nodes further down in the tree are drawn over those above. That is why the palms became a node of
   their own, the last one of the island. `z_index` overrules this: Snap has 1 on the gangplank, to be seen over the ship.
+- **The dot product as "roughly this way".** For two arrows of length 1 it is 1 if they point the same way and 0 at a right
+  angle. Above 0.5 means less than 60 degrees apart. Snap only goes aboard when walking toward the ship: before that,
+  a stroll along the beach past the plank ended the raid.
 - **Camera zoom.** The camera follows whichever node is its `target`. For Snap it zooms from 0.85 to 1.5, a little
   every frame, so your eyes can follow.
 
@@ -2208,7 +2211,7 @@ played well, and in 3 of 8 when it played carelessly. A beginner hardly notices 
 ### Key files
 
 - `scenes/raid/captain_snap.gd`: `_walk()`, `cross()`
-- `scenes/landmarks/crab_camp.gd`: the phases, `visit()`, `_find_landing()`
+- `scenes/landmarks/crab_camp.gd`: the phases, `visit()`, `_find_landing()`, `_is_snap_heading_aboard()`
 - `scenes/world/main.gd`: `_on_raid_began()`, `_on_raid_ended()`
 - `scenes/world/game_camera.gd`: `follow()`
 - `scenes/world/island_palms.gd`: the see-through palms
