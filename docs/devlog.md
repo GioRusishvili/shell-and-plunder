@@ -2577,3 +2577,61 @@ one is big, wherever they are.
 - What happens when a save from before this step is loaded.
 - Why "is the chart complete" isn't in the save file.
 - Why the island appears on the next run and not right away.
+
+---
+
+## Step 42: the flagship (2026-12-24)
+
+### What was built
+
+- **The Royal Pincer**, the Crab Admiral's flagship: with a complete chart it lies at anchor off the admiral's island. Five cannons on each side,
+  750 health, slow and heavy.
+- **A boss fight.** When it sees you, a horn sounds, its health bar takes the place of the wave counter, and no more waves or seagulls come.
+- **Getting away.** More than 1500 pixels from you or 1800 from its anchorage, it turns back. Its crew then mends 4 % of the hull a second, and
+  the waves go on.
+- **Sinking it** brings 100 gold and a full break before the next wave. The chart stays yours for now: it is used up only by beating the
+  admiral, which comes later.
+
+### Concepts
+
+- **A boss from existing parts.** `flagship.tscn` is an *inherited scene* of `crab_ship.tscn`. It keeps every node and changes only the
+  numbers: more cannons, more health, a slower motor. `Flagship` extends `CrabShip` and adds only what a small crab never does.
+- **A hook for subclasses.** The crab ship's decisions moved into a function of their own, `_give_orders()`. The flagship overrides it: "sailing
+  home? Then do that. Otherwise do what every crab does", which is `super(delta)`.
+- **A leash.** Without one, the boss would follow you across the map, or you could lure it anywhere. It has two limits: how far it lets you get, and how
+  far it goes from home. It takes up a fight again only at 75 % of its leash. That gap (hysteresis) keeps it from changing its mind every frame.
+- **Shared resources.** An inherited scene uses the *same* shape resources as its parent. If the flagship made the crabs' lookout circle bigger, it
+  would grow for all crabs. So it has shapes of its own.
+- **Overriding one detail of a widget.** `BossBar` extends `HealthBar` and replaces three small functions: the text, the color and the badge.
+  The draining chip and the shaking come for free.
+
+### Measured, not guessed
+
+Bots fought it, with a limit of 150 seconds. With 900 health the wins took too long, so it got 750:
+
+| How it plays | Upgrades at level 4 | Upgrades at level 2 |
+|---|---|---|
+| circles and fires | 5 of 6, 67 s, 73 of 180 health left | not measured with 750 |
+| circles, aims badly | 6 of 6, 58 s, 81 left | not measured |
+| also hides in the shell | 5 of 6, 106 s, 119 left | 4 of 6, 123 s, 75 of 140 left |
+
+With 900 health and no upgrades, the bots won none of 4 fights: this boss is for a ship that has been to the shipwright. Bots don't use the crew or dive,
+so a player has a bit more in hand. The next step adds tricks, and step 46 sets the final numbers.
+
+### A test that was wrong
+
+At first no bot ever fired a shot. The test had dropped it on a neighbouring island. When a result looks impossible, check the test
+before the game.
+
+### Key files
+
+- `scenes/enemies/flagship.gd`: `_give_orders()`, `_has_got_away()`, `_mend()`
+- `scenes/enemies/flagship.tscn`: the numbers
+- `scenes/world/main.gd`: `_post_flagship()` and the three `_on_...` functions of the fight
+- `scenes/ui/boss_bar.gd`
+
+### Before moving on, make sure you understand
+
+- What `super(delta)` does in the flagship's `_give_orders()`.
+- Why the flagship needs collision shapes of its own.
+- Why the waves stop during the fight, and why they go on when you flee.

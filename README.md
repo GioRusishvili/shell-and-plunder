@@ -69,6 +69,10 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - The big camp's chest also holds a **piece of a sea chart**. A piece is yours for good as soon as you find it, even if you sink
     afterwards. Three pieces make the chart complete, and from the next run on a **crown** on the map marks the
     island of the **Crab Admiral**
+- The admiral's flagship, the **Royal Pincer**, lies at anchor off that island. It is slow, but five heavy cannons
+  look out of each side and none out of the bow or the stern. Come close and it attacks. Its health is shown at the top of the
+  screen, and no more waves come while you fight. If you get away, it sails back and its crew mends the hull. If you sink, you
+  keep the chart
   - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
     strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
     **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
@@ -141,7 +145,7 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
-- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout (done), a flagship to sink and a duel ashore
+- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout and a flagship to sink (done), the flagship's tricks and a duel ashore
 
 ## Project layout
 
