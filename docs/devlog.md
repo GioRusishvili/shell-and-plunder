@@ -2221,3 +2221,55 @@ played well, and in 3 of 8 when it played carelessly. A beginner hardly notices 
 - What would happen if `_on_raid_ended()` forgot to call `cast_off()`.
 - Why Snap is on a layer of its own.
 - Why the camp emits a signal instead of moving the camera itself.
+
+---
+
+## Step 36: the cutlass (2026-12-23)
+
+### What was built
+
+- **A cutlass.** Q or E swings it in a wide arc in front of Snap. The next swing comes back from the other side.
+- **Crates and barrels** in every crab camp: five crates (one blow, 2 gold each) and two barrels (two blows, 4 gold
+  each). They stand somewhere else on every island, but always in the same places on the same island.
+- **What a blow feels like**: a whoosh, a trail behind the blade, flying splinters, broken planks on the ground, and the
+  blade sticks for a moment when it hits.
+
+### Concepts
+
+- **The phases of an attack.** Wind-up (0.05 s), swing (0.12 s), recovery (0.16 s). Only the swing hurts. A long wind-up warns
+  the other side, a long recovery makes a miss expensive. Snap's are short, because the player should feel quick. The
+  crabs of the next step will get longer ones.
+- **Area for the distance, angle for the direction.** An `Area2D` with a circle finds everything within reach. Whether it is in
+  front of Snap, and whether the blade has got there yet, is a comparison of angles.
+- **Hit once.** The swing lasts about seven physics frames, and a crate is inside the area in all of them. The list `_struck`
+  remembers who has had their share. Without it, a barrel would break at the first blow.
+- **Hit pause.** The blade stops for 0.05 s when it hits. You hardly see it, but the blow feels heavy.
+- **Input memory (buffering).** Players press the next blow a little too early. The cutlass remembers a press for 0.2 s and
+  swings as soon as it can. Without that, the game seems to swallow key presses.
+- **Inherited scene.** `barrel.tscn` is `crate.tscn` with a few settings changed: look, shape, health and gold. A change to
+  the crate also reaches the barrel. `wood_burst.tscn` is made from the cannonball's `hit_burst.tscn` in the same way.
+- **Components pay off.** A crate is a `Hurtbox`, a `Health`, a `HitFlash` and a `LootDrop`, all written for ships. Only
+  the cutlass is new.
+- **A seed from the shape.** `hash(_shore)` turns the shoreline into a number, and that number is the seed for the crates. The
+  same island always gets the same camp, without storing anything.
+- **New collision layer** `enemy_on_foot`: what Snap's cutlass can hit. Cannonballs don't look for it.
+
+### Checked
+
+- Hit up to 75 degrees to either side, but not at 100 or behind. Hit with the middle up to 72 px away, but not at 80.
+- A bot played whole raids on five maps, smashed everything and got all the gold. It left once in the middle and landed
+  again: what was smashed stayed smashed.
+- 120 maps: seven crates and barrels in every camp, at least 80 px apart, none in the way of the gangplank.
+
+### Key files
+
+- `scripts/components/cutlass.gd`: the phases, `_strike()`
+- `scenes/raid/crate.gd`, `crate.tscn` and `barrel.tscn`
+- `scenes/raid/captain_snap.gd`: `_walk()`, `_on_swung()`
+- `scenes/landmarks/crab_camp.gd`: `_put_down_supplies()`, `_has_room()`
+
+### Before moving on, make sure you understand
+
+- What would happen to a barrel without the list `_struck`.
+- Why the cutlass emits `swung` and `struck` but knows nothing about crates.
+- Which settings you would change to turn the cutlass into a slow, heavy hammer.
