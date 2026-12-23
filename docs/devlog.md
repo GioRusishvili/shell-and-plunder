@@ -2473,3 +2473,63 @@ that have shrunk to a line. 250 camps, no warnings.
 - Why looking 70 pixels ahead isn't enough for a long wall.
 - Why crates aren't in the navigation mesh.
 - Why the crabs are placed before the huts.
+
+---
+
+## Step 40: balance and version 0.6.0 (2026-12-24)
+
+### What was built
+
+- **A small and a big camp** on every map: 2 or 4 sailors, always with one coconut thrower. The chest holds 16 gold for each sailor, so
+  32 or 64.
+- **The sign counts the crabs** before you land.
+- **Version 0.6.0**: raids on foot.
+
+### Measured, not guessed
+
+Bots raided the finished camps, 9 raids each (the one marked * 5). Hearts left, of 3, and how often Snap was knocked out:
+
+| How it plays | Small camp | Big camp |
+|---|---|---|
+| dodges in time | 2.4, 1 of 5 * | 2.1, never |
+| dodges in time, and uses the shell | not measured | 2.0, never |
+| hammers the key, and hides from every blow | not measured | 1.3, 1 of 9 |
+| dodges too late, and uses the shell | 1.1, 2 of 9 | 0.8, 4 of 9 |
+| hammers the key | 0.8, 3 of 9 | 0.0, 9 of 9 |
+| dodges too late | 0.4, 6 of 9 | not measured |
+
+- **Beginners get a chance.** With three sailors in every camp, a careless player lost most raids. A good player hardly noticed
+  the difference between two sailors and four.
+- **No trick beats everything.** Dodging is best, hiding is a good second, and hammering the key never wins a big camp.
+- **Gold:** all camps of a map together hold about 155, the chests on other islands 125, the two forts 120.
+
+### An idea that didn't work
+
+First, camps were to get harder with their distance from the start. But camps are nearly always placed far out: only 6 of 150 would have
+been easy. The rule sounded right, and only counting showed that it did nothing. Now the first camp of a map is small and the last
+one is big, wherever they are.
+
+### Checked, and left alone
+
+- **Retreating.** Whoever goes back aboard and lands again has three fresh hearts, and beaten crabs stay beaten. That costs time,
+  and it only works while no crab ships are near. Knowing when to leave is part of being a pirate.
+- **A whole journey:** land, retreat, return, open the chest, get knocked out in the big camp, sail home. All the gold arrived.
+
+### Concepts
+
+- **Risk and reward.** A bigger reward should ask for a bigger risk. It becomes a decision only if the player knows both
+  *before* choosing. That is what the sign is for.
+- **Difficulty is different for everybody.** One number can be unnoticeable for a good player and decide everything for a beginner. So test with
+  several kinds of players, not with an average one.
+- **Check what a rule does, not only what it says.** Counting 150 camps took a minute.
+
+### Key files
+
+- `scenes/world/archipelago.gd`: `fewest_camp_sailors`, `most_camp_sailors`, `camp_treasure_per_sailor`
+- `scenes/landmarks/crab_camp.gd`: `_update_dock_hint()`
+
+### Before moving on, make sure you understand
+
+- Why two camps of different size are more interesting than two equal ones.
+- Why making camps harder farther out changed almost nothing.
+- Why it matters that the sign shows the crabs before landing.
