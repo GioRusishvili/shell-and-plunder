@@ -2396,3 +2396,80 @@ Bots raided 16 camps each, with three sailors and one thrower. Hearts left, of 3
 - What would go wrong without `super()` in the sailor's `_ready()`.
 - Why a coconut can hurt its thrower after the bounce, but not before.
 - Why the thrower aims only halfway to where Snap will be.
+
+---
+
+## Step 39: camps and treasure (2026-12-24)
+
+### What was built
+
+- **Three kinds of camp.** A *fort* has a ring of palisades with two or three gates, a *half wall* is open on one side, and
+  *screens* are a few short pieces. The walls follow the shoreline, so no two camps are the same. The same map always has the
+  same camps.
+- **Huts**, up to two in each camp.
+- **Walls matter.** Nobody walks through them, no blade or coconut goes through, and crabs can't see what is behind them. The same is
+  true for huts and crates.
+- **A chained chest.** It opens once the last crab is beaten. The sign shows how many are left.
+- **Crabs find their way** around walls.
+- **Bigger camp islands** (360 instead of 310), because walls need room.
+
+### Finding the way
+
+At first, crabs only had the `CourseFinder`, which looks 70 pixels ahead. That is enough for a crate. Behind a long wall, a sailor ran
+back and forth forever: each time it turned away from the wall, the straight way looked better again. Many test raids
+never ended.
+
+Now two helpers work together:
+
+- The **path finder** knows the whole camp, and leads from corner to corner.
+- The **course finder** sees what is right ahead, such as a crate, which could be smashed at any time.
+
+After that, the same raids took 4 to 16 seconds.
+
+### Concepts
+
+- **`NavigationRegion2D`** holds a map of the ground somebody can walk on, made of flat pieces (a *navigation mesh*).
+- **`NavigationAgent2D`** belongs to whoever walks. It gets a `target_position`, and `get_next_path_position()` tells the next
+  corner on the way.
+- **Baking** works out the mesh: the whole beach, minus everything that is built, minus a margin (`agent_radius`), so that crabs don't
+  scrape along the walls. It happens once per camp and takes about 5 milliseconds.
+- **Global and local.** The path finder thinks about the whole way, the course finder only about the next step. Many games
+  combine the two.
+- **Rays.** "Is there a wall in between?" is one straight line through the physics world. Eyes, blades and throws all ask it.
+- **Order matters when things are placed at random.** At first, huts came before crabs and took their room: some forts had no
+  crabs at all, and an open chest. What a camp can't do without comes first now.
+
+### What was measured
+
+150 camps: four crabs in each, and the chest can be reached from every beach. 120 of them have all 7 crates and barrels, the
+tightest have 3. Bots raided 9 camps each (the first one 18). Hearts left, of 3:
+
+| How it plays | Hearts left | Knocked out |
+|---|---|---|
+| dodges in time | 2.0 | 1 of 18 |
+| dodges in time, and uses the shell | 2.3 | 1 of 9 |
+| hammers the key | 0.7 | 5 of 9 |
+| dodges too late | 0.2 | 7 of 9 |
+| dodges too late, and uses the shell | 1.1 | 3 of 9 |
+
+Camps are harder now, because nobody can grab the treasure and run. And the shell, which seemed useless in step 38, helps slow
+players the most. (Two raids didn't end, because the bot got lost on its way back to the ship. Their hearts aren't counted.)
+
+### A warning that wouldn't go away
+
+Godot warned that a few pieces of the mesh overlap. Baking leaves some corners less than a pixel apart, and Godot can't tell those from an
+overlap. A finer grid only made the warning rarer. `_weld()` cures it: it moves every corner to a whole pixel and drops pieces
+that have shrunk to a line. 250 camps, no warnings.
+
+### Key files
+
+- `scenes/landmarks/crab_camp.gd`: `_build_palisades()`, `_find_paths()`, `_weld()`, `_on_crab_beaten()`
+- `scenes/raid/crab_on_foot.gd`: `_run_to()`, `_is_target_hidden()`
+- `scenes/raid/palisade.gd`: a line becomes a wall
+- `scripts/components/cutlass.gd`: `_is_behind_something()`
+
+### Before moving on, make sure you understand
+
+- Why looking 70 pixels ahead isn't enough for a long wall.
+- Why crates aren't in the navigation mesh.
+- Why the crabs are placed before the huts.
