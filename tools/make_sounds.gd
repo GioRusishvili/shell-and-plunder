@@ -49,6 +49,7 @@ func _initialize() -> void:
 	_save("ouch", _make_ouch(), 0.65)
 	_save("clack", _make_clack(), 0.7)
 	_save("alert", _make_alert(), 0.5)
+	_save("coconut", _make_coconut(), 0.7)
 	quit()
 
 
@@ -103,6 +104,16 @@ func _make_clack() -> PackedFloat32Array:
 	_mix(sound, _tone(880.0, 700.0, 0.12, 40.0), 0.0, 1.0)
 	_mix(sound, _tone(1900.0, 1650.0, 0.08, 60.0), 0.0, 0.5)
 	_mix(sound, _noise(0.05, 7000.0, 2500.0, 80.0), 0.0, 0.8)
+	return sound
+
+
+# A coconut cracks open: hollow, with two halves falling apart.
+func _make_coconut() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.32)
+	_mix(sound, _tone(520.0, 400.0, 0.16, 26.0), 0.0, 1.0)
+	_mix(sound, _noise(0.06, 5000.0, 1800.0, 60.0), 0.0, 0.8)
+	_mix(sound, _tone(640.0, 560.0, 0.1, 40.0), 0.09, 0.45)
+	_mix(sound, _tone(590.0, 520.0, 0.1, 40.0), 0.16, 0.3)
 	return sound
 
 

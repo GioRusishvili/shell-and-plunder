@@ -15,6 +15,8 @@ extends Area2D
 ## What stops the ball without being hurt by it: islands. (Whom the ball can hurt is up to
 ## the CannonBattery that fires it.)
 @export_flags_2d_physics var blocked_by: int = 16  # world
+## What flies up when the ball strikes one of those.
+@export var ground_colors: PackedColorArray = PackedColorArray([Palette.SAND, Palette.SAND_WET, Palette.WHITE])
 ## Share of its speed the ball keeps when it bounces off a shell.
 @export_range(0.0, 1.0, 0.05) var bounce_speed: float = 0.6
 ## How long a whole flight takes after a bounce. Off the top of a shell it is shorter.
@@ -82,7 +84,7 @@ func _on_body_entered(body: Node2D) -> void:
 	var burst: HitBurst = _make_effect(hit_effect_scene) as HitBurst
 	if burst != null:
 		burst.direction = -velocity.normalized()  # the sand sprays back at the shooter
-		burst.splinter_colors = PackedColorArray([Palette.SAND, Palette.SAND_WET, Palette.WHITE])
+		burst.splinter_colors = ground_colors
 	_stop_with(burst)
 
 

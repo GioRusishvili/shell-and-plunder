@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bokemq6vkddj8"]
+
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="1_burst"]
+[ext_resource type="AudioStream" uid="uid://cmoh61f56ew4" path="res://assets/audio/coconut.wav" id="2_coconut"]
+
+[node name="CoconutBurst" instance=ExtResource("1_burst")]
+duration = 0.45
+power = 0.8
+splinter_count = 9
+splinter_colors = PackedColorArray(0.56078434, 0.3529412, 0.18039216, 1, 1, 1, 1, 1)
+
+[node name="Sound" parent="."]
+stream = ExtResource("2_coconut")
+volume_db = -4.0

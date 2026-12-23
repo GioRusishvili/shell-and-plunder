@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bt7tbp58u6tr6"]
+
+[ext_resource type="PackedScene" uid="uid://dvf6twfkdxt" path="res://scenes/raid/crab_on_foot.tscn" id="1_crab"]
+[ext_resource type="Script" uid="uid://b7weugxowqq2e" path="res://scenes/raid/coconut_thrower.gd" id="2_thrower"]
+[ext_resource type="Script" uid="uid://bf2qanw6gbnlj" path="res://scenes/raid/coconut_thrower_visuals.gd" id="3_visuals"]
+[ext_resource type="PackedScene" uid="uid://c5blnaknlpm14" path="res://scenes/projectiles/coconut.tscn" id="4_coconut"]
+[ext_resource type="AudioStream" uid="uid://bwvoqj4omf5a8" path="res://assets/audio/swing.wav" id="5_swing"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+
+[node name="CoconutThrower" instance=ExtResource("1_crab")]
+script = ExtResource("2_thrower")
+coconut_scene = ExtResource("4_coconut")
+run_speed = 100.0
+sight = 250.0
+lose_sight = 420.0
+
+[node name="Visuals" parent="."]
+script = ExtResource("3_visuals")
+
+[node name="LootDrop" parent="."]
+gold = 4
+
+[node name="ThrowSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_swing")
+volume_db = -11.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")

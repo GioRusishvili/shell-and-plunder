@@ -10,7 +10,7 @@ extends Landmark
 ## - KNOCKED_OUT: Snap has lost all hearts and lies there for a moment.
 ## - LEAVING: Snap walks back to the ship, or is hauled back on a rope.
 ##
-## Crab sailors guard the chest. Crates and barrels stand around, for Snap to smash. Whoever is knocked out
+## Crab sailors and coconut throwers guard the chest. Crates and barrels stand around, for Snap to smash. Whoever is knocked out
 ## doesn't get a second try: the camp's treasure is lost.
 ##
 ## The camp only runs the raid itself. What it means for the ship, the waves, the camera and the HUD is up
@@ -38,6 +38,8 @@ enum Phase { IDLE, LANDING, ASHORE, KNOCKED_OUT, LEAVING }
 @export_group("Guards")
 @export var sailor_scene: PackedScene
 @export_range(0, 50, 1) var sailor_count: int = 3
+@export var thrower_scene: PackedScene
+@export_range(0, 50, 1) var thrower_count: int = 1
 ## Their posts are at most this far from the chest.
 @export_range(0.0, 1000.0, 1.0, "suffix:px") var farthest_post: float = 140.0
 ## Snap lies there for this long before the crew pulls.
@@ -63,7 +65,7 @@ var _snap: CaptainSnap
 var _shore: PackedVector2Array = PackedVector2Array()
 var _landing: Vector2 = Vector2.ZERO  # where the gangplank meets the beach
 var _has_left_plank: bool = false
-var _taken_spots: PackedVector2Array = PackedVector2Array()  # by crates and sailors
+var _taken_spots: PackedVector2Array = PackedVector2Array()  # by crates and crabs
 var _out_for: float = 0.0  # how long Snap has been lying there
 
 @onready var _chest: TreasureChest = $TreasureChest
@@ -71,7 +73,7 @@ var _out_for: float = 0.0  # how long Snap has been lying there
 @onready var _shore_shape: CollisionPolygon2D = $Shoreline/ShorelineShape
 @onready var _gangplank: Gangplank = $Gangplank
 @onready var _supplies: Node2D = $Supplies
-@onready var _sailors: Node2D = $Sailors
+@onready var _crabs: Node2D = $Crabs
 @onready var _rope: Rope = $Rope
 @onready var _plank_sound: EffectSound = $PlankSound
 
@@ -97,7 +99,7 @@ func settle(shore: PackedVector2Array) -> void:
 	_shore_shape.polygon = fence
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = hash(shore)  # the same island always gets the same camp
-	_post_sailors(random)
+	_post_crabs(random)
 	_put_down_supplies(random)
 
 
@@ -156,8 +158,8 @@ func get_walkers() -> Array[Node2D]:
 	if _snap == null:
 		return walkers
 	walkers.append(_snap)
-	for sailor: CrabSailor in _get_standing_sailors():
-		walkers.append(sailor)
+	for crab: CrabOnFoot in _get_standing_crabs():
+		walkers.append(crab)
 	return walkers
 
 
@@ -165,37 +167,39 @@ func get_symbol() -> Symbol:
 	return Symbol.NONE if is_used else Symbol.CAMP
 
 
-func _post_sailors(random: RandomNumberGenerator) -> void:
-	for i: int in sailor_count:
+func _post_crabs(random: RandomNumberGenerator) -> void:
+	for i: int in sailor_count + thrower_count:
 		var spot: Vector2 = _find_spot(random, farthest_post)
 		if spot == Vector2.ZERO:
 			return  # the island is full
 		_taken_spots.append(spot)
-		var sailor: CrabSailor = sailor_scene.instantiate() as CrabSailor
-		sailor.pickup_parent = pickup_parent
-		sailor.position = spot
-		sailor.rotation = spot.angle()  # looking out to sea
-		sailor.saw_target.connect(_call_sailors_to_arms)
-		_sailors.add_child(sailor)
+		var scene: PackedScene = sailor_scene if i < sailor_count else thrower_scene
+		var crab: CrabOnFoot = scene.instantiate() as CrabOnFoot
+		crab.pickup_parent = pickup_parent
+		crab.projectile_parent = projectile_parent
+		crab.position = spot
+		crab.rotation = spot.angle()  # looking out to sea
+		crab.saw_target.connect(_call_crabs_to_arms)
+		_crabs.add_child(crab)
 
 
-func _get_standing_sailors() -> Array[CrabSailor]:
-	var standing: Array[CrabSailor] = []
-	for child: Node in _sailors.get_children():
-		var sailor: CrabSailor = child as CrabSailor
-		if sailor.is_standing():
-			standing.append(sailor)
+func _get_standing_crabs() -> Array[CrabOnFoot]:
+	var standing: Array[CrabOnFoot] = []
+	for child: Node in _crabs.get_children():
+		var crab: CrabOnFoot = child as CrabOnFoot
+		if crab.is_standing():
+			standing.append(crab)
 	return standing
 
 
-func _send_sailors_after(target: Node2D) -> void:
-	for sailor: CrabSailor in _get_standing_sailors():
-		sailor.target = target
+func _send_crabs_after(target: Node2D) -> void:
+	for crab: CrabOnFoot in _get_standing_crabs():
+		crab.target = target
 
 
-func _call_sailors_to_arms() -> void:
-	for sailor: CrabSailor in _get_standing_sailors():
-		sailor.call_to_arms()
+func _call_crabs_to_arms() -> void:
+	for crab: CrabOnFoot in _get_standing_crabs():
+		crab.call_to_arms()
 
 
 func _put_down_supplies(random: RandomNumberGenerator) -> void:
@@ -246,7 +250,7 @@ func _is_snap_heading_aboard() -> bool:
 
 func _go_aboard() -> void:
 	phase = Phase.LEAVING
-	_send_sailors_after(null)
+	_send_crabs_after(null)
 	_plank_sound.play_varied()
 	_snap.cross(_snap.global_position, player.get_captain_spot(), false)
 
@@ -254,7 +258,7 @@ func _go_aboard() -> void:
 func _on_snap_crossed() -> void:
 	if phase == Phase.LANDING:
 		phase = Phase.ASHORE
-		_send_sailors_after(_snap)
+		_send_crabs_after(_snap)
 		return
 	phase = Phase.IDLE
 	_gangplank.hide()
@@ -267,7 +271,7 @@ func _on_snap_crossed() -> void:
 func _on_snap_knocked_out() -> void:
 	phase = Phase.KNOCKED_OUT
 	_out_for = 0.0
-	_send_sailors_after(null)
+	_send_crabs_after(null)
 	announced.emit("Knocked out!", "Your crew hauls you back" if is_used else "Your crew hauls you back, but the treasure is lost")
 	is_used = true
 

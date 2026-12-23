@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c5blnaknlpm14"]
+
+[ext_resource type="PackedScene" uid="uid://b61xgndbpt4la" path="res://scenes/projectiles/cannonball.tscn" id="1_ball"]
+[ext_resource type="Script" uid="uid://ce1lc388dyga1" path="res://scenes/projectiles/coconut.gd" id="2_coconut"]
+[ext_resource type="Script" uid="uid://cbl5f2vjy570m" path="res://scenes/projectiles/coconut_visuals.gd" id="3_visuals"]
+[ext_resource type="PackedScene" uid="uid://bokemq6vkddj8" path="res://scenes/effects/coconut_burst.tscn" id="4_burst"]
+
+[node name="Coconut" instance=ExtResource("1_ball")]
+collision_layer = 8
+collision_mask = 64
+script = ExtResource("2_coconut")
+splash_scene = ExtResource("4_burst")
+hit_effect_scene = ExtResource("4_burst")
+blocked_by = 128
+ground_colors = PackedColorArray(0.56078434, 0.3529412, 0.18039216, 1, 1, 1, 1, 1)
+
+[node name="Visuals" parent="."]
+script = ExtResource("3_visuals")
