@@ -57,7 +57,7 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 ## Camps are at least this far from the start.
 @export_range(0.0, 20000.0, 50.0, "suffix:px") var camp_distance: float = 1300.0
 ## Camps need room to walk around.
-@export_range(80.0, 1000.0, 5.0, "suffix:px") var camp_island_radius: float = 310.0
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var camp_island_radius: float = 360.0
 ## Where crab ships are. Nobody goes ashore while they are after the ship. Pick it in the Inspector.
 @export var waves: WaveSpawner
 

@@ -56,6 +56,9 @@ target = NodePath("../Visuals")
 [node name="Knockback" type="Node" parent="."]
 script = ExtResource("knockback")
 
+[node name="PathFinder" type="NavigationAgent2D" parent="."]
+path_desired_distance = 14.0
+
 [node name="CourseFinder" type="ShapeCast2D" parent="."]
 enabled = false
 shape = SubResource("CircleShape2D_course")

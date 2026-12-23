@@ -59,6 +59,7 @@ var _walked: float = 0.0
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _knockback: Knockback = $Knockback
+@onready var _path_finder: NavigationAgent2D = $PathFinder
 @onready var _course_finder: CourseFinder = $CourseFinder
 @onready var _loot_drop: LootDrop = $LootDrop
 @onready var _alert_sound: EffectSound = $AlertSound
@@ -164,9 +165,15 @@ func _guard(delta: float) -> void:
 	_face(_look, delta * 0.4)
 
 
-# The course finder was made for ships and islands, but it only knows "a circle" and "what is in its way".
+# Two helpers find the way. The path finder knows the whole camp and leads around palisades and huts, from
+# corner to corner. The course finder only sees what is right ahead, such as a crate, which could be smashed
+# at any time.
 func _run_to(goal: Vector2, share: float, delta: float) -> void:
-	var way: Vector2 = goal - global_position
+	const WORTH_A_NEW_PATH: float = 12.0
+	if _path_finder.target_position.distance_to(goal) > WORTH_A_NEW_PATH:
+		_path_finder.target_position = goal
+	var next_corner: Vector2 = _path_finder.get_next_path_position()
+	var way: Vector2 = (goal if _path_finder.is_navigation_finished() else next_corner) - global_position
 	var heading: float = _course_finder.find_heading(way.angle(), way.length())
 	velocity = velocity.move_toward(Vector2.from_angle(heading) * run_speed * share, acceleration * delta)
 	_face(heading, delta)

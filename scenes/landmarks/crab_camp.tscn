@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" uid="uid://bx52afkd0vv4u" path="res://scenes/raid/crab_sailor.tscn" id="10_sailor"]
 [ext_resource type="Script" uid="uid://dnctd1p64ha7" path="res://scenes/raid/rope.gd" id="11_rope"]
 [ext_resource type="PackedScene" uid="uid://bt7tbp58u6tr6" path="res://scenes/raid/coconut_thrower.tscn" id="12_thrower"]
+[ext_resource type="PackedScene" uid="uid://3k33m3ly717q" path="res://scenes/raid/palisade.tscn" id="13_palisade"]
+[ext_resource type="PackedScene" uid="uid://dutjvfcqufo8d" path="res://scenes/raid/crab_hut.tscn" id="14_hut"]
+[ext_resource type="AudioStream" uid="uid://dnearu554l7ig" path="res://assets/audio/unlock.wav" id="15_unlock"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_zone"]
 radius = 46.0
@@ -24,6 +27,8 @@ script = ExtResource("1_camp")
 snap_scene = ExtResource("3_snap")
 sailor_scene = ExtResource("10_sailor")
 thrower_scene = ExtResource("12_thrower")
+palisade_scene = ExtResource("13_palisade")
+hut_scene = ExtResource("14_hut")
 crate_scene = ExtResource("8_crate")
 barrel_scene = ExtResource("9_barrel")
 clearing = 125.0
@@ -45,6 +50,10 @@ build_mode = 1
 
 [node name="Gangplank" type="Node2D" parent="."]
 script = ExtResource("5_plank")
+
+[node name="Paths" type="NavigationRegion2D" parent="."]
+
+[node name="Buildings" type="Node2D" parent="."]
 
 [node name="Supplies" type="Node2D" parent="."]
 
@@ -73,6 +82,13 @@ script = ExtResource("11_rope")
 
 [node name="PlankSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("7_aboard")
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+
+[node name="UnlockSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("15_unlock")
+volume_db = -4.0
 max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("6_effect")
