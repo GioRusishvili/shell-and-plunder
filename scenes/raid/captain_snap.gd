@@ -5,6 +5,8 @@ extends CharacterBody2D
 ## At sea, the keys steer a heavy ship. Ashore they simply point: up is up on the screen, whichever way
 ## Snap is facing.
 ##
+## The Cutlass swings the way Snap is facing. Snap can't turn during a swing, and walks slower.
+##
 ## The way over the gangplank goes by itself: whoever sends Snap ashore calls cross() and waits for
 ## `crossed`.
 
@@ -21,6 +23,10 @@ signal gold_collected(amount: int)
 @export_range(0.1, 50.0, 0.1) var turn_speed: float = 14.0
 ## How far one step goes.
 @export_range(1.0, 200.0, 1.0, "suffix:px") var stride: float = 30.0
+
+@export_group("Cutlass")
+## How much of the walking speed is left during a swing.
+@export_range(0.0, 1.0, 0.05) var speed_while_swinging: float = 0.45
 
 @export_group("Gangplank")
 @export_range(1.0, 1000.0, 1.0, "suffix:px/s") var crossing_speed: float = 130.0
@@ -41,11 +47,14 @@ var _walked: float = 0.0  # all the way so far, for the steps
 @onready var _pickup_magnet: PickupMagnet = $PickupMagnet
 @onready var _coin_sound: CoinSound = $CoinSound
 @onready var _step_sound: EffectSound = $StepSound
+@onready var _cutlass: Cutlass = $Cutlass
+@onready var _swing_sound: EffectSound = $SwingSound
 
 
 func _ready() -> void:
 	_pickup_magnet.gold_collected.connect(gold_collected.emit)
 	_pickup_magnet.gold_collected.connect(_coin_sound.ring.unbind(1))
+	_cutlass.swung.connect(_on_swung)
 
 
 func _physics_process(delta: float) -> void:
@@ -54,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(delta)
 	_make_steps(delta)
+	_visuals.show_blade(_cutlass.get_blade_angle(), _cutlass.get_sweep_start(), _cutlass.get_trail())
 
 
 ## Walks over the gangplank from one spot to another (in the world), and grows or shrinks on the way:
@@ -63,6 +73,7 @@ func cross(from: Vector2, to: Vector2, is_going_ashore: bool) -> void:
 	_is_going_ashore = is_going_ashore
 	_cross_from = from
 	_cross_to = to
+	_cutlass.stop()
 	z_index = 1  # over the ship, which is drawn after the island
 
 
@@ -70,9 +81,12 @@ func _walk(delta: float) -> void:
 	# get_vector() turns four actions into one arrow that is never longer than 1. Adding up two of them
 	# by hand would make walking diagonally faster.
 	walk_direction = Input.get_vector(&"walk_left", &"walk_right", &"walk_up", &"walk_down")
-	velocity = velocity.move_toward(walk_direction * walk_speed, acceleration * delta)
+	if Input.is_action_just_pressed(&"swing"):
+		_cutlass.swing()
+	var speed: float = walk_speed * (speed_while_swinging if _cutlass.is_swinging() else 1.0)
+	velocity = velocity.move_toward(walk_direction * speed, acceleration * delta)
 	move_and_slide()
-	if not walk_direction.is_zero_approx():
+	if not walk_direction.is_zero_approx() and not _cutlass.is_swinging():
 		_face(walk_direction.angle(), delta)
 
 
@@ -88,6 +102,13 @@ func _cross(delta: float) -> void:
 		z_index = 0
 		velocity = Vector2.ZERO
 		crossed.emit()
+
+
+# Turning takes a moment, but a swing should go where the player is pointing right now.
+func _on_swung() -> void:
+	if not walk_direction.is_zero_approx():
+		rotation = walk_direction.angle()
+	_swing_sound.play_varied()
 
 
 func _face(angle: float, delta: float) -> void:

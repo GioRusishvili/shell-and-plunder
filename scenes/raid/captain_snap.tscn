@@ -7,12 +7,17 @@
 [ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="5_coin"]
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
 [ext_resource type="AudioStream" uid="uid://pipct47b7roe" path="res://assets/audio/step.wav" id="7_step"]
+[ext_resource type="Script" uid="uid://b5lp4w6lehvkq" path="res://scripts/components/cutlass.gd" id="8_cutlass"]
+[ext_resource type="AudioStream" uid="uid://bwvoqj4omf5a8" path="res://assets/audio/swing.wav" id="9_swing"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 15.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
 radius = 60.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_blade"]
+radius = 56.0
 
 [node name="CaptainSnap" type="CharacterBody2D"]
 collision_layer = 64
@@ -49,3 +54,19 @@ max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("6_effect")
 pitch_variation = 0.15
+
+[node name="Cutlass" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 256
+monitorable = false
+script = ExtResource("8_cutlass")
+
+[node name="BladeShape" type="CollisionShape2D" parent="Cutlass"]
+shape = SubResource("CircleShape2D_blade")
+
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("9_swing")
+volume_db = -10.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")

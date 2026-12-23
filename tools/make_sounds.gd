@@ -43,6 +43,9 @@ func _initialize() -> void:
 	_save("swoop", _make_swoop(), 0.6)
 	_save("dizzy", _make_dizzy(), 0.5)
 	_save("step", _make_step(), 0.4)
+	_save("swing", _make_swing(), 0.5)
+	_save("knock", _make_knock(), 0.6)
+	_save("smash", _make_smash(), 0.75)
 	quit()
 
 
@@ -51,6 +54,34 @@ func _make_step() -> PackedFloat32Array:
 	var sound: PackedFloat32Array = _silence(0.14)
 	_mix(sound, _swell(_noise(0.12, 3200.0, 1100.0, 32.0), 0.012), 0.0, 1.0)
 	_mix(sound, _tone(150.0, 90.0, 0.08, 45.0), 0.0, 0.5)
+	return sound
+
+
+# A blade through the air.
+func _make_swing() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.24)
+	_mix(sound, _swell(_noise(0.2, 1500.0, 5200.0, 12.0), 0.07), 0.0, 1.0)
+	return sound
+
+
+# A blade against a barrel that holds.
+func _make_knock() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.22)
+	_mix(sound, _tone(310.0, 240.0, 0.18, 28.0), 0.0, 1.0)
+	_mix(sound, _tone(690.0, 610.0, 0.1, 50.0), 0.0, 0.4)
+	_mix(sound, _noise(0.04, 5000.0, 2000.0, 90.0), 0.0, 0.6)
+	return sound
+
+
+# Wood breaking: one big crack, then smaller ones as the pieces come down.
+func _make_smash() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.55)
+	_mix(sound, _noise(0.2, 5500.0, 900.0, 20.0), 0.0, 1.0)
+	_mix(sound, _tone(210.0, 90.0, 0.2, 20.0), 0.0, 0.8)
+	for i: int in 5:
+		var at: float = 0.09 + 0.07 * i + _random.randf_range(0.0, 0.03)
+		_mix(sound, _tone(_random.randf_range(380.0, 720.0), 300.0, 0.07, 60.0), at, 0.4 - 0.06 * i)
+		_mix(sound, _noise(0.04, 4000.0, 1500.0, 90.0), at, 0.35 - 0.05 * i)
 	return sound
 
 

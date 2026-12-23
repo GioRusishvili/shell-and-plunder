@@ -276,7 +276,7 @@ func _on_raid_began(snap: CaptainSnap) -> void:
 	snap.gold_collected.connect(_on_gold_collected)
 	_camera.follow(snap, true)
 	_hud.show_ashore(true)
-	_hud.announce("Ashore!", "Walk with %s" % InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "))
+	_hud.announce("Ashore!", "Walk with %s, swing with %s" % [InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "), InputHints.key_name(&"swing")])
 
 
 func _on_raid_ended() -> void:
