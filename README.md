@@ -61,7 +61,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - a **crab camp**, marked with a red **X** once you have found it. Here you go ashore yourself: Old Barnacle drops
     anchor, and you walk over the gangplank as Captain Snap to fetch the treasure. Nothing happens at sea
     meanwhile, but you can only land while no crab ships are after you. Cross the plank again to sail on.
-    Swing your **cutlass** to smash the crates and barrels: there is gold in them. A barrel takes two blows
+    Swing your **cutlass** to smash the crates and barrels: there is gold in them. A barrel takes two blows.
+    Every camp is built differently, with **palisades** and huts that stop blades, coconuts and curious eyes.
+    The treasure chest is in **chains** until you have beaten every crab in the camp
   - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
     strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
     **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
@@ -134,7 +136,7 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (in progress):** on-foot island raids. So far: going ashore at crab camps to fetch the treasure, a
   cutlass to smash crates and barrels, crab sailors and coconut throwers to fight,
-  and a shell to hide in
+  a shell to hide in, and camps with palisades around a chained chest
 
 ## Project layout
 
