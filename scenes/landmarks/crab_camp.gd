@@ -23,6 +23,8 @@ extends Landmark
 signal raid_began(snap: CaptainSnap)
 ## Captain Snap is back aboard, on foot or on a rope.
 signal raid_ended(was_knocked_out: bool)
+## There was a piece of the sea chart in the chest.
+signal chart_piece_found
 
 enum Phase { IDLE, LANDING, ASHORE, KNOCKED_OUT, LEAVING }
 ## FORT: a ring of palisades with two or three gates. HALF_WALL: one long palisade, open on the other side.
@@ -80,6 +82,8 @@ enum Plan { FORT, HALF_WALL, SCREENS }
 
 ## Tells whether crab ships are after Old Barnacle. Whoever makes the camp hands this over.
 var waves: WaveSpawner
+## Whether a piece of the sea chart lies in the chest, besides the gold.
+var has_chart_piece: bool = false
 
 var phase: Phase = Phase.IDLE
 var plan: Plan = Plan.FORT
@@ -421,9 +425,11 @@ func _on_chest_reached(body: Node2D) -> void:
 func _update_dock_hint() -> void:
 	var crabs_left: int = _get_standing_crabs().size()
 	if crabs_left == 0:
-		dock_hint = "Slow down to go ashore"
+		dock_hint = "Slow down to go ashore: no crabs left"
 	else:
 		dock_hint = "Slow down to go ashore: %d %s" % [crabs_left, "crab" if crabs_left == 1 else "crabs"]
+	if has_chart_piece:
+		dock_hint += ", and a piece of the chart"
 
 
 func _on_crab_beaten() -> void:
@@ -445,6 +451,8 @@ func _open_chest() -> void:
 		return
 	is_used = true
 	_chest.open(_snap.global_position, true)
+	if has_chart_piece:
+		chart_piece_found.emit()
 
 
 # The spot on the beach nearest to the ship. An island's shore goes round its middle, so toward the middle

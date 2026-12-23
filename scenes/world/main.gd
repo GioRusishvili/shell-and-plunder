@@ -124,10 +124,12 @@ func _ready() -> void:
 	_archipelago.castaway_came_aboard.connect(_on_castaway_came_aboard)
 	_archipelago.raid_began.connect(_on_raid_began)
 	_archipelago.raid_ended.connect(_on_raid_ended)
+	_archipelago.chart_piece_found.connect(_on_chart_piece_found)
 	_barnacle.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
 	_hud.show_gold(gold)
+	_hud.show_chart(GameState.chart_pieces)
 	if castaway != null:
 		_post_guards()
 	if GameState.is_chart_complete():
@@ -290,6 +292,16 @@ func _on_raid_began(snap: CaptainSnap) -> void:
 func _on_snap_health_changed(current: int, maximum: int) -> void:
 	_hud.show_hearts(current, maximum)
 	_camera.add_trauma(snap_hit_shake)
+
+
+# The admiral's island isn't on this run's map: the islands are already where they are.
+func _on_chart_piece_found() -> void:
+	GameState.add_chart_piece()
+	_hud.show_chart(GameState.chart_pieces)
+	if GameState.is_chart_complete():
+		_hud.announce("The chart is complete!", "On your next voyage, it leads to the Crab Admiral")
+	else:
+		_hud.announce("A piece of a sea chart!", "%d of %d: they lead to the Crab Admiral" % [GameState.chart_pieces, GameState.CHART_PIECES])
 
 
 func _on_raid_ended(was_knocked_out: bool) -> void:

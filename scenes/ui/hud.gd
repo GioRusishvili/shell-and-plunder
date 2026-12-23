@@ -51,6 +51,7 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
 @onready var _dive_badge: AbilityBadge = $MoveRow/DiveBadge
 @onready var _snap_tuck_badge: AbilityBadge = $SnapTuckBadge
+@onready var _chart_view: ChartView = $ChartView
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
@@ -91,6 +92,12 @@ func _process(delta: float) -> void:
 ## Puts a new map in the corner. Called by the main scene once the islands are there.
 func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
+
+
+## Shows the pieces of the sea chart, once there are any.
+func show_chart(pieces: int) -> void:
+	_chart_view.pieces = pieces
+	_chart_view.visible = pieces > 0
 
 
 ## Lets somebody on deck say something.

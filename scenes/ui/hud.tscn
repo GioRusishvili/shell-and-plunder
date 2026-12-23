@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="6_gold"]
 [ext_resource type="PackedScene" uid="uid://xcqs1dd3g7ww" path="res://scenes/ui/minimap.tscn" id="7_minimap"]
 [ext_resource type="PackedScene" uid="uid://cepqrxgbwa2yh" path="res://scenes/ui/dock_prompt.tscn" id="8_dock"]
+[ext_resource type="PackedScene" uid="uid://dqgk000gxd2t5" path="res://scenes/ui/chart_view.tscn" id="41_chart"]
 [ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="PackedScene" uid="uid://cnajc4m7hacu0" path="res://scenes/ui/crew_shout.tscn" id="c_shout"]
 [ext_resource type="Texture2D" uid="uid://bkpwe42ayyqm" path="res://assets/sprites/moves/dive.svg" id="m_dive"]
@@ -59,6 +60,13 @@ offset_left = 18.0
 offset_top = 112.0
 offset_right = 178.0
 offset_bottom = 152.0
+
+[node name="ChartView" parent="." instance=ExtResource("41_chart")]
+visible = false
+offset_left = 182.0
+offset_top = 106.0
+offset_right = 262.0
+offset_bottom = 154.0
 
 [node name="Passenger" type="HBoxContainer" parent="."]
 visible = false

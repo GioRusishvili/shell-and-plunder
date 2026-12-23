@@ -17,6 +17,8 @@ signal castaway_came_aboard(member: CrewMember)
 signal raid_began(snap: CaptainSnap)
 ## Captain Snap is back aboard.
 signal raid_ended(was_knocked_out: bool)
+## Captain Snap has found a piece of the sea chart.
+signal chart_piece_found
 
 enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP, ADMIRAL }
 
@@ -106,7 +108,8 @@ var _camps_made: int = 0
 
 
 ## Makes the islands of a round map with its middle at (0, 0). `castaway` is stranded on one of
-## them; null means nobody is. With a complete sea chart, the Crab Admiral's island is on the map.
+## them; null means nobody is. With a complete sea chart, the Crab Admiral's island is on the map. Until then,
+## the biggest crab camp hides a piece of the chart.
 func generate(map_radius: float, castaway: CrewMember = null, is_chart_complete: bool = false) -> void:
 	_castaway = castaway
 	_is_chart_complete = is_chart_complete
@@ -248,6 +251,8 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			var crab_camp: CrabCamp = camp_scene.instantiate() as CrabCamp
 			var share: float = float(_camps_made) / maxi(camp_count - 1, 1)  # 0 for the first camp, 1 for the last
 			_camps_made += 1
+			crab_camp.has_chart_piece = _camps_made == camp_count and not _is_chart_complete
+			crab_camp.chart_piece_found.connect(chart_piece_found.emit)
 			crab_camp.sailor_count = roundi(lerpf(fewest_camp_sailors, most_camp_sailors, share))
 			crab_camp.gold = crab_camp.sailor_count * camp_treasure_per_sailor
 			crab_camp.waves = waves
