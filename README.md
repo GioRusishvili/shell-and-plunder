@@ -65,6 +65,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
     strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
     **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
+  - **coconut throwers** guard the camp from a distance. Step aside, or **hide in the shell**: a coconut that hits it
+    flies straight back. A sailor's blow glances off as well, and the sailor staggers. Then you need a moment before
+    you can hide again
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -130,7 +133,8 @@ godot -e --path .     # open the editor
 - **v0.4 (done):** sound, and turtle crew members with abilities, rescued from the islands
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (in progress):** on-foot island raids. So far: going ashore at crab camps to fetch the treasure, a
-  cutlass to smash crates and barrels, and crab sailors to fight
+  cutlass to smash crates and barrels, crab sailors and coconut throwers to fight,
+  and a shell to hide in
 
 ## Project layout
 
