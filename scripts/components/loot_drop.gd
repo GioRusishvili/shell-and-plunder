@@ -1,6 +1,6 @@
 class_name LootDrop
 extends Node
-## Scatters gold coins on the water when its owner is destroyed. Give it to anything worth
+## Scatters gold coins on the water (or on land) when its owner is destroyed. Give it to anything worth
 ## plundering; the owner calls drop().
 
 ## The coin to scatter.
@@ -13,10 +13,11 @@ extends Node
 @export_range(0.0, 500.0, 1.0, "suffix:px") var min_scatter: float = 45.0
 @export_range(0.0, 500.0, 1.0, "suffix:px") var max_scatter: float = 110.0
 
+## Whether the coins land on an island instead of on the water.
+@export var is_on_land: bool = false
+
 ## Where the coins are added. The owner hands this over.
 var pickup_parent: Node
-## Whether the coins land on an island instead of on the water.
-var is_on_land: bool = false
 
 
 ## Scatters the coins around a spot in the world.

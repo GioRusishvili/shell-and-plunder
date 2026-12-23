@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://bo8l8oo6n4gy1" path="res://scenes/raid/gangplank.gd" id="5_plank"]
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
 [ext_resource type="AudioStream" uid="uid://c2mv4hf8gl5xn" path="res://assets/audio/aboard.wav" id="7_aboard"]
+[ext_resource type="PackedScene" uid="uid://dg1gvfv2iipu4" path="res://scenes/raid/crate.tscn" id="8_crate"]
+[ext_resource type="PackedScene" uid="uid://cvpcy62oow457" path="res://scenes/raid/barrel.tscn" id="9_barrel"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_zone"]
 radius = 46.0
@@ -17,6 +19,8 @@ size = Vector2(60, 40)
 [node name="CrabCamp" type="Node2D"]
 script = ExtResource("1_camp")
 snap_scene = ExtResource("3_snap")
+crate_scene = ExtResource("8_crate")
+barrel_scene = ExtResource("9_barrel")
 clearing = 125.0
 dock_hint = "Slow down to go ashore"
 docking_hint = "Dropping anchor..."
@@ -36,6 +40,8 @@ build_mode = 1
 
 [node name="Gangplank" type="Node2D" parent="."]
 script = ExtResource("5_plank")
+
+[node name="Supplies" type="Node2D" parent="."]
 
 [node name="TreasureChest" parent="." instance=ExtResource("4_chest")]
 

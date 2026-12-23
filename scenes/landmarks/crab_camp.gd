@@ -9,6 +9,8 @@ extends Landmark
 ## - ASHORE: the player walks around as Snap.
 ## - LEAVING: Snap walks back to the ship.
 ##
+## Crates and barrels stand around, for Snap to smash.
+##
 ## The camp only runs the raid itself. What it means for the ship, the waves, the camera and the HUD is up
 ## to the main scene, which listens to `raid_began` and `raid_ended`.
 
@@ -31,6 +33,17 @@ enum Phase { IDLE, LANDING, ASHORE, LEAVING }
 ## Whoever is on foot stops this far from the water.
 @export_range(0.0, 200.0, 1.0, "suffix:px") var dry_feet: float = 14.0
 
+@export_group("Supplies")
+@export var crate_scene: PackedScene
+@export_range(0, 50, 1) var crate_count: int = 5
+@export var barrel_scene: PackedScene
+@export_range(0, 50, 1) var barrel_count: int = 2
+## They stand at least this far from the chest, from each other and from the water. The last one leaves
+## room for the gangplank.
+@export_range(0.0, 500.0, 1.0, "suffix:px") var chest_room: float = 95.0
+@export_range(0.0, 500.0, 1.0, "suffix:px") var supply_spacing: float = 80.0
+@export_range(0.0, 500.0, 1.0, "suffix:px") var beach_room: float = 100.0
+
 ## Tells whether crab ships are after Old Barnacle. Whoever makes the camp hands this over.
 var waves: WaveSpawner
 
@@ -40,11 +53,13 @@ var _snap: CaptainSnap
 var _shore: PackedVector2Array = PackedVector2Array()
 var _landing: Vector2 = Vector2.ZERO  # where the gangplank meets the beach
 var _has_left_plank: bool = false
+var _supply_spots: PackedVector2Array = PackedVector2Array()
 
 @onready var _chest: TreasureChest = $TreasureChest
 @onready var _chest_zone: Area2D = $TreasureChest/ChestZone
 @onready var _shore_shape: CollisionPolygon2D = $Shoreline/ShorelineShape
 @onready var _gangplank: Gangplank = $Gangplank
+@onready var _supplies: Node2D = $Supplies
 @onready var _plank_sound: EffectSound = $PlankSound
 
 
@@ -66,6 +81,7 @@ func settle(shore: PackedVector2Array) -> void:
 	for point: Vector2 in shore:
 		fence.append(point - point.normalized() * dry_feet)
 	_shore_shape.polygon = fence
+	_put_down_supplies()
 
 
 func _physics_process(_delta: float) -> void:
@@ -117,6 +133,47 @@ func get_visitor() -> Node2D:
 
 func get_symbol() -> Symbol:
 	return Symbol.NONE if is_used else Symbol.CAMP
+
+
+func _put_down_supplies() -> void:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = hash(_shore)  # the same island always gets the same camp
+	for i: int in crate_count + barrel_count:
+		var spot: Vector2 = _find_supply_spot(random)
+		if spot == Vector2.ZERO:
+			return  # the island is full
+		_supply_spots.append(spot)
+		var scene: PackedScene = crate_scene if i < crate_count else barrel_scene
+		var crate: Crate = scene.instantiate() as Crate
+		crate.pickup_parent = pickup_parent
+		crate.projectile_parent = projectile_parent
+		crate.position = spot
+		crate.rotation = random.randf_range(-0.4, 0.4)
+		_supplies.add_child(crate)
+
+
+# Tries spots until one has room on all sides. Vector2.ZERO, where the chest stands, means there is none.
+func _find_supply_spot(random: RandomNumberGenerator) -> Vector2:
+	const MAX_TRIES: int = 60
+	for i: int in MAX_TRIES:
+		var toward: Vector2 = _shore[random.randi() % _shore.size()]
+		var spot: Vector2 = toward.normalized() * random.randf_range(chest_room, maxf(toward.length() - beach_room, chest_room))
+		if _has_room(spot):
+			return spot
+	return Vector2.ZERO
+
+
+func _has_room(spot: Vector2) -> bool:
+	for taken: Vector2 in CrabCampVisuals.TAKEN:
+		if spot.distance_to(taken) < CrabCampVisuals.TAKEN_ROOM:
+			return false
+	for other: Vector2 in _supply_spots:
+		if spot.distance_to(other) < supply_spacing:
+			return false
+	for i: int in _shore.size():
+		if spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, _shore[i - 1], _shore[i])) < beach_room:
+			return false
+	return true
 
 
 # Whoever only strolls along the beach walks past the gangplank. The dot product of two arrows of length 1

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bhigpenbxll0e"]
+
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="1_burst"]
+[ext_resource type="AudioStream" uid="uid://cj3e3aysvvn80" path="res://assets/audio/smash.wav" id="2_smash"]
+
+[node name="WoodBurst" instance=ExtResource("1_burst")]
+splinter_count = 12
+
+[node name="Sound" parent="."]
+stream = ExtResource("2_smash")
+volume_db = -5.0

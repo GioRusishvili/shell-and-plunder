@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://dg1gvfv2iipu4"]
+
+[ext_resource type="Script" uid="uid://1ghpaf2kmtyp" path="res://scenes/raid/crate.gd" id="1_crate"]
+[ext_resource type="Script" uid="uid://87raas6p0eui" path="res://scenes/raid/crate_visuals.gd" id="2_visuals"]
+[ext_resource type="PackedScene" uid="uid://bhigpenbxll0e" path="res://scenes/effects/wood_burst.tscn" id="3_burst"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="5_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="6_flash"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="7_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="8_coin"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="9_effect"]
+[ext_resource type="AudioStream" uid="uid://cnumxp2ioo4jm" path="res://assets/audio/knock.wav" id="10_knock"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(36, 36)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 20.0
+
+[node name="Crate" type="StaticBody2D"]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("1_crate")
+burst_scene = ExtResource("3_burst")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("5_health")
+max_health = 1
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("6_flash")
+target = NodePath("../Visuals")
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("7_loot")
+coin_scene = ExtResource("8_coin")
+coin_count = 2
+min_scatter = 22.0
+max_scatter = 48.0
+is_on_land = true
+
+[node name="KnockSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("10_knock")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("9_effect")

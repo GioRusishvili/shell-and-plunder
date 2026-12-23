@@ -5,6 +5,9 @@ extends Node2D
 
 const FIRE: Vector2 = Vector2(-86.0, 34.0)
 const FLAGPOLE: Vector2 = Vector2(64.0, -52.0)
+## Nothing else should stand this close to the fire and the flag.
+const TAKEN: Array[Vector2] = [FIRE, FLAGPOLE + Vector2(27.0, 16.0)]
+const TAKEN_ROOM: float = 62.0
 
 var _time: float = 0.0
 
