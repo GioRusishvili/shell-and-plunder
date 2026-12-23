@@ -2533,3 +2533,47 @@ one is big, wherever they are.
 - Why two camps of different size are more interesting than two equal ones.
 - Why making camps harder farther out changed almost nothing.
 - Why it matters that the sign shows the crabs before landing.
+
+---
+
+## Step 41: the sea chart (2026-12-24)
+
+### What was built
+
+- **A sea chart in three pieces.** The chest of the big camp holds one, as long as the chart isn't complete. The sign says so before you land.
+- **A piece is kept for good the moment you find it.** Sinking afterwards doesn't take it back.
+- **The chart in the cove and on the HUD** fills in piece by piece. Missing pieces are shadows with a question mark.
+- **The Crab Admiral's island**: with a complete chart, it is on the map of every run, far out, marked with a crown from the start.
+  Nobody is home yet: the flagship comes in step 42.
+
+### Concepts
+
+- **A long-term goal.** Gold gives a reason for the next few minutes, upgrades for the next run. The chart gives one for the next
+  few runs, and it shows how far away the goal is. Three question marks say "there is more" better than a text could.
+- **Extending a save file.** Old saves don't have the new value, so `get_value("chart", "pieces", 0)` names what to use
+  instead. The game never has to ask how old a save is. A type check and `clampi()` catch values somebody typed in by hand.
+- **Save progress, not consequences.** The file holds only the number of pieces. Whether the chart is complete is worked out
+  from it (`is_chart_complete()`), so the two can never disagree.
+- **When to save** is a design decision too. Gold is at risk until you are home; a piece isn't. The raid was the challenge, and losing a
+  piece to a shipwreck would cost a whole run.
+- **`bezier_interpolate()`** gives a point on a curve between two ends, bent by two control points. The dashed route is drawn with it.
+
+### Checked
+
+- A save from version 0.6 loads with all its gold, upgrades and crew, and 0 pieces. Six kinds of wrong values load as a number from 0 to 3.
+- 160 maps: always one piece while the chart is incomplete and never one afterwards, the admiral's island exactly when it is complete, with at least
+  545 pixels of open water around it.
+- Three voyages in a row, a shipwreck right after finding a piece, and a fourth voyage with the island on the map.
+
+### Key files
+
+- `scripts/game_state.gd`: `chart_pieces`, `add_chart_piece()`, `is_chart_complete()`
+- `scenes/world/archipelago.gd`: `Kind.ADMIRAL`, `has_chart_piece`
+- `scenes/ui/chart_view.gd`: the drawing
+- `scenes/landmarks/admirals_island.gd`: a landmark that can't be visited yet
+
+### Before moving on, make sure you understand
+
+- What happens when a save from before this step is loaded.
+- Why "is the chart complete" isn't in the save file.
+- Why the island appears on the next run and not right away.

@@ -66,6 +66,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     The treasure chest is in **chains** until you have beaten every crab in the camp.
     Each map has a small camp and a big one with twice the treasure. The sign tells how many crabs are waiting,
     before you land
+  - The big camp's chest also holds a **piece of a sea chart**. A piece is yours for good as soon as you find it, even if you sink
+    afterwards. Three pieces make the chart complete, and from the next run on a **crown** on the map marks the
+    island of the **Crab Admiral**
   - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
     strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
     **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
@@ -138,6 +141,7 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
+- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout (done), a flagship to sink and a duel ashore
 
 ## Project layout
 
