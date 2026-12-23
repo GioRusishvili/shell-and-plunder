@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _chase(delta: float) -> void:
 	var way: Vector2 = _get_way_to_target()
-	if way.length() > fight_distance:
+	if way.length() > fight_distance or _is_target_hidden():
 		_run_to(target.global_position, 1.0, delta)
 		return
 	_stand(delta)

@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 
 func _chase(delta: float) -> void:
 	var way: Vector2 = _get_way_to_target()
-	var is_free: bool = not _course_finder.is_land_between(target.global_position)
+	var is_free: bool = not _is_target_hidden()
 	if _rest_left <= 0.0 and is_free and way.length() < throw_range:
 		_enter(Phase.FIGHTING)
 	elif way.length() < too_close:

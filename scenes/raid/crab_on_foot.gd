@@ -148,7 +148,7 @@ func _update_visuals() -> void:
 
 func _guard(delta: float) -> void:
 	const AT_POST: float = 12.0
-	if _has_target() and _get_way_to_target().length() < sight:
+	if _has_target() and _get_way_to_target().length() < sight and not _is_target_hidden():
 		_enter(Phase.ALERT)
 		_alert_sound.play_varied()
 		saw_target.emit()
@@ -178,6 +178,11 @@ func _stand(delta: float) -> void:
 
 func _has_target() -> bool:
 	return is_instance_valid(target)
+
+
+# Behind a wall, a hut or a crate.
+func _is_target_hidden() -> bool:
+	return _course_finder.is_land_between(target.global_position)
 
 
 func _get_way_to_target() -> Vector2:

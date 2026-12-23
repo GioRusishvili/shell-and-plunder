@@ -23,6 +23,9 @@ enum Phase { READY, WIND_UP, SWING, RECOVERY }
 ## How wide the blade sweeps, evenly to both sides.
 @export_range(10.0, 360.0, 1.0, "radians_as_degrees") var arc: float = deg_to_rad(150.0)
 
+## The blade doesn't go through these: walls. What it hits may be on one of them itself, as a crate is.
+@export_flags_2d_physics var stopped_by: int = 128  # barrier
+
 @export_group("Timing")
 @export_range(0.0, 2.0, 0.01, "suffix:s") var wind_up_time: float = 0.05
 @export_range(0.01, 2.0, 0.01, "suffix:s") var swing_time: float = 0.12
@@ -139,6 +142,8 @@ func _strike() -> void:
 		var angle: float = get_angle_to(target.global_position)
 		if absf(angle) > arc * 0.5 + TOUCH_ANGLE or (angle - _blade_angle) * _way > TOUCH_ANGLE:
 			continue  # beside or behind the owner, or the blade is still on its way there
+		if _is_behind_something(target):
+			continue
 		_struck.append(target)
 		var direction: Vector2 = global_position.direction_to(target.global_position)
 		_pause_left = hit_pause
@@ -146,6 +151,16 @@ func _strike() -> void:
 			struck.emit(target)
 		else:
 			deflected.emit(direction)
+
+
+# Follows a line from the owner to the target, and looks at the first thing in the way.
+func _is_behind_something(target: Hurtbox) -> bool:
+	var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, target.global_position, stopped_by)
+	var found: Dictionary = get_world_2d().direct_space_state.intersect_ray(ray)
+	if found.is_empty():
+		return false
+	var obstacle: Node = found["collider"] as Node
+	return not obstacle.is_ancestor_of(target)  # a crate isn't in its own way
 
 
 func _enter(new_phase: Phase) -> void:
