@@ -10,12 +10,17 @@ extends Node
 ## How many crew members the ship has room for. Each place has its own key, listed in
 ## OldBarnacle.CREW_ACTIONS.
 const CREW_PLACES: int = 2
+## How many pieces the chart to the Crab Admiral has.
+const CHART_PIECES: int = 3
 
 ## All the gold the player owns. Change it with add_gold() and buy_upgrade(), which save it.
 var gold: int = 0
 
 ## Whether the game makes any sound. Change it with set_sound_on(), which saves it.
 var is_sound_on: bool = true
+
+## How many pieces of the chart the player has found. Change it with add_chart_piece(), which saves it.
+var chart_pieces: int = 0
 
 # How many levels of each upgrade the player owns, by Upgrade.id. Not listed means 0.
 var _upgrade_levels: Dictionary[StringName, int] = {}
@@ -103,6 +108,19 @@ func set_crew(place: int, id: StringName) -> void:
 	_save()
 
 
+## Another piece of the chart was found. Saved right away, so that not even a shipwreck takes it back.
+func add_chart_piece() -> void:
+	if is_chart_complete():
+		return
+	chart_pieces += 1
+	_save()
+
+
+## Whether the chart shows the way to the Crab Admiral.
+func is_chart_complete() -> bool:
+	return chart_pieces >= CHART_PIECES
+
+
 ## Turns all sound on or off, and remembers it for the next launch.
 func set_sound_on(on: bool) -> void:
 	is_sound_on = on
@@ -122,6 +140,9 @@ func _load() -> void:
 	gold = maxi(saved_gold, 0) if saved_gold is int else 0
 	var saved_sound: Variant = file.get_value("settings", "sound", true)
 	is_sound_on = saved_sound if saved_sound is bool else true
+	# Saves from before there was a chart don't have this value: then no piece is found yet.
+	var saved_pieces: Variant = file.get_value("chart", "pieces", 0)
+	chart_pieces = clampi(saved_pieces, 0, CHART_PIECES) if saved_pieces is int else 0
 	if file.has_section("upgrades"):
 		for id: String in file.get_section_keys("upgrades"):
 			var level: Variant = file.get_value("upgrades", id)
@@ -151,6 +172,7 @@ func _save() -> void:
 	file.set_value("crew", "rescued", rescued)
 	for place: int in CREW_PLACES:
 		file.set_value("crew", _crew_key(place), String(_crew_ids[place]))
+	file.set_value("chart", "pieces", chart_pieces)
 	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)
 

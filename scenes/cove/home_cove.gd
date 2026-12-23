@@ -20,6 +20,8 @@ var _cards: Array[UpgradeCard] = []
 @onready var _crew_tab: Button = %CrewTab
 @onready var _crew_board: CrewBoard = %CrewBoard
 @onready var _crew_row: HBoxContainer = %CrewRow
+@onready var _chart_view: ChartView = %ChartView
+@onready var _chart_label: Label = %ChartLabel
 @onready var _set_sail_button: Button = %SetSailButton
 @onready var _tick_sound: AudioStreamPlayer = $TickSound
 @onready var _buy_sound: AudioStreamPlayer = $BuySound
@@ -37,6 +39,7 @@ func _ready() -> void:
 		_card_list.add_child(card)
 		_cards.append(card)
 	_refresh()
+	_show_chart()
 	_crew_board.show_roster(roster)
 	_crew_board.crew_changed.connect(_on_crew_changed)
 	_show_crew()
@@ -65,6 +68,15 @@ func _lead_left_to_set_sail() -> void:
 	for list: Control in [_card_list, _crew_board]:
 		for button: Node in list.find_children("*", "Button", true, false):
 			(button as Button).focus_neighbor_left = button.get_path_to(_set_sail_button)
+
+
+# The way to the Crab Admiral, as far as it is known.
+func _show_chart() -> void:
+	_chart_view.pieces = GameState.chart_pieces
+	if GameState.is_chart_complete():
+		_chart_label.text = "The crown on your map is the Crab Admiral!"
+	else:
+		_chart_label.text = "Sea chart: %d of %d. Big crab camps hide the pieces" % [GameState.chart_pieces, GameState.CHART_PIECES]
 
 
 func _show_crew_board(on: bool) -> void:

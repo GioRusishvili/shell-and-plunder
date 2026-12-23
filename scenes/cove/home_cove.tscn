@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://bedguefxj7lft" path="res://data/upgrades/sails.tres" id="10_sails"]
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
+[ext_resource type="PackedScene" uid="uid://dqgk000gxd2t5" path="res://scenes/ui/chart_view.tscn" id="41_chart"]
 [ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="Script" uid="uid://pjgc5gn3efdx" path="res://scenes/cove/crew_board.gd" id="c_board"]
 [ext_resource type="PackedScene" uid="uid://x7q7obqng28g" path="res://scenes/ui/crew_card.tscn" id="c_card"]
@@ -69,6 +70,37 @@ theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 48
 text = "Home Cove"
 horizontal_alignment = 1
+
+[node name="ChartView" parent="UI/Screen" instance=ExtResource("41_chart")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -285.0
+offset_top = 98.0
+offset_right = -115.0
+offset_bottom = 200.0
+grow_horizontal = 2
+
+[node name="ChartLabel" type="Label" parent="UI/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -330.0
+offset_top = 206.0
+offset_right = -70.0
+offset_bottom = 256.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = "Sea chart"
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="SetSailButton" type="Button" parent="UI/Screen"]
 unique_name_in_owner = true
