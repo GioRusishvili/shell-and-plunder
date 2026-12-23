@@ -43,6 +43,8 @@ extends Node2D
 @export_group("Screen shake")
 ## Shake added each time Old Barnacle is hit (0 to 1; shakes add up).
 @export_range(0.0, 1.0, 0.05) var player_hit_shake: float = 0.45
+## The same for Captain Snap, on foot.
+@export_range(0.0, 1.0, 0.05) var snap_hit_shake: float = 0.4
 ## How much the camera shakes when a cannonball bounces off the shell.
 @export_range(0.0, 1.0, 0.05) var player_blocked_shake: float = 0.15
 ## Shake added when a crab ship is sunk.
@@ -274,16 +276,24 @@ func _on_raid_began(snap: CaptainSnap) -> void:
 	_barnacle.moor()
 	_barnacle.set_captain_aboard(false)
 	snap.gold_collected.connect(_on_gold_collected)
+	snap.health_changed.connect(_on_snap_health_changed)
+	_hud.show_hearts(snap.get_hearts(), snap.get_max_hearts())
 	_camera.follow(snap, true)
 	_hud.show_ashore(true)
 	_hud.announce("Ashore!", "Walk with %s, swing with %s" % [InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "), InputHints.key_name(&"swing")])
 
 
-func _on_raid_ended() -> void:
+func _on_snap_health_changed(current: int, maximum: int) -> void:
+	_hud.show_hearts(current, maximum)
+	_camera.add_trauma(snap_hit_shake)
+
+
+func _on_raid_ended(was_knocked_out: bool) -> void:
 	_waves.is_on_hold = false
 	_barnacle.cast_off()
 	_barnacle.set_captain_aboard(true)
-	_barnacle.cheer()
+	if not was_knocked_out:
+		_barnacle.cheer()
 	_camera.follow(_barnacle, false)
 	_hud.show_ashore(false)
 

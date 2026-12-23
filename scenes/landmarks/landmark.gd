@@ -49,9 +49,9 @@ func get_hint() -> String:
 	return ""
 
 
-## Whoever is walking around on the island because of this landmark, or null.
-func get_visitor() -> Node2D:
-	return null
+## Everybody who is walking around on the island because of this landmark.
+func get_walkers() -> Array[Node2D]:
+	return []
 
 
 func get_symbol() -> Symbol:

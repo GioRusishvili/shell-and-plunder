@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://bx52afkd0vv4u"]
+
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="coin"]
+[ext_resource type="Script" uid="uid://by3j0v1066hnf" path="res://scripts/components/course_finder.gd" id="course"]
+[ext_resource type="Script" uid="uid://b5lp4w6lehvkq" path="res://scripts/components/cutlass.gd" id="cutlass"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="effect"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="flash"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="health"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Script" uid="uid://pti1ukdikv5s" path="res://scripts/components/knockback.gd" id="knockback"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="loot"]
+[ext_resource type="Script" uid="uid://bd1k4p8lv1c8e" path="res://scenes/raid/crab_sailor.gd" id="sailor"]
+[ext_resource type="AudioStream" uid="uid://d3cesdw47cnlv" path="res://assets/audio/alert.wav" id="s_alert"]
+[ext_resource type="AudioStream" uid="uid://c4avbu1h8puec" path="res://assets/audio/clack.wav" id="s_clack"]
+[ext_resource type="AudioStream" uid="uid://bwvoqj4omf5a8" path="res://assets/audio/swing.wav" id="s_swing"]
+[ext_resource type="Script" uid="uid://c887c0vtsa4aj" path="res://scenes/raid/crab_sailor_visuals.gd" id="visuals"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 14.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 17.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_blade"]
+radius = 42.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_course"]
+radius = 16.0
+
+[node name="CrabSailor" type="CharacterBody2D"]
+collision_layer = 256
+collision_mask = 448
+motion_mode = 1
+script = ExtResource("sailor")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("visuals")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-60, -60, 120, 120)
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("health")
+max_health = 3
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("flash")
+target = NodePath("../Visuals")
+
+[node name="Knockback" type="Node" parent="."]
+script = ExtResource("knockback")
+
+[node name="Cutlass" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 64
+monitorable = false
+script = ExtResource("cutlass")
+arc = 2.0943952
+wind_up_time = 0.55
+swing_time = 0.14
+recovery_time = 0.55
+
+[node name="BladeShape" type="CollisionShape2D" parent="Cutlass"]
+shape = SubResource("CircleShape2D_blade")
+
+[node name="CourseFinder" type="ShapeCast2D" parent="."]
+enabled = false
+shape = SubResource("CircleShape2D_course")
+collision_mask = 128
+max_results = 1
+script = ExtResource("course")
+look_ahead = 70.0
+angle_step = 0.2617994
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("loot")
+coin_scene = ExtResource("coin")
+gold = 3
+coin_count = 3
+min_scatter = 22.0
+max_scatter = 48.0
+is_on_land = true
+
+[node name="AlertSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_alert")
+volume_db = -6.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("effect")
+
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_swing")
+volume_db = -11.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("effect")
+
+[node name="ClackSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_clack")
+volume_db = -4.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("effect")

@@ -11,8 +11,8 @@ const LEAF_REACH: float = 80.0
 ## How fast a palm fades and comes back (all the way, per second).
 const FADE_SPEED: float = 4.0
 
-## Whoever walks around on the island, or null.
-var visitor: Node2D
+## Everybody who walks around on the island.
+var walkers: Array[Node2D] = []
 
 var _time: float = 0.0
 var _palms: PackedVector2Array = PackedVector2Array()
@@ -39,9 +39,15 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	for i: int in _palms.size():
-		var is_in_the_way: bool = is_instance_valid(visitor) and to_local(visitor.global_position).distance_to(_palms[i]) < LEAF_REACH
-		_opacity[i] = move_toward(_opacity[i], SEE_THROUGH if is_in_the_way else 1.0, FADE_SPEED * delta)
+		_opacity[i] = move_toward(_opacity[i], SEE_THROUGH if _is_somebody_under(_palms[i]) else 1.0, FADE_SPEED * delta)
 	queue_redraw()
+
+
+func _is_somebody_under(palm: Vector2) -> bool:
+	for walker: Node2D in walkers:
+		if is_instance_valid(walker) and to_local(walker.global_position).distance_to(palm) < LEAF_REACH:
+			return true
+	return false
 
 
 func _draw() -> void:

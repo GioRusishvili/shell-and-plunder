@@ -16,7 +16,7 @@ signal castaway_came_aboard(member: CrewMember)
 ## Captain Snap has gone ashore to raid a camp.
 signal raid_began(snap: CaptainSnap)
 ## Captain Snap is back aboard.
-signal raid_ended
+signal raid_ended(was_knocked_out: bool)
 
 enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 

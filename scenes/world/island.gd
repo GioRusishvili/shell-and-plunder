@@ -59,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or landmark == null:
 		return
 	_dock_zone.is_open = landmark.can_visit()
-	_palms.visitor = landmark.get_visitor()
+	_palms.walkers = landmark.get_walkers()
 
 
 ## The farthest the shore can be from the middle.
