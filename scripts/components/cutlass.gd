@@ -14,6 +14,8 @@ extends Area2D
 signal swung
 ## The blade has hit something.
 signal struck(target: Hurtbox)
+## The blade has glanced off something armored. `direction` is the way the blow was travelling.
+signal deflected(direction: Vector2)
 
 enum Phase { READY, WIND_UP, SWING, RECOVERY }
 
@@ -138,9 +140,12 @@ func _strike() -> void:
 		if absf(angle) > arc * 0.5 + TOUCH_ANGLE or (angle - _blade_angle) * _way > TOUCH_ANGLE:
 			continue  # beside or behind the owner, or the blade is still on its way there
 		_struck.append(target)
-		target.take_hit(damage, global_position.direction_to(target.global_position))
+		var direction: Vector2 = global_position.direction_to(target.global_position)
 		_pause_left = hit_pause
-		struck.emit(target)
+		if target.take_hit(damage, direction):
+			struck.emit(target)
+		else:
+			deflected.emit(direction)
 
 
 func _enter(new_phase: Phase) -> void:
