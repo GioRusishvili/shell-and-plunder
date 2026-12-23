@@ -60,7 +60,8 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     or give up, the turtle is stranded again
   - a **crab camp**, marked with a red **X** once you have found it. Here you go ashore yourself: Old Barnacle drops
     anchor, and you walk over the gangplank as Captain Snap to fetch the treasure. Nothing happens at sea
-    meanwhile, but you can only land while no crab ships are after you. Cross the plank again to sail on
+    meanwhile, but you can only land while no crab ships are after you. Cross the plank again to sail on.
+    Swing your **cutlass** to smash the crates and barrels: there is gold in them. A barrel takes two blows
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -90,6 +91,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Dive (hold) | Shift | B |
 | Call a crew member | 1 / 2 | X / Y |
 | Walk (ashore) | W A S D or arrow keys | Left stick, D-pad |
+| Swing the cutlass (ashore) | Q or E | LB / LT / RB / RT |
 | Pause | Esc | Start |
 | Sound on / off | M | |
 | In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
@@ -124,7 +126,8 @@ godot -e --path .     # open the editor
   a harbour to sail home to
 - **v0.4 (done):** sound, and turtle crew members with abilities, rescued from the islands
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
-- **v0.6 (in progress):** on-foot island raids. So far: going ashore at crab camps to fetch the treasure
+- **v0.6 (in progress):** on-foot island raids. So far: going ashore at crab camps to fetch the treasure, and a
+  cutlass to smash crates and barrels
 
 ## Project layout
 
