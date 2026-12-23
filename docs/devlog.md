@@ -2331,3 +2331,68 @@ the problem, not the numbers. On 16 other maps, the final version gave the same 
 - Why more health didn't make the sailors more dangerous.
 - What `_on_hit()` in the sailor does differently while `_cutlass.is_swinging()`.
 - Why the camp calls the sailors, and not the sailors each other.
+
+---
+
+## Step 38: coconut throwers and Snap's shell (2026-12-23)
+
+### What was built
+
+- **A coconut thrower** in every camp, next to the three sailors. It keeps its distance, lifts a coconut over its head and
+  throws it to where Snap is heading. When Snap comes close, it backs off. Two blows beat it, and it leaves 4 gold.
+- **Snap's shell** (Space). For 0.9 seconds, nothing gets through, but Snap can't walk or fight. Then it takes 2.5
+  seconds before it works again. A badge at the bottom shows when.
+- **Coconuts fly back.** One that hits the shell returns to whoever threw it, and beats a thrower at once.
+- **Sailors stagger** for a second when their blow glances off the shell.
+- **Crates are cover.** They stop coconuts. A thrower walks until it has a clear throw.
+
+### Concepts
+
+- **A base class.** Sailors and throwers see, walk, reel and fall over in the same way. All that moved into `CrabOnFoot`. A
+  kind of crab only fills in what is different: `_chase()`, `_fight()`, `_drop_attack()` and so on. The base class decides
+  *when* these are called, the kind of crab decides *what* happens.
+- **`super()`** calls the base class's version of a function. The sailor's `_ready()` starts with it, or its hurtbox
+  would never be connected.
+- **Inheritance or components?** Usually components, as with `Knockback` and `Cutlass`. Inheritance fits here because a sailor
+  really *is* a crab on foot, and the shared part is the order of the phases, not one ability.
+- **Inherited scenes**, as with the barrel: `crab_sailor.tscn` and `coconut_thrower.tscn` only store what differs from
+  `crab_on_foot.tscn`.
+- **Overriding one function.** `Coconut` is a `Cannonball` with a different `_bounce_off()`.
+- **Leading the target.** The thrower aims at where Snap will be when the coconut arrives. `foresight` is 0.5, so only halfway:
+  that leaves a way to dodge.
+- **The collision mask is a list of enemies.** Thrown, a coconut looks for `on_foot`. After the bounce, it looks for
+  `enemy_on_foot`. Changing that one number changes sides.
+
+### What was measured
+
+Bots raided 16 camps each, with three sailors and one thrower. Hearts left, of 3:
+
+| How it plays | Hearts left | Knocked out | Crabs beaten |
+|---|---|---|---|
+| dodges in time | 2.2 | 0 of 16 | 2.9 |
+| dodges in time, and uses the shell | 1.6 | 2 of 16 | 2.2 |
+| dodges too late | 0.8 | 8 of 16 | 1.8 |
+| dodges too late, and uses the shell | 0.8 | 8 of 16 | 2.7 |
+| hammers the key, and uses the shell | 1.3 | 2 of 16 | 3.8 |
+
+(The crabs beaten by the two bots without a shell are averages over 22 camps.)
+
+- **Two throwers with two sailors were too much:** even the bot that dodges in time was knocked out in 4 of 12 camps.
+- **The shell doesn't replace dodging.** It helps a slow player beat more crabs, but saves no hearts. A shorter rest (1.5 s)
+  changed nothing. Balancing is step 40, and people use a shell more cleverly than bots.
+- **A mistake in a bot** made the shell look terrible at first: the bot with the shell also reacted late to sailors. Two
+  different bots with exactly the same numbers gave it away.
+
+### Key files
+
+- `scenes/raid/crab_on_foot.gd`: the phases, and the functions each kind overrides
+- `scenes/raid/coconut_thrower.gd`: `_chase()`, `_get_aim()`
+- `scenes/projectiles/coconut.gd`: `_bounce_off()`
+- `scenes/raid/captain_snap.gd`: `_on_tuck_changed()`
+- `scripts/components/cutlass.gd`: `deflected`
+
+### Before moving on, make sure you understand
+
+- What would go wrong without `super()` in the sailor's `_ready()`.
+- Why a coconut can hurt its thrower after the bounce, but not before.
+- Why the thrower aims only halfway to where Snap will be.
