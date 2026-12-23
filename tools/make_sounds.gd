@@ -46,6 +46,9 @@ func _initialize() -> void:
 	_save("swing", _make_swing(), 0.5)
 	_save("knock", _make_knock(), 0.6)
 	_save("smash", _make_smash(), 0.75)
+	_save("ouch", _make_ouch(), 0.65)
+	_save("clack", _make_clack(), 0.7)
+	_save("alert", _make_alert(), 0.5)
 	quit()
 
 
@@ -82,6 +85,32 @@ func _make_smash() -> PackedFloat32Array:
 		var at: float = 0.09 + 0.07 * i + _random.randf_range(0.0, 0.03)
 		_mix(sound, _tone(_random.randf_range(380.0, 720.0), 300.0, 0.07, 60.0), at, 0.4 - 0.06 * i)
 		_mix(sound, _noise(0.04, 4000.0, 1500.0, 90.0), at, 0.35 - 0.05 * i)
+	return sound
+
+
+# A small turtle says ow.
+func _make_ouch() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.3)
+	_mix(sound, _tone(760.0, 330.0, 0.26, 11.0), 0.0, 1.0)
+	_mix(sound, _tone(1520.0, 660.0, 0.2, 18.0), 0.0, 0.3)
+	_mix(sound, _noise(0.06, 2500.0, 800.0, 60.0), 0.0, 0.7)
+	return sound
+
+
+# A blade on a crab's hard back.
+func _make_clack() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.2)
+	_mix(sound, _tone(880.0, 700.0, 0.12, 40.0), 0.0, 1.0)
+	_mix(sound, _tone(1900.0, 1650.0, 0.08, 60.0), 0.0, 0.5)
+	_mix(sound, _noise(0.05, 7000.0, 2500.0, 80.0), 0.0, 0.8)
+	return sound
+
+
+# Huh? Two quick notes, the second one higher.
+func _make_alert() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.3)
+	_mix(sound, _tone(420.0, 440.0, 0.1, 22.0), 0.0, 0.8)
+	_mix(sound, _tone(680.0, 760.0, 0.18, 16.0), 0.09, 1.0)
 	return sound
 
 

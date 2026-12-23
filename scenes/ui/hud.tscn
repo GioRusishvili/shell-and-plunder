@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bpamcn3b0a0dr" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" uid="uid://dx41b6xla1qyr" path="res://scenes/ui/wind_indicator.tscn" id="2_wind"]
 [ext_resource type="PackedScene" uid="uid://pn6fdl17jcem" path="res://scenes/ui/health_bar.tscn" id="3_health"]
+[ext_resource type="PackedScene" uid="uid://cbyyg6akfwn0p" path="res://scenes/ui/heart_row.tscn" id="3_hearts"]
 [ext_resource type="PackedScene" uid="uid://bogc60jrbqmn7" path="res://scenes/ui/reload_gauge.tscn" id="4_gauge"]
 [ext_resource type="PackedScene" uid="uid://crrwgvnvq0ka0" path="res://scenes/ui/wave_banner.tscn" id="5_banner"]
 [ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="6_gold"]
@@ -30,6 +31,13 @@ offset_bottom = 152.0
 grow_horizontal = 0
 
 [node name="HealthBar" parent="." instance=ExtResource("3_health")]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 336.0
+offset_bottom = 70.0
+
+[node name="HeartRow" parent="." instance=ExtResource("3_hearts")]
+visible = false
 offset_left = 16.0
 offset_top = 14.0
 offset_right = 336.0

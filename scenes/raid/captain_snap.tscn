@@ -9,6 +9,12 @@
 [ext_resource type="AudioStream" uid="uid://pipct47b7roe" path="res://assets/audio/step.wav" id="7_step"]
 [ext_resource type="Script" uid="uid://b5lp4w6lehvkq" path="res://scripts/components/cutlass.gd" id="8_cutlass"]
 [ext_resource type="AudioStream" uid="uid://bwvoqj4omf5a8" path="res://assets/audio/swing.wav" id="9_swing"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="10_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="11_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="12_flash"]
+[ext_resource type="Script" uid="uid://pti1ukdikv5s" path="res://scripts/components/knockback.gd" id="13_knockback"]
+[ext_resource type="AudioStream" uid="uid://csp8qmvde8qxj" path="res://assets/audio/ouch.wav" id="14_ouch"]
+[ext_resource type="AudioStream" uid="uid://bpry5aa56d6jh" path="res://assets/audio/dizzy.wav" id="15_dizzy"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 15.0
@@ -21,7 +27,7 @@ radius = 56.0
 
 [node name="CaptainSnap" type="CharacterBody2D"]
 collision_layer = 64
-collision_mask = 128
+collision_mask = 384
 motion_mode = 1
 script = ExtResource("1_snap")
 
@@ -67,6 +73,39 @@ shape = SubResource("CircleShape2D_blade")
 [node name="SwingSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("9_swing")
 volume_db = -10.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("10_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("11_health")
+max_health = 3
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("12_flash")
+target = NodePath("../Visuals")
+
+[node name="Knockback" type="Node" parent="."]
+script = ExtResource("13_knockback")
+
+[node name="OuchSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("14_ouch")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+
+[node name="DizzySound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("15_dizzy")
+volume_db = -4.0
 max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("6_effect")

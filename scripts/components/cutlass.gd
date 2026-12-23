@@ -101,6 +101,11 @@ func get_blade_angle() -> float:
 	return _blade_angle
 
 
+## How far the wind-up has come, from 0 to 1. 0 in every other phase.
+func get_wind_up() -> float:
+	return minf(_phase_time / maxf(wind_up_time, 0.001), 1.0) if phase == Phase.WIND_UP else 0.0
+
+
 ## Where this sweep began, for drawing the trail behind the blade.
 func get_sweep_start() -> float:
 	return _way * -arc * 0.5

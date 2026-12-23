@@ -32,6 +32,7 @@ var _crew: Array[CrewAbility] = []
 var _crew_badges: Array[AbilityBadge] = []
 
 @onready var _health_bar: HealthBar = $HealthBar
+@onready var _heart_row: HeartRow = $HeartRow
 @onready var _ships_sunk_label: Label = $ShipsSunkLabel
 @onready var _gold_counter: GoldCounter = $GoldCounter
 @onready var _wave_label: Label = $WaveLabel
@@ -100,9 +101,11 @@ func show_passenger(member: CrewMember) -> void:
 	_passenger.show()
 
 
-## While Captain Snap is ashore, everything that only matters for sailing disappears.
+## While Captain Snap is ashore, everything that only matters for sailing disappears, and Snap's hearts take
+## the place of the ship's health.
 func show_ashore(is_ashore: bool) -> void:
-	for part: Control in [_wind_indicator, _broadsides, _move_row, _crew_row]:
+	_heart_row.visible = is_ashore
+	for part: Control in [_health_bar, _wind_indicator, _broadsides, _move_row, _crew_row]:
 		part.visible = not is_ashore
 
 
@@ -121,6 +124,11 @@ func show_crew(crew: Array[CrewAbility]) -> void:
 ## Shows the player's health. Called by the main scene whenever it changes.
 func show_health(current: int, maximum: int) -> void:
 	_health_bar.show_health(current, maximum)
+
+
+## Shows Captain Snap's hearts. Called by the main scene whenever they change.
+func show_hearts(current: int, maximum: int) -> void:
+	_heart_row.show_hearts(current, maximum)
 
 
 ## Shows how many crab ships have been sunk. Called by the main scene when it changes.

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cbyyg6akfwn0p"]
+
+[ext_resource type="Script" uid="uid://bjrmxm41emm43" path="res://scenes/ui/heart_row.gd" id="1_hearts"]
+
+[node name="HeartRow" type="Control"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_hearts")
