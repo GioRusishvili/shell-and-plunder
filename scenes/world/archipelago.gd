@@ -143,6 +143,32 @@ func get_castaway_island() -> Island:
 	return null
 
 
+## The Crab Admiral's island, or null if it isn't on this map.
+func get_admirals_island() -> Island:
+	for island: Island in _islands:
+		if island.landmark is AdmiralsIsland:
+			return island
+	return null
+
+
+## A spot to drop anchor, `from_shore` pixels away from an island. It lies on the side of the start if there is room for
+## a ship that needs `clearance`, or else as close to that side as possible.
+func find_anchorage(island: Island, from_shore: float, clearance: float) -> Vector2:
+	const STEP: float = PI / 12.0
+	var to_start: float = island.position.angle_to_point(Vector2.ZERO)
+	var distance: float = island.get_reach() + from_shore
+	for i: int in 24:
+		# 0, 1, -1, 2, -2, ... steps away from the best side
+		var turn: float = STEP * ceili(i / 2.0) * (1.0 if i % 2 == 1 else -1.0)
+		var spot: Vector2 = island.position + Vector2.from_angle(to_start + turn) * distance
+		var is_free: bool = true
+		for other: Island in _islands:
+			is_free = is_free and spot.distance_to(other.position) > other.get_reach() + clearance
+		if is_free:
+			return spot
+	return island.position + Vector2.from_angle(to_start) * distance
+
+
 ## The island Old Barnacle is close enough to dock at, or null.
 func get_nearby_island() -> Island:
 	for island: Island in _islands:

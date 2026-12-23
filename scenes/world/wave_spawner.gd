@@ -23,6 +23,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 
 ## The enemy ship to spawn.
 @export var crab_scene: PackedScene
+## The boss, for post_flagship().
+@export var flagship_scene: PackedScene
 ## The ship the crabs hunt, and appear around.
 @export var target: Node2D
 ## The wind the crabs sail in.
@@ -73,7 +75,7 @@ enum Phase { BREAK, FIGHT, STOPPED }
 ## The current wave, or the last one during a break. 0 before the first.
 var wave: int = 0
 var phase: Phase = Phase.BREAK
-## While this is on, a break doesn't end: the next wave waits.
+## While this is on, no more crabs come: a break doesn't end, and a wave gets no reinforcements.
 var is_on_hold: bool = false
 
 var _break_left: float = 0.0
@@ -97,6 +99,8 @@ func _physics_process(delta: float) -> void:
 			if _break_left <= 0.0:
 				_start_wave()
 		Phase.FIGHT:
+			if is_on_hold:
+				return
 			_next_spawn_in -= delta
 			if _crabs_to_spawn > 0 and _crabs_afloat < max_afloat and _next_spawn_in <= 0.0:
 				_spawn_crab()
@@ -128,13 +132,30 @@ func post_guards(middle: Vector2, ring_radius: float, count: int) -> void:
 	var first_angle: float = randf() * TAU
 	for i: int in count:
 		var outward: float = first_angle + TAU * i / count
-		var crab: CrabShip = _make_crab()
+		var crab: CrabShip = _make_crab(crab_scene)
 		crab.guard_distance = guard_distance
 		crab.position = middle + Vector2.from_angle(outward) * ring_radius
 		crab.rotation = outward + PI / 2.0  # side-on, with the cannons pointing out to sea
 		crab.sunk.connect(crab_sunk.emit)
 		enemy_parent.add_child(crab)
 		crab.reset_physics_interpolation()
+
+
+## Puts the Crab Admiral's flagship at anchor at this spot. Like a guard, it belongs to no wave.
+func post_flagship(spot: Vector2, heading: float) -> Flagship:
+	var flagship: Flagship = _make_crab(flagship_scene) as Flagship
+	flagship.position = spot
+	flagship.rotation = heading
+	flagship.sunk.connect(crab_sunk.emit)
+	enemy_parent.add_child(flagship)
+	flagship.reset_physics_interpolation()
+	return flagship
+
+
+## A break that is already running starts over.
+func restart_break() -> void:
+	if phase == Phase.BREAK:
+		_break_left = break_time
 
 
 ## Stops sending crabs. Those still afloat lose their target, lower their sails and idle.
@@ -158,7 +179,7 @@ func _spawn_crab() -> void:
 	_crabs_to_spawn -= 1
 	_crabs_afloat += 1
 	_next_spawn_in = spawn_interval
-	var crab: CrabShip = _make_crab()
+	var crab: CrabShip = _make_crab(crab_scene)
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
 	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
@@ -172,8 +193,8 @@ func _spawn_crab() -> void:
 
 
 # Call down: hands a new crab everything it needs before it enters the scene.
-func _make_crab() -> CrabShip:
-	var crab: CrabShip = crab_scene.instantiate() as CrabShip
+func _make_crab(scene: PackedScene) -> CrabShip:
+	var crab: CrabShip = scene.instantiate() as CrabShip
 	crab.target = target
 	crab.wind = wind
 	crab.sea_current = sea_current

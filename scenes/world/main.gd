@@ -31,6 +31,12 @@ extends Node2D
 ## How far from the shore the guards lie at anchor.
 @export_range(0.0, 1000.0, 10.0, "suffix:px") var guards_from_shore: float = 170.0
 
+@export_group("The Crab Admiral")
+## How far from the shore of the admiral's island the flagship lies at anchor.
+@export_range(0.0, 2000.0, 10.0, "suffix:px") var flagship_from_shore: float = 260.0
+## The open water it needs around that spot.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var flagship_clearance: float = 200.0
+
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
 ## Barnacle sinks or the run is given up.
@@ -49,6 +55,8 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var player_blocked_shake: float = 0.15
 ## Shake added when a crab ship is sunk.
 @export_range(0.0, 1.0, 0.05) var crab_sunk_shake: float = 0.6
+## Shake added when the flagship is sunk.
+@export_range(0.0, 1.0, 0.05) var flagship_sunk_shake: float = 1.0
 ## Shake added when a crab fort falls.
 @export_range(0.0, 1.0, 0.05) var fort_destroyed_shake: float = 0.9
 ## Shake added when a target is destroyed.
@@ -133,6 +141,7 @@ func _ready() -> void:
 	if castaway != null:
 		_post_guards()
 	if GameState.is_chart_complete():
+		_post_flagship()
 		_hud.announce("The chart is complete!", "The crown on your map is the Crab Admiral's island")
 	elif castaway != null:
 		_hud.announce("Smoke on the horizon!", "Crabs guard a stranded turtle: look for the ! on your map")
@@ -154,6 +163,19 @@ func _post_guards() -> void:
 	if island != null:
 		var count: int = first_guards + guards_added_per_rescue * GameState.get_rescued_count()
 		_waves.post_guards(island.position, island.get_reach() + guards_from_shore, count)
+
+
+# The flagship guards the Crab Admiral's island.
+func _post_flagship() -> void:
+	var island: Island = _archipelago.get_admirals_island()
+	if island == null:
+		return
+	var spot: Vector2 = _archipelago.find_anchorage(island, flagship_from_shore, flagship_clearance)
+	var flagship: Flagship = _waves.post_flagship(spot, island.position.angle_to_point(spot) + PI / 2.0)
+	flagship.fight_began.connect(_on_boss_fight_began.bind(flagship))
+	flagship.health_changed.connect(_hud.show_boss_health)
+	flagship.fight_broken_off.connect(_on_boss_fight_broken_off)
+	flagship.sunk.connect(_on_flagship_sunk)
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only
@@ -232,6 +254,29 @@ func _on_crab_sunk() -> void:
 	_hud.show_ships_sunk(ships_sunk)
 	_camera.add_trauma(crab_sunk_shake)
 	_barnacle.cheer()
+
+
+# A boss deserves all the attention: the waves wait and the seagulls leave.
+func _on_boss_fight_began(flagship: Flagship) -> void:
+	_waves.is_on_hold = true
+	_flock.call_off()
+	_hud.show_boss(flagship.get_health(), flagship.get_max_health())
+	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
+
+
+func _on_boss_fight_broken_off() -> void:
+	_waves.is_on_hold = false
+	_hud.hide_boss()
+	_hud.announce("You got away!", "The flagship turns back, and its crew mends the hull")
+
+
+func _on_flagship_sunk() -> void:
+	_waves.is_on_hold = false
+	_waves.restart_break()
+	_hud.hide_boss()
+	_hud.announce("The flagship is sunk!", "The Crab Admiral has lost the pride of the navy")
+	_camera.add_trauma(flagship_sunk_shake)
+	(_archipelago.get_admirals_island().landmark as AdmiralsIsland).is_guarded = false
 
 
 func _on_gold_collected(amount: int) -> void:
