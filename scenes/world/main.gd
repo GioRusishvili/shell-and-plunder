@@ -277,10 +277,11 @@ func _on_raid_began(snap: CaptainSnap) -> void:
 	_barnacle.set_captain_aboard(false)
 	snap.gold_collected.connect(_on_gold_collected)
 	snap.health_changed.connect(_on_snap_health_changed)
+	snap.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_hud.show_hearts(snap.get_hearts(), snap.get_max_hearts())
 	_camera.follow(snap, true)
-	_hud.show_ashore(true)
-	_hud.announce("Ashore!", "Walk with %s, swing with %s" % [InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "), InputHints.key_name(&"swing")])
+	_hud.show_ashore(snap)
+	_hud.announce("Ashore!", "Walk with %s, swing with %s, hide with %s" % [InputHints.key_names([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], " "), InputHints.key_name(&"swing"), InputHints.key_name(&"tuck")])
 
 
 func _on_snap_health_changed(current: int, maximum: int) -> void:
@@ -295,7 +296,7 @@ func _on_raid_ended(was_knocked_out: bool) -> void:
 	if not was_knocked_out:
 		_barnacle.cheer()
 	_camera.follow(_barnacle, false)
-	_hud.show_ashore(false)
+	_hud.show_ashore(null)
 
 
 func _end_run(delay: float) -> void:

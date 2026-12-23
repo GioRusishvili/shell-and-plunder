@@ -7,6 +7,9 @@ extends CharacterBody2D
 ##
 ## The Cutlass swings the way Snap is facing. Snap can't turn during a swing, and walks slower.
 ##
+## In the shell, nothing gets through: blows glance off, and coconuts fly back to whoever threw them. But a
+## shell can't walk or fight, and Snap has to come out again for a while.
+##
 ## A hit costs a heart and throws Snap back. For a moment after that nothing can hurt Snap, so that two crabs
 ## can't take two hearts at once. Without hearts, Snap hides in the shell and has to be hauled back aboard.
 ##
@@ -19,6 +22,8 @@ signal crossed
 signal gold_collected(amount: int)
 ## The number of hearts has changed.
 signal health_changed(current: int, maximum: int)
+## Something has glanced off the shell.
+signal blocked
 ## The last heart is gone.
 signal knocked_out
 
@@ -67,6 +72,9 @@ var _walked: float = 0.0  # all the way so far, for the steps
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
 @onready var _knockback: Knockback = $Knockback
+@onready var _shell_tuck: ShellTuck = $ShellTuck
+@onready var _tuck_sound: EffectSound = $TuckSound
+@onready var _bounce_sound: EffectSound = $BounceSound
 @onready var _ouch_sound: EffectSound = $OuchSound
 @onready var _dizzy_sound: EffectSound = $DizzySound
 
@@ -76,6 +84,9 @@ func _ready() -> void:
 	_pickup_magnet.gold_collected.connect(_coin_sound.ring.unbind(1))
 	_cutlass.swung.connect(_on_swung)
 	_hurtbox.hit.connect(_on_hit)
+	_hurtbox.blocked.connect(_on_blocked)
+	_shell_tuck.tucked_in.connect(_on_tuck_changed.bind(true))
+	_shell_tuck.came_out.connect(_on_tuck_changed.bind(false))
 	_health.health_changed.connect(health_changed.emit)
 	_health.died.connect(_on_died)
 
@@ -88,6 +99,10 @@ func _physics_process(delta: float) -> void:
 	elif _knockback.is_pushing() or is_out():
 		walk_direction = Vector2.ZERO
 		velocity = _knockback.get_velocity()
+		move_and_slide()
+	elif _shell_tuck.is_tucked():
+		walk_direction = Vector2.ZERO
+		velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta)
 		move_and_slide()
 	else:
 		_walk(delta)
@@ -103,6 +118,7 @@ func cross(from: Vector2, to: Vector2, is_going_ashore: bool) -> void:
 	_cross_from = from
 	_cross_to = to
 	_cutlass.stop()
+	_shell_tuck.stop()
 	z_index = 1  # over the ship, which is drawn after the island
 
 
@@ -114,6 +130,11 @@ func get_max_hearts() -> int:
 	return _health.max_health
 
 
+## The shell-tuck, for a display of when it is ready.
+func get_shell_tuck() -> ShellTuck:
+	return _shell_tuck
+
+
 ## True once the last heart is gone.
 func is_out() -> bool:
 	return _health.is_dead()
@@ -123,6 +144,10 @@ func _walk(delta: float) -> void:
 	# get_vector() turns four actions into one arrow that is never longer than 1. Adding up two of them
 	# by hand would make walking diagonally faster.
 	walk_direction = Input.get_vector(&"walk_left", &"walk_right", &"walk_up", &"walk_down")
+	if Input.is_action_just_pressed(&"tuck"):
+		_shell_tuck.tuck()
+		if _shell_tuck.is_tucked():
+			return
 	if Input.is_action_just_pressed(&"swing"):
 		_cutlass.swing()
 	var speed: float = walk_speed * (speed_while_swinging if _cutlass.is_swinging() else 1.0)
@@ -164,6 +189,21 @@ func _on_hit(damage: int, direction: Vector2) -> void:
 	_hit_flash.flash()
 	_ouch_sound.play_varied()
 	_health.take_damage(damage)
+
+
+# `is_tucked` was bound in _ready: true when going in, false when coming out.
+func _on_tuck_changed(is_tucked: bool) -> void:
+	_hurtbox.is_armored = is_tucked
+	_visuals.is_tucked = is_tucked
+	_tuck_sound.play_varied(1.3 if is_tucked else 1.6)  # a smaller shell than the ship's
+	if is_tucked:
+		_cutlass.stop()
+
+
+func _on_blocked(_direction: Vector2) -> void:
+	_bounce_sound.play_varied(1.3)
+	_visuals.play_blocked()
+	blocked.emit()
 
 
 func _on_died() -> void:

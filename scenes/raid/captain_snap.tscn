@@ -15,6 +15,9 @@
 [ext_resource type="Script" uid="uid://pti1ukdikv5s" path="res://scripts/components/knockback.gd" id="13_knockback"]
 [ext_resource type="AudioStream" uid="uid://csp8qmvde8qxj" path="res://assets/audio/ouch.wav" id="14_ouch"]
 [ext_resource type="AudioStream" uid="uid://bpry5aa56d6jh" path="res://assets/audio/dizzy.wav" id="15_dizzy"]
+[ext_resource type="Script" uid="uid://5hg5clwnwne5" path="res://scripts/components/shell_tuck.gd" id="16_tuck"]
+[ext_resource type="AudioStream" uid="uid://br6ucwuwkms1d" path="res://assets/audio/tuck.wav" id="17_tuck"]
+[ext_resource type="AudioStream" uid="uid://bcod1fnx4mblc" path="res://assets/audio/bounce.wav" id="18_bounce"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 15.0
@@ -106,6 +109,25 @@ script = ExtResource("6_effect")
 [node name="DizzySound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("15_dizzy")
 volume_db = -4.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+
+[node name="ShellTuck" type="Node" parent="."]
+script = ExtResource("16_tuck")
+duration = 0.9
+rest_time = 2.5
+
+[node name="TuckSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("17_tuck")
+volume_db = -6.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+
+[node name="BounceSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("18_bounce")
+volume_db = -5.0
 max_distance = 1500.0
 bus = &"Effects"
 script = ExtResource("6_effect")

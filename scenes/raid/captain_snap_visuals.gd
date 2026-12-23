@@ -24,10 +24,13 @@ var steps: float = 0.0
 var pace: float = 0.0
 ## Whether nothing can hurt Snap right now. Snap blinks. Set by the captain.
 var is_safe: bool = false
+## Whether Snap is in the shell, with the hat on top. Set by the captain.
+var is_tucked: bool = false
 ## Whether Snap is knocked out, and hides in the shell. Set by the captain.
 var is_out: bool = false
 
 var _time: float = 0.0
+var _wobble: float = 0.0  # 1 when something has just bounced off the shell, then fading
 var _blade_angle: float = -1.3
 var _sweep_start: float = -1.3
 var _trail: float = 0.0
@@ -40,10 +43,16 @@ func show_blade(angle: float, sweep_start: float, trail: float) -> void:
 	_trail = trail
 
 
+## Something bounced off the shell: it wobbles.
+func play_blocked() -> void:
+	_wobble = 1.0
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_time += delta
+	_wobble = maxf(_wobble - 3.0 * delta, 0.0)
 	self_modulate.a = 0.35 if is_safe and fmod(_time, 0.16) < 0.07 else 1.0
 	queue_redraw()
 
@@ -56,10 +65,13 @@ func _draw() -> void:
 	var shadow_offset: Vector2 = Vector2(3.0, 6.0).rotated(-global_rotation)  # always to the lower right
 	draw_set_transform(shadow_offset, 0.0, Vector2.ONE * size)
 	_draw_ellipse(Vector2(2.0, 0.0), SHELL_RADII + Vector2(5.0, 3.0), Palette.SHADOW)
-	if is_out:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * size)
+	if is_out or is_tucked:
+		draw_set_transform(Vector2.ZERO, 0.3 * _wobble * sin(_time * 45.0), Vector2.ONE * size * (1.0 + 0.15 * _wobble))
 		_draw_shell()
-		_draw_stars()
+		if is_out:
+			_draw_stars()
+		else:
+			_draw_hat(Vector2(-2.0, 0.0))
 		draw_set_transform(Vector2.ZERO)
 		return
 	draw_set_transform(Vector2.ZERO, sway, Vector2.ONE * size * breath)
@@ -73,7 +85,7 @@ func _draw() -> void:
 	_draw_disc(Vector2.from_angle(_blade_angle) * HAND, 5.0, Palette.TURTLE_SKIN)
 	_draw_head()
 	_draw_shell()
-	_draw_hat()
+	_draw_hat(Vector2(13.0, 0.0))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -108,8 +120,7 @@ func _draw_shell() -> void:
 
 
 # A tricorn: three corners, a golden rim and a feather. The front corner points where Snap is looking.
-func _draw_hat() -> void:
-	var middle: Vector2 = Vector2(13.0, 0.0)
+func _draw_hat(middle: Vector2) -> void:
 	var hat: PackedVector2Array = PackedVector2Array()
 	for i: int in 3:
 		var corner: float = TAU * i / 3.0

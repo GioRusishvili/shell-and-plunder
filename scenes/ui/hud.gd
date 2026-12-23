@@ -28,6 +28,7 @@ extends CanvasLayer
 ## How far above the middle of the ship the crew's shouts appear, in pixels on the screen.
 const SHOUT_HEIGHT: float = 95.0
 
+var _snap: CaptainSnap  # only while ashore
 var _crew: Array[CrewAbility] = []
 var _crew_badges: Array[AbilityBadge] = []
 
@@ -49,6 +50,7 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _move_row: HBoxContainer = $MoveRow
 @onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
 @onready var _dive_badge: AbilityBadge = $MoveRow/DiveBadge
+@onready var _snap_tuck_badge: AbilityBadge = $SnapTuckBadge
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
@@ -76,6 +78,8 @@ func _process(delta: float) -> void:
 		# the screen.
 		var on_screen: Vector2 = player.get_canvas_transform() * player.global_position
 		_crew_shout.follow(on_screen + Vector2.UP * SHOUT_HEIGHT, delta)
+	if is_instance_valid(_snap):
+		_snap_tuck_badge.show_progress(_snap.get_shell_tuck().get_progress())
 	for i: int in _crew.size():
 		_crew_badges[i].show_progress(_crew[i].get_progress())
 	if is_instance_valid(waves):
@@ -103,8 +107,14 @@ func show_passenger(member: CrewMember) -> void:
 
 ## While Captain Snap is ashore, everything that only matters for sailing disappears, and Snap's hearts take
 ## the place of the ship's health.
-func show_ashore(is_ashore: bool) -> void:
+## `snap` is null once Snap is back aboard.
+func show_ashore(snap: CaptainSnap) -> void:
+	var is_ashore: bool = snap != null
+	_snap = snap
 	_heart_row.visible = is_ashore
+	_snap_tuck_badge.visible = is_ashore
+	if is_ashore:
+		snap.get_shell_tuck().refused.connect(_snap_tuck_badge.shake)
 	for part: Control in [_health_bar, _wind_indicator, _broadsides, _move_row, _crew_row]:
 		part.visible = not is_ashore
 
