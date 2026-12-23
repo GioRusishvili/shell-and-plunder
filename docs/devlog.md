@@ -2273,3 +2273,61 @@ played well, and in 3 of 8 when it played carelessly. A beginner hardly notices 
 - What would happen to a barrel without the list `_struck`.
 - Why the cutlass emits `swung` and `struck` but knows nothing about crates.
 - Which settings you would change to turn the cutlass into a slow, heavy hammer.
+
+---
+
+## Step 37: crab sailors and hearts (2026-12-23)
+
+### What was built
+
+- **Crab sailors**, three in every camp. They stand guard, notice Snap ("!"), call the others, come running and strike with
+  a cutlass. Three blows beat one. It lands on its back, digs itself into the sand and leaves 3 gold.
+- **Hearts.** Captain Snap has three, shown in place of the ship's health while ashore. A hit costs one, throws Snap back, and
+  makes Snap blink: for 1.2 seconds, nothing can hurt.
+- **Knocked out.** Without hearts, Snap hides in the shell, and the crew hauls the shell back on a rope. The camp's
+  treasure is lost, but the run goes on, and so does the gold already collected.
+- **Palms** turn see-through for everybody on foot now. A crab could wind up under one unseen before.
+
+### The sailors were harmless at first
+
+Bots raided 12 camps with each version. Hearts left, of 3:
+
+| How it plays | A blow stops the sailor | A sailor that winds up can't be stopped |
+|---|---|---|
+| hammers the swing key | 2.9 | 1.6 |
+| waits, dodges the wind-up, strikes back | not measured | 2.5 |
+| dodges too late | not measured | 0.5 (knocked out in 8 of 12) |
+
+With the first version, hammering the key was the best way to play. Snap's arm is longer than the crab's, so every sailor was
+stopped before it could strike. Giving them more health changed nothing, because they still never got to strike. The rule was
+the problem, not the numbers. On 16 other maps, the final version gave the same picture.
+
+### Concepts
+
+- **Commitment.** Once a sailor has begun its wind-up, it follows through, even when hit. That turns hammering into a
+  rhythm: let it begin, get out of the way, strike while it recovers.
+- **Telegraphing.** The warning on the sand shows where the blow will land, and fills up while there is still time. An attack
+  you can read is fair, even if it is strong.
+- **Moments of safety** ("invincibility frames"). After a hit, nothing can hurt Snap for a moment. Without that, three crabs
+  standing together would take three hearts at once.
+- **Knockback** is a component like `ShellTuck`: it keeps the time and gives a velocity. Its owner decides when to use it.
+- **The same part, other numbers.** Snap and the sailors have the same `Cutlass`. Snap's winds up in 0.05 s, a sailor's in
+  0.55 s. That one number makes the one feel quick and the other readable.
+- **A part used for something new.** `CourseFinder` was made to sail around islands. With a smaller circle and the layer
+  `barrier`, it finds the way around crates.
+- **Signal up, call down, again.** A sailor that sees Snap emits `saw_target`. It doesn't know the other sailors. The camp
+  hears it and calls `call_to_arms()` on each of them.
+
+### Key files
+
+- `scenes/raid/crab_sailor.gd`: the phases, `_on_hit()`, `_run_to()`
+- `scenes/raid/captain_snap.gd`: `_on_hit()`, `_on_died()`
+- `scripts/components/knockback.gd`
+- `scenes/landmarks/crab_camp.gd`: `_post_sailors()`, `_on_snap_knocked_out()`
+- `scripts/blade_art.gd`: one drawing for everybody's cutlass
+
+### Before moving on, make sure you understand
+
+- Why more health didn't make the sailors more dangerous.
+- What `_on_hit()` in the sailor does differently while `_cutlass.is_swinging()`.
+- Why the camp calls the sailors, and not the sailors each other.
