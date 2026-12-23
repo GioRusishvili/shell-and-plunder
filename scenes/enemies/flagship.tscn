@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://qcq22rfdqa5y"]
+
+[ext_resource type="PackedScene" uid="uid://dl071p1rudpco" path="res://scenes/enemies/crab_ship.tscn" id="1_crab"]
+[ext_resource type="Script" uid="uid://dqwqcnjgolddy" path="res://scenes/enemies/flagship.gd" id="2_flagship"]
+[ext_resource type="Script" uid="uid://bge0vxhjx57c3" path="res://scenes/enemies/flagship_visuals.gd" id="3_visuals"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hull"]
+radius = 84.0
+height = 250.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+radius = 92.0
+height = 264.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lookout"]
+radius = 340.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_course"]
+radius = 135.0
+
+[node name="Flagship" instance=ExtResource("1_crab")]
+script = ExtResource("2_flagship")
+guard_distance = 700.0
+broadside_recoil = 10.0
+hit_knockback = 6.0
+sink_time = 4.0
+
+[node name="Visuals" parent="." index="0"]
+script = ExtResource("3_visuals")
+shell_color = Color(0.9098039, 0.28235295, 0.24705882, 1)
+
+[node name="ScreenEnabler" parent="Visuals" index="0"]
+rect = Rect2(-240, -240, 480, 480)
+
+[node name="HullShape" parent="." index="1"]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_hull")
+
+[node name="ShipMotor" parent="." index="2"]
+max_speed = 180.0
+acceleration = 60.0
+deceleration = 40.0
+max_turn_rate = 0.6457718
+turn_acceleration = 1.3962634
+wind_drift_speed = 8.0
+
+[node name="BroadsideAI" parent="." index="3"]
+engage_distance = 720.0
+circle_distance = 330.0
+distance_tolerance = 130.0
+patience = 6.0
+avoid_distance = 340.0
+aim_time = 0.4
+
+[node name="LeftBattery" parent="." index="4"]
+cannon_count = 5
+cannon_spacing = 38.0
+muzzle_distance = 94.0
+shot_stagger = 0.12
+cooldown = 4.5
+flight_time = 0.95
+damage = 8
+
+[node name="RightBattery" parent="." index="5"]
+cannon_count = 5
+cannon_spacing = 38.0
+muzzle_distance = 94.0
+shot_stagger = 0.12
+cooldown = 4.5
+flight_time = 0.95
+damage = 8
+
+[node name="HurtShape" parent="Hurtbox" index="0"]
+position = Vector2(4, 0)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="LookoutShape" parent="Lookout" index="0"]
+shape = SubResource("CircleShape2D_lookout")
+
+[node name="CourseFinder" parent="." index="8"]
+shape = SubResource("CircleShape2D_course")
+look_ahead = 620.0
+
+[node name="Health" parent="." index="9"]
+max_health = 750
+
+[node name="LootDrop" parent="." index="10"]
+gold = 100
+coin_count = 20
+min_scatter = 70.0
+max_scatter = 230.0

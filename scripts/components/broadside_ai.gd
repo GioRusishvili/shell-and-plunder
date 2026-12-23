@@ -126,6 +126,19 @@ func think(position: Vector2, heading: float, velocity: Vector2, turn_rate: floa
 	_decide_fire(heading, to_aim, delta)
 
 
+## Sails to a spot instead of fighting: call it in place of think().
+func head_for(spot: Vector2, position: Vector2, heading: float, turn_rate: float) -> void:
+	wants_fire_left = false
+	wants_fire_right = false
+	_lined_up_time = 0.0
+	state = State.APPROACH
+	throttle = approach_throttle
+	var desired_heading: float = _steer_clear(position, position.angle_to_point(spot))
+	if course_finder != null:
+		desired_heading = course_finder.find_heading(desired_heading, position.distance_to(spot))
+	steer = _steer_toward(heading, desired_heading, turn_rate)
+
+
 # Switches states. Each way in is stricter than the way out (hysteresis), which stops the
 # brain flickering between two states when the target sits right at the edge.
 func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: float) -> void:

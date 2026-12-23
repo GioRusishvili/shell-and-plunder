@@ -96,13 +96,7 @@ func _physics_process(delta: float) -> void:
 		_ai.left_loaded = _left_battery.is_ready()
 		_ai.right_loaded = _right_battery.is_ready()
 		_ai.neighbours = _find_neighbours()
-		# A captain who can't see the target has none: sails down, and wait.
-		var is_puzzled: bool = _has_lost_sight()
-		if _is_at_anchor and not is_puzzled and _is_target_close():
-			_weigh_anchor()
-		_ai.target = null if is_puzzled or _is_at_anchor else target
-		_visuals.is_puzzled = is_puzzled and not _is_at_anchor
-		_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
+		_give_orders(delta)
 		_motor.throttle = _ai.throttle
 		_motor.steer = _ai.steer
 		_left_battery.carrier_velocity = velocity
@@ -127,6 +121,17 @@ func _process(_delta: float) -> void:
 	_visuals.sail_amount = _motor.throttle
 	_visuals.left_reload = _left_battery.get_reload_progress()
 	_visuals.right_reload = _right_battery.get_reload_progress()
+
+
+# What the captain decides this frame. The AI turns it into throttle, helm and broadsides.
+func _give_orders(delta: float) -> void:
+	# A captain who can't see the target has none: sails down, and wait.
+	var is_puzzled: bool = _has_lost_sight()
+	if _is_at_anchor and not is_puzzled and _is_target_close():
+		_weigh_anchor()
+	_ai.target = null if is_puzzled or _is_at_anchor else target
+	_visuals.is_puzzled = is_puzzled and not _is_at_anchor
+	_ai.think(global_position, rotation, velocity, _motor.turn_rate, delta)
 
 
 # Whether the target is hidden in smoke.
@@ -185,25 +190,31 @@ func _on_died() -> void:
 	# Physics settings can't change mid-hit, so these wait for the end of the frame.
 	_hull_shape.set_deferred(&"disabled", true)
 	_hurtbox.set_active(false)
-	if sink_burst_scene != null:
-		var burst: HitBurst = sink_burst_scene.instantiate() as HitBurst
-		burst.power = 2.6
-		burst.splinter_count = 18
-		burst.splinter_colors = PackedColorArray([Palette.WOOD, Palette.WOOD_DARK, Palette.CRAB, Palette.NAVY])
-		_place_effect(burst)
+	_burst_apart(global_position)
 	if sink_splash_scene != null:
 		var splash: Splash = sink_splash_scene.instantiate() as Splash
 		splash.ring_radius = 90.0
 		splash.duration = 1.2
-		_place_effect(splash)
+		_place_effect(splash, global_position)
 	_loot_drop.drop(global_position)
 	sunk.emit()
 
 
+# Splinters fly at this spot.
+func _burst_apart(at: Vector2) -> void:
+	if sink_burst_scene == null:
+		return
+	var burst: HitBurst = sink_burst_scene.instantiate() as HitBurst
+	burst.power = 2.6
+	burst.splinter_count = 18
+	burst.splinter_colors = PackedColorArray([Palette.WOOD, Palette.WOOD_DARK, Palette.CRAB, Palette.NAVY])
+	_place_effect(burst, at)
+
+
 # Sinking effects go in the world container, so they stay where the crab went down
 # instead of drifting along with it.
-func _place_effect(effect: Node2D) -> void:
+func _place_effect(effect: Node2D, at: Vector2) -> void:
 	var container: Node = projectile_parent if is_instance_valid(projectile_parent) else get_tree().root
 	container.add_child(effect)
-	effect.global_position = global_position
+	effect.global_position = at
 	effect.reset_physics_interpolation()
