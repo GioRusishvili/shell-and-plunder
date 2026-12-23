@@ -6,7 +6,8 @@ extends Control
 ## It knows nothing about the game. show_map() gives it the islands once, at the start of a run,
 ## and show_ships() tells it every frame where the ships are. An island nobody has been near
 ## yet is only a question mark; a pale one has nothing left to give. A castaway's smoke can be
-## seen from anywhere, so that island is marked from the start.
+## seen from anywhere, and the sea chart shows the way to the Crab Admiral, so those islands are marked
+## from the start.
 
 const CHART_RADIUS: float = 92.0
 const RIM: float = 5.0
@@ -15,6 +16,8 @@ const ISLAND_SCALE: float = 1.5
 ## Gulls closer to the ship than this aren't drawn: they would cover its arrow, and up there on the screen
 ## nobody can miss them.
 const MIN_GULL_DISTANCE: float = 13.0
+## Everybody knows from the start where these are.
+const KNOWN: Array[Landmark.Symbol] = [Landmark.Symbol.CASTAWAY, Landmark.Symbol.ADMIRAL]
 
 var _map_radius: float = 4400.0
 var _islands: Array[Island] = []
@@ -61,16 +64,16 @@ func _draw() -> void:
 	for island: Island in _islands:
 		if island.is_discovered:
 			_draw_island(island)
-		elif _get_symbol(island) != Landmark.Symbol.CASTAWAY:
+		elif not _get_symbol(island) in KNOWN:
 			_draw_question_mark(_to_chart(island.position))
 	for crab_position: Vector2 in _crab_positions:
 		var at: Vector2 = _to_chart_inside(crab_position)
 		draw_circle(at, 4.5, Palette.CRAB_DARK, true, -1.0, true)
 		draw_circle(at, 3.0, Palette.CRAB, true, -1.0, true)
-	# The castaway comes after the crabs, or the guards would cover the mark.
+	# These come after the crabs, or the guards would cover the marks.
 	for island: Island in _islands:
-		if _get_symbol(island) == Landmark.Symbol.CASTAWAY:
-			_draw_symbol(Landmark.Symbol.CASTAWAY, _to_chart(island.position))
+		if _get_symbol(island) in KNOWN:
+			_draw_symbol(_get_symbol(island), _to_chart(island.position))
 	var ship_at: Vector2 = _to_chart_inside(_ship_position)
 	for gull_position: Vector2 in _gull_positions:
 		var gull_at: Vector2 = _to_chart_inside(gull_position)
@@ -112,6 +115,8 @@ func _draw_symbol(symbol: Landmark.Symbol, at: Vector2) -> void:
 			draw_circle(at, 9.0, Palette.WHITE, false, 2.0, true)
 			draw_line(at + Vector2(0.0, -5.0), at + Vector2(0.0, 1.0), Palette.WHITE, 3.0, true)
 			draw_circle(at + Vector2(0.0, 4.5), 1.8, Palette.WHITE, true, -1.0, true)
+		Landmark.Symbol.ADMIRAL:
+			CrownArt.draw_crown(self, at, 9.0)
 		Landmark.Symbol.CAMP:  # X marks the spot
 			for arm: Vector2 in [Vector2(5.0, 5.0), Vector2(5.0, -5.0)]:
 				draw_line(at - arm, at + arm, Palette.PIRATE_RED_DARK, 5.5, true)

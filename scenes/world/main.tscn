@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://cestsh7spt8rj" path="res://scenes/world/seagull_flock.gd" id="27_flock"]
 [ext_resource type="PackedScene" uid="uid://dv7mt46acy2oe" path="res://scenes/enemies/seagull.tscn" id="28_gull"]
 [ext_resource type="PackedScene" uid="uid://cmb2y1r1ye6je" path="res://scenes/landmarks/crab_camp.tscn" id="29_camp"]
+[ext_resource type="PackedScene" uid="uid://bt608h4kiyd8p" path="res://scenes/landmarks/admirals_island.tscn" id="41_admiral"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -53,6 +54,7 @@ shipwright_scene = ExtResource("20_shipwright")
 fort_scene = ExtResource("21_fort")
 castaway_scene = ExtResource("26_castaway")
 camp_scene = ExtResource("29_camp")
+admirals_island_scene = ExtResource("41_admiral")
 waves = NodePath("../WaveSpawner")
 pickup_parent = NodePath("../Pickups")
 projectile_parent = NodePath("../Projectiles")

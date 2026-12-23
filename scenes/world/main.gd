@@ -92,7 +92,7 @@ var _gold_banked: int = 0
 func _ready() -> void:
 	# The size of the map is set in one place. Everyone who needs it gets it from here.
 	var castaway: CrewMember = _pick_castaway()
-	_archipelago.generate(map_radius, castaway)
+	_archipelago.generate(map_radius, castaway, GameState.is_chart_complete())
 	_sea_current.radius = map_radius
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
@@ -130,6 +130,9 @@ func _ready() -> void:
 	_hud.show_gold(gold)
 	if castaway != null:
 		_post_guards()
+	if GameState.is_chart_complete():
+		_hud.announce("The chart is complete!", "The crown on your map is the Crab Admiral's island")
+	elif castaway != null:
 		_hud.announce("Smoke on the horizon!", "Crabs guard a stranded turtle: look for the ! on your map")
 
 

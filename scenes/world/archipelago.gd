@@ -18,7 +18,7 @@ signal raid_began(snap: CaptainSnap)
 ## Captain Snap is back aboard.
 signal raid_ended(was_knocked_out: bool)
 
-enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
+enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP, ADMIRAL }
 
 @export var island_scene: PackedScene
 ## Picks the map: the same number always gives the same islands. 0 means a new map each run.
@@ -64,6 +64,10 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 @export_range(0, 20, 1) var most_camp_sailors: int = 4
 ## A camp's chest holds this much gold for each of its sailors.
 @export_range(0, 1000, 1) var camp_treasure_per_sailor: int = 16
+@export var admirals_island_scene: PackedScene
+## The Crab Admiral lives at least this far from the start.
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var admiral_distance: float = 2600.0
+@export_range(80.0, 1000.0, 5.0, "suffix:px") var admirals_island_radius: float = 380.0
 ## Where crab ships are. Nobody goes ashore while they are after the ship. Pick it in the Inspector.
 @export var waves: WaveSpawner
 
@@ -97,13 +101,15 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 
 var _islands: Array[Island] = []
 var _castaway: CrewMember
+var _is_chart_complete: bool = false
 var _camps_made: int = 0
 
 
 ## Makes the islands of a round map with its middle at (0, 0). `castaway` is stranded on one of
-## them; null means nobody is.
-func generate(map_radius: float, castaway: CrewMember = null) -> void:
+## them; null means nobody is. With a complete sea chart, the Crab Admiral's island is on the map.
+func generate(map_radius: float, castaway: CrewMember = null, is_chart_complete: bool = false) -> void:
 	_castaway = castaway
+	_is_chart_complete = is_chart_complete
 	_camps_made = 0
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
@@ -173,6 +179,8 @@ func _add_harbour() -> void:
 # from, and all the others have chests.
 func _list_kinds() -> Array[Kind]:
 	var kinds: Array[Kind] = [Kind.CHEST]
+	if _is_chart_complete:
+		kinds.append(Kind.ADMIRAL)
 	if _castaway != null:
 		kinds.append(Kind.CASTAWAY)
 	for i: int in fort_count:
@@ -195,6 +203,8 @@ func _pick_radius(random: RandomNumberGenerator, kind: Kind) -> float:
 			return castaway_island_radius
 		Kind.CAMP:
 			return camp_island_radius
+		Kind.ADMIRAL:
+			return admirals_island_radius
 		_:
 			return random.randf_range(min_island_radius, max_island_radius)
 
@@ -208,6 +218,8 @@ func _get_nearest(kind: Kind) -> float:
 			return castaway_distance
 		Kind.CAMP:
 			return camp_distance
+		Kind.ADMIRAL:
+			return admiral_distance
 		_:
 			return start_clearance
 
@@ -242,6 +254,8 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			crab_camp.raid_began.connect(raid_began.emit)
 			crab_camp.raid_ended.connect(raid_ended.emit)
 			landmark = crab_camp
+		Kind.ADMIRAL:
+			landmark = admirals_island_scene.instantiate() as Landmark
 		_:
 			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
 			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))
