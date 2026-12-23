@@ -1,0 +1,23 @@
+@tool
+class_name BossBar
+extends HealthBar
+## A boss's health at the top of the screen: the same bar as Old Barnacle's, but in red, with a crown and a name.
+
+## Written on the bar instead of the numbers.
+@export var boss_name: String = "The Royal Pincer"
+
+
+# How much is left doesn't need numbers: the long bar shows it.
+func _write(_current: int, _maximum: int) -> String:
+	return boss_name
+
+
+func _fill_color() -> Color:
+	return Palette.PIRATE_RED.lerp(Palette.WHITE, _flash * 0.8)
+
+
+func _draw_badge(center: Vector2) -> void:
+	draw_circle(center + Vector2(0.0, 3.0), BADGE_RADIUS, Color(0.0, 0.0, 0.0, 0.18))
+	draw_circle(center, BADGE_RADIUS, Palette.NAVY)
+	draw_circle(center, BADGE_RADIUS, Palette.WOOD_DARK, false, 4.0, true)
+	CrownArt.draw_crown(self, center + Vector2(0.0, 1.0), 13.0)

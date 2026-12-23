@@ -10,10 +10,12 @@
 [ext_resource type="PackedScene" uid="uid://xcqs1dd3g7ww" path="res://scenes/ui/minimap.tscn" id="7_minimap"]
 [ext_resource type="PackedScene" uid="uid://cepqrxgbwa2yh" path="res://scenes/ui/dock_prompt.tscn" id="8_dock"]
 [ext_resource type="PackedScene" uid="uid://dqgk000gxd2t5" path="res://scenes/ui/chart_view.tscn" id="41_chart"]
+[ext_resource type="PackedScene" uid="uid://dx53u2jj55v8m" path="res://scenes/ui/boss_bar.tscn" id="42_boss"]
 [ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="PackedScene" uid="uid://cnajc4m7hacu0" path="res://scenes/ui/crew_shout.tscn" id="c_shout"]
 [ext_resource type="Texture2D" uid="uid://bkpwe42ayyqm" path="res://assets/sprites/moves/dive.svg" id="m_dive"]
 [ext_resource type="Texture2D" uid="uid://c0kp46uw5022m" path="res://assets/sprites/moves/tuck.svg" id="m_tuck"]
+[ext_resource type="AudioStream" uid="uid://cswbw8anj8e3h" path="res://assets/audio/boss_horn.wav" id="s_boss"]
 [ext_resource type="AudioStream" uid="uid://43mu32oik2u3" path="res://assets/audio/wave_cleared.wav" id="s_wave_cleared"]
 [ext_resource type="AudioStream" uid="uid://n4tc0nmp4jl1" path="res://assets/audio/wave_started.wav" id="s_wave_started"]
 
@@ -106,6 +108,17 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 text = "Wave 1"
 horizontal_alignment = 1
+
+[node name="BossBar" parent="." instance=ExtResource("42_boss")]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 14.0
+offset_right = 260.0
+offset_bottom = 70.0
+grow_horizontal = 2
 
 [node name="WaveBanner" parent="." instance=ExtResource("5_banner")]
 anchors_preset = 5
@@ -233,4 +246,8 @@ bus = &"Effects"
 [node name="WaveClearedSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("s_wave_cleared")
 volume_db = -5.0
+bus = &"Effects"
+
+[node name="BossSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_boss")
 bus = &"Effects"

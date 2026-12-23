@@ -51,6 +51,8 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _tuck_badge: AbilityBadge = $MoveRow/TuckBadge
 @onready var _dive_badge: AbilityBadge = $MoveRow/DiveBadge
 @onready var _snap_tuck_badge: AbilityBadge = $SnapTuckBadge
+@onready var _boss_bar: BossBar = $BossBar
+@onready var _boss_sound: AudioStreamPlayer = $BossSound
 @onready var _chart_view: ChartView = $ChartView
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
@@ -141,6 +143,25 @@ func show_crew(crew: Array[CrewAbility]) -> void:
 ## Shows the player's health. Called by the main scene whenever it changes.
 func show_health(current: int, maximum: int) -> void:
 	_health_bar.show_health(current, maximum)
+
+
+## A boss fight begins: the boss's health takes the place of the wave counter.
+func show_boss(current: int, maximum: int) -> void:
+	show_boss_health(current, maximum)
+	_boss_bar.show()
+	_wave_label.hide()
+	_boss_sound.play()
+
+
+## Shows the boss's health. Called by the main scene whenever it changes.
+func show_boss_health(current: int, maximum: int) -> void:
+	_boss_bar.show_health(current, maximum)
+
+
+## The boss is beaten or has turned back.
+func hide_boss() -> void:
+	_boss_bar.hide()
+	_wave_label.show()
 
 
 ## Shows Captain Snap's hearts. Called by the main scene whenever they change.

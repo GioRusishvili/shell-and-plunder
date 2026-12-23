@@ -43,8 +43,13 @@ func show_health(current: int, maximum: int) -> void:
 	else:
 		_chip_ratio = new_ratio
 	_ratio = new_ratio
-	_label.text = "%d / %d" % [current, maximum]
+	_label.text = _write(current, maximum)
 	queue_redraw()
+
+
+# What it says on the bar.
+func _write(current: int, maximum: int) -> String:
+	return "%d / %d" % [current, maximum]
 
 
 func _process(delta: float) -> void:
