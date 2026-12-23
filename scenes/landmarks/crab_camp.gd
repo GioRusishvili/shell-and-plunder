@@ -133,6 +133,7 @@ func settle(shore: PackedVector2Array) -> void:
 	_post_crabs(random)  # before the huts: a camp can do without a hut, but not without crabs
 	_build_huts(random)
 	_chest.is_locked = not _get_standing_crabs().is_empty()
+	_update_dock_hint()
 	_put_down_supplies(random)
 	_find_paths(fence)
 
@@ -416,7 +417,17 @@ func _on_chest_reached(body: Node2D) -> void:
 		_open_chest()
 
 
+# Whoever thinks about going ashore should know what is waiting there.
+func _update_dock_hint() -> void:
+	var crabs_left: int = _get_standing_crabs().size()
+	if crabs_left == 0:
+		dock_hint = "Slow down to go ashore"
+	else:
+		dock_hint = "Slow down to go ashore: %d %s" % [crabs_left, "crab" if crabs_left == 1 else "crabs"]
+
+
 func _on_crab_beaten() -> void:
+	_update_dock_hint()
 	if not _get_standing_crabs().is_empty():
 		return
 	_chest.is_locked = false

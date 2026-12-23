@@ -58,6 +58,12 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 @export_range(0.0, 20000.0, 50.0, "suffix:px") var camp_distance: float = 1300.0
 ## Camps need room to walk around.
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var camp_island_radius: float = 360.0
+## The first camp of a map has this many crab sailors, and the last one the most. So there is always a small
+## camp for a careful raid and a big one for a bold one.
+@export_range(0, 20, 1) var fewest_camp_sailors: int = 2
+@export_range(0, 20, 1) var most_camp_sailors: int = 4
+## A camp's chest holds this much gold for each of its sailors.
+@export_range(0, 1000, 1) var camp_treasure_per_sailor: int = 16
 ## Where crab ships are. Nobody goes ashore while they are after the ship. Pick it in the Inspector.
 @export var waves: WaveSpawner
 
@@ -66,9 +72,6 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 @export_range(0, 1000, 1) var nearest_treasure: int = 12
 ## Gold on an island at the edge of the map.
 @export_range(0, 1000, 1) var farthest_treasure: int = 30
-## The same for the chests in crab camps, which somebody has to fetch on foot.
-@export_range(0, 1000, 1) var nearest_camp_treasure: int = 30
-@export_range(0, 1000, 1) var farthest_camp_treasure: int = 60
 ## Where the gold goes. Pick it in the Inspector.
 @export var pickup_parent: Node
 ## Where cannonballs and smoke go. Pick it in the Inspector.
@@ -94,12 +97,14 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP }
 
 var _islands: Array[Island] = []
 var _castaway: CrewMember
+var _camps_made: int = 0
 
 
 ## Makes the islands of a round map with its middle at (0, 0). `castaway` is stranded on one of
 ## them; null means nobody is.
 func generate(map_radius: float, castaway: CrewMember = null) -> void:
 	_castaway = castaway
+	_camps_made = 0
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
 	_add_harbour()
@@ -229,7 +234,10 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			landmark = camp
 		Kind.CAMP:
 			var crab_camp: CrabCamp = camp_scene.instantiate() as CrabCamp
-			crab_camp.gold = roundi(lerpf(nearest_camp_treasure, farthest_camp_treasure, farness))
+			var share: float = float(_camps_made) / maxi(camp_count - 1, 1)  # 0 for the first camp, 1 for the last
+			_camps_made += 1
+			crab_camp.sailor_count = roundi(lerpf(fewest_camp_sailors, most_camp_sailors, share))
+			crab_camp.gold = crab_camp.sailor_count * camp_treasure_per_sailor
 			crab_camp.waves = waves
 			crab_camp.raid_began.connect(raid_began.emit)
 			crab_camp.raid_ended.connect(raid_ended.emit)
