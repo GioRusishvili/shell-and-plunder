@@ -50,6 +50,7 @@ func _initialize() -> void:
 	_save("clack", _make_clack(), 0.7)
 	_save("alert", _make_alert(), 0.5)
 	_save("coconut", _make_coconut(), 0.7)
+	_save("unlock", _make_unlock(), 0.7)
 	quit()
 
 
@@ -104,6 +105,16 @@ func _make_clack() -> PackedFloat32Array:
 	_mix(sound, _tone(880.0, 700.0, 0.12, 40.0), 0.0, 1.0)
 	_mix(sound, _tone(1900.0, 1650.0, 0.08, 60.0), 0.0, 0.5)
 	_mix(sound, _noise(0.05, 7000.0, 2500.0, 80.0), 0.0, 0.8)
+	return sound
+
+
+# A padlock clicks open, and chains rattle to the ground.
+func _make_unlock() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.75)
+	_mix(sound, _tone(1900.0, 1700.0, 0.06, 60.0), 0.0, 0.8)
+	_mix(sound, _tone(900.0, 820.0, 0.12, 30.0), 0.07, 1.0)
+	for i: int in 7:
+		_mix(sound, _tone(1500.0 + 260.0 * (i % 3), 1400.0, 0.07, 45.0), 0.2 + 0.055 * i, 0.5 - 0.05 * i)
 	return sound
 
 

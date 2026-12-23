@@ -8,6 +8,12 @@ extends Node2D
 		is_open = value
 		queue_redraw()
 
+## Whether chains and a padlock hold it shut.
+@export var is_locked: bool = false:
+	set(value):
+		is_locked = value
+		queue_redraw()
+
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 50.0, Palette.SAND, true, -1.0, true)
@@ -25,3 +31,18 @@ func _draw() -> void:
 		draw_circle(Vector2(0.0, -1.0), 7.0, Palette.GOLD, true, -1.0, true)
 		draw_circle(Vector2(0.0, -1.0), 7.0, Palette.GOLD_DARK, false, 2.0, true)
 	draw_rect(box, Palette.WOOD_DARK, false, 3.0)
+	if is_locked:
+		_draw_chains()
+
+
+func _draw_chains() -> void:
+	for side: float in [-1.0, 1.0]:
+		var from: Vector2 = Vector2(-31.0, -21.0 * side)
+		draw_line(from, -from, Palette.INK, 7.0, true)
+		draw_dashed_line(from, -from, Palette.IRON_LIGHT, 4.0, 6.0, true, true)
+	draw_arc(Vector2(0.0, -6.0), 7.0, PI, TAU, 12, Palette.INK, 4.5, true)
+	var lock: Rect2 = Rect2(-10.0, -6.0, 20.0, 17.0)
+	draw_rect(lock, Palette.IRON_LIGHT)
+	draw_rect(lock, Palette.INK, false, 2.5)
+	draw_circle(Vector2(0.0, 1.0), 2.6, Palette.INK, true, -1.0, true)
+	draw_line(Vector2(0.0, 1.0), Vector2(0.0, 7.0), Palette.INK, 2.5, true)

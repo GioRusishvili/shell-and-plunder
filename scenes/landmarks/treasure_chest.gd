@@ -4,10 +4,20 @@ extends Landmark
 
 ## How much gold is in it.
 @export_range(1, 10000, 1) var gold: int = 20
+## Whether it is in chains. This only shows it: whoever chained the chest decides when it opens.
+@export var is_locked: bool = false:
+	set(value):
+		is_locked = value
+		if is_node_ready():
+			_visuals.is_locked = value
 
 @onready var _visuals: TreasureChestVisuals = $Visuals
 @onready var _loot_drop: LootDrop = $LootDrop
 @onready var _open_sound: EffectSound = $OpenSound
+
+
+func _ready() -> void:
+	_visuals.is_locked = is_locked
 
 
 func visit() -> void:
