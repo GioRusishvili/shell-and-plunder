@@ -2635,3 +2635,65 @@ before the game.
 - What `super(delta)` does in the flagship's `_give_orders()`.
 - Why the flagship needs collision shapes of its own.
 - Why the waves stop during the fight, and why they go on when you flee.
+
+---
+
+## Step 43: the flagship's tricks (2026-12-24)
+
+### What was built
+
+- **Moods.** The flagship starts CALM. Below 67 % of its health it is ANGRY, below 34 % FURIOUS. Two notches in its health bar show where. If its crew
+  mends the hull, it calms down again.
+- **A mortar** (from ANGRY on). It lobs three shots over everything, islands included. Red circles show where they will land, 2.4 seconds later.
+- **Escorts** (once, when FURIOUS): two crab ships come to help, and the mortar fires five shots.
+- **Smoke and flames** on its deck show its mood as well.
+- Its cannonballs do 6 damage now instead of 8.
+
+### Concepts
+
+- **Boss phases.** A boss that does the same thing from start to end gets boring when you have understood it. Every phase adds one new
+  thing, and the old ones stay: first broadsides, then broadsides and circles, then helpers too.
+- **A readable attack** answers three questions before it hurts: *what* is coming (whistle, falling balls), *where* (circles) and *when* (the ring closing in). Then a hit
+  feels like your own mistake. Red already meant "get out of here" with the seagulls, so the mortar uses the same mark.
+- **Extracting shared code.** The seagull knew how to look ahead along a curve, and how to find who is inside a circle. The mortar needs both. Instead of
+  copying, they moved to `Foresight.get_way()` and `Hurtbox.find_at()`, and the gull uses them there, too.
+- **`static func`** belongs to the class and not to one object: `Foresight.get_way(...)` works without making a `Foresight` first.
+- **The effect lies where it lands.** A `MortarShot` never moves. Its node sits on the landing spot, and only the drawing of the ball flies in. So
+  there is no collision on the way that would have to be ignored.
+
+### Measured, not guessed
+
+24 ships at a time were bombarded and all did the same thing. How many were hit, with a slow ship (no upgrades):
+
+| Reaction | 1.8 s in the air | 2.4 s in the air |
+|---|---|---|
+| nothing | 24 | 24 (measured with a slightly faster ship) |
+| lowers the sails | 24 | 24 (the same) |
+| turns hard after 0.4 s | 24 | 0 |
+| turns hard after 0.9 s | 24 | 10 |
+| shell or dive in time | 0 | not measured |
+
+With 1.8 seconds, a ship without upgrades had no chance to steer clear, however quick the player. That is why it is 2.4.
+
+Whole fights, eight for each, upgrades at level 4, at most 150 seconds:
+
+| How it plays | Wins |
+|---|---|
+| ignores the circles | 1 |
+| steers out of them | 3 |
+| also uses the shell | 5, and the other 3 ran out of time, none sank |
+
+With upgrades at level 2, the bots won 1 of 8. They don't use the crew or dive. Step 46 sets the final numbers.
+
+### Key files
+
+- `scripts/components/mortar.gd`: `bombard()`
+- `scenes/projectiles/mortar_shot.gd`: `_strike()`
+- `scenes/enemies/flagship.gd`: `_on_damaged()`, `_set_mood()`
+- `scripts/foresight.gd`
+
+### Before moving on, make sure you understand
+
+- Why an attack has to show where *and* when.
+- Why the first shot is aimed at where you will be, not at where you are.
+- What would go wrong if the gull and the mortar each had their own copy of the look-ahead code.
