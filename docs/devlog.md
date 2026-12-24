@@ -2892,3 +2892,62 @@ hardest one, with 3 % it is 4 of 6. That bot has no crew and never dives.
 - Why the crown is saved in the duel, but the gold only at home.
 - How the crown can fly up although its node never leaves the ground.
 - Why an upgrade that isn't for sale yet is shown all the same.
+
+---
+
+## Step 47: balance and version 0.7.0 (2026-12-24)
+
+The playtest said: better, but still kind of easy. And near the water, the admiral's charge makes the admiral dizzy at once.
+
+### What was built
+
+- **No more charges into the water.** The admiral only charges with a run-up of at least 230 pixels ahead, and chooses another attack otherwise. A charge that ends
+  sooner all the same makes nobody dizzy.
+- **Crowns count as fame.** With every crown (up to three), the waves start one wave later. Every camp gets two more sailors per crown, at most
+  four, and their chests grow with them.
+- **The waves start later for good ships:** one wave for every four upgrade levels instead of five. With all 20 levels, that is wave 6, and with a crown wave 7.
+- **A gentler climb for the rematches:** 6 more health per crown instead of 9, and 10 % more fury instead of 15.
+- **Version 0.7.0**: the Crab Admiral.
+
+### Measured, not guessed
+
+**The hole in the duel.** Near the water, a charge lasted 0.07 seconds and then left the admiral dizzy, 52 times out of 52. A bot that simply stood at the water won 7 of 8
+duels. Now it wins 1 of 8, and a bot that plays the way the duel was meant to be played wins 6 of 8.
+
+**The rematches.** With the hole closed, the numbers of step 46 were too hard: 1 of 8 against the third rematch. Now, with both upgrades for Snap and quick reactions:
+
+| Duel | Won, of 8 |
+|---|---|
+| First admiral, no upgrades | 6 |
+| Second rematch | 6 |
+| Third rematch | 3 |
+
+The first rematch was only measured with normal reactions (0.45 s) in the end: 6 of 8.
+
+**Raids on the big camp** by a bot that dodges, with both upgrades. With one more sailor it kept 3.2 of 4 hearts on average, which is no danger at all. With two more it
+keeps 2.5, and with four more 2.4, and is knocked out once in ten raids.
+
+**At sea**, the bots now have Patch and Gale aboard and dive, as a real player does. With all upgrades and one crown, the first wave costs such a bot
+20 to 118 of its 200 health, and it sinks in wave 8 or 9. A bot without upgrades still sinks in wave 3 or 4.
+
+### Concepts
+
+- **"Too easy" can be a hole.** Bigger numbers would have made the duel harder for everybody except for those who had found the trick. So
+  first look for the trick, then turn the knobs.
+- **An attack needs a condition, not only a cooldown.** "Is there room for it?" is one line, and it makes an opponent look as if it could think.
+- **A fix moves the balance.** The free wins were hidden in all earlier measurements. After closing the hole, everything built on it had to be measured
+  again.
+- **Let the best players pay for it.** Everything new depends on crowns or upgrades, so beginners notice nothing.
+- **Bots should play like people.** Mine had no crew and never dived, because that was easier to write.
+
+### Key files
+
+- `scenes/raid/crab_admiral.gd`: `shortest_charge`, `_get_room()`, `_chase()`, `_end_rush()`
+- `scenes/world/main.gd`: the group "Fame"
+- `scenes/world/archipelago.gd`: `extra_camp_sailors`
+
+### Before moving on, make sure you understand
+
+- Why the charge is checked twice: before it begins and when it ends.
+- Why a camp has an upper limit of extra sailors, although the island has room.
+- How you would find out whether another attack has a hole like this one.

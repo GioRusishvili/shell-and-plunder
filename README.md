@@ -15,10 +15,10 @@ Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.6.0**, a roguelite loop in an archipelago that is new every run. Sail with
+**Current version: 0.7.0**, a roguelite loop in an archipelago that is new every run. Sail with
 momentum and a shifting wind, fight waves of crab navy ships, plunder islands, storm crab forts,
 go ashore as Captain Snap to raid crab camps with a cutlass, and decide when to turn for home. Hide in your shell or dive when a volley comes, and watch out for the
-seagulls that join the later waves. Rescue stranded turtles, and they join your crew with abilities of
+seagulls that join the later waves. Follow a torn sea chart to the Crab Admiral, beat the flagship and win the duel for the crown. Rescue stranded turtles, and they join your crew with abilities of
 their own. Gold buys permanent upgrades at the home cove that carry you further next time. See the
 [devlog](docs/devlog.md) for how each step was built.
 
@@ -51,7 +51,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
 - From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get
   close to the ketch
-- The more upgrades you own, the better the crab navy knows you: for every five levels, the waves start one wave later, and the
+- The more upgrades you own, the better the crab navy knows you: for every four levels, the waves start one wave later, and the
   admiral's flagship gets stronger as well
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
   quick: they blink and then sink after about 30 seconds.
@@ -93,7 +93,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   head, do your blows count. Every attack is a chance, if you know the answer:
   - three mighty **blows**: hide in the shell, and the first one that glances off makes the admiral dizzy. Or keep out of
     reach until the admiral is out of breath
-  - a **charge** along a red lane: step aside
+  - a **charge** along a red lane: step aside. The admiral needs room for it, and never charges with the water right ahead
   - **bombs** that fall on red circles: keep moving
   - a **spin** that comes after you: run, because it lasts longer than you can stay in the shell
 
@@ -102,7 +102,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - **Win the duel**, and the admiral's **crown** is yours for good. The crab navy gives up, so no more waves come on this voyage:
   sail home and celebrate. In the cove, the crown gets a place of honour, and the shop starts selling upgrades for
   **Captain Snap**: a fourth heart, and a cutlass that counts double
-- The chart is used up then. Three new pieces lead to a rematch against a tougher admiral, up to the third one
+- The chart is used up then. Three new pieces lead to a rematch against a tougher admiral, up to the third one. And word gets
+  around: with every crown, the waves start one wave later, and two more sailors guard every camp (at most four), so
+  their chests hold more gold as well
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -169,9 +171,8 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
-- **v0.7 (in progress):** harder opponents with new attacks, and the Crab Admiral: a sea chart that leads to the
-  hideout, a flagship with tricks of its own, a duel ashore, a victory with a crown to keep, and upgrades for Captain
-  Snap (all done). Still to come: a last round of balancing
+- **v0.7 (done):** harder opponents with new attacks, and the Crab Admiral: a sea chart that leads to the
+  hideout, a flagship with tricks of its own, a duel ashore, a crown to keep, and upgrades for Captain Snap
 
 ## Project layout
 
