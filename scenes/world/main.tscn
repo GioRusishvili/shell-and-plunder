@@ -29,6 +29,8 @@
 [ext_resource type="PackedScene" uid="uid://cmb2y1r1ye6je" path="res://scenes/landmarks/crab_camp.tscn" id="29_camp"]
 [ext_resource type="PackedScene" uid="uid://bt608h4kiyd8p" path="res://scenes/landmarks/admirals_island.tscn" id="41_admiral"]
 [ext_resource type="PackedScene" uid="uid://qcq22rfdqa5y" path="res://scenes/enemies/flagship.tscn" id="42_flagship"]
+[ext_resource type="PackedScene" uid="uid://ctylyisyw66qv" path="res://scenes/enemies/bomb_ketch.tscn" id="45_ketch"]
+[ext_resource type="PackedScene" uid="uid://csi3ibpgt8c3v" path="res://scenes/enemies/ram_crab.tscn" id="45_ram"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -94,6 +96,8 @@ pickup_parent = NodePath("../Pickups")
 [node name="WaveSpawner" type="Node" parent="." node_paths=PackedStringArray("target", "wind", "sea_current", "enemy_parent", "projectile_parent", "pickup_parent")]
 script = ExtResource("11_waves")
 crab_scene = ExtResource("8_crab")
+ram_scene = ExtResource("45_ram")
+ketch_scene = ExtResource("45_ketch")
 flagship_scene = ExtResource("42_flagship")
 target = NodePath("../OldBarnacle")
 wind = NodePath("../Wind")

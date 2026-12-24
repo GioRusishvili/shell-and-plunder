@@ -183,11 +183,15 @@ func show_gold(amount: int) -> void:
 
 
 ## Announces a new wave.
-func show_wave_started(number: int, crab_count: int, gull_count: int) -> void:
-	var enemies_coming: String = "1 crab ship" if crab_count == 1 else "%d crab ships" % crab_count
+func show_wave_started(number: int, crab_count: int, ram_count: int, ketch_count: int, gull_count: int) -> void:
+	var coming: PackedStringArray = PackedStringArray(["1 crab ship" if crab_count == 1 else "%d crab ships" % crab_count])
+	if ram_count > 0:
+		coming.append("1 of them a ram" if ram_count == 1 else "%d of them rams" % ram_count)
+	if ketch_count > 0:
+		coming.append("1 bomb ketch" if ketch_count == 1 else "%d bomb ketches" % ketch_count)
 	if gull_count > 0:
-		enemies_coming += " and a seagull" if gull_count == 1 else " and %d seagulls" % gull_count
-	_wave_banner.announce("Wave %d" % number, enemies_coming)
+		coming.append("a seagull" if gull_count == 1 else "%d seagulls" % gull_count)
+	_wave_banner.announce("Wave %d" % number, ", ".join(coming))
 	_wave_started_sound.play()
 
 

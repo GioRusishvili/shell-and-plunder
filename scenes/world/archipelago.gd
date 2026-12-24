@@ -62,7 +62,7 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP, ADMIRAL }
 @export_range(80.0, 1000.0, 5.0, "suffix:px") var camp_island_radius: float = 360.0
 ## The first camp of a map has this many crab sailors, and the last one the most. So there is always a small
 ## camp for a careful raid and a big one for a bold one.
-@export_range(0, 20, 1) var fewest_camp_sailors: int = 2
+@export_range(0, 20, 1) var fewest_camp_sailors: int = 3
 @export_range(0, 20, 1) var most_camp_sailors: int = 4
 ## A camp's chest holds this much gold for each of its sailors.
 @export_range(0, 1000, 1) var camp_treasure_per_sailor: int = 16

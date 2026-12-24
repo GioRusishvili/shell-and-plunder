@@ -21,6 +21,13 @@ extends Node2D
 ## The shop upgrade that adds cannon damage.
 @export var cannons_upgrade: Upgrade
 
+@export_group("Fame")
+## The more upgrades Old Barnacle has, the better the crab navy knows the name: for every this many levels, the waves
+## start one wave later.
+@export_range(1, 100, 1) var levels_per_wave: int = 5
+## With every level, the flagship gets this much more health and damage, as a share of the normal ones.
+@export_range(0.0, 1.0, 0.01) var flagship_added_per_level: float = 0.025
+
 @export_group("Crew")
 ## Everyone who can be in the crew. Who really sails is chosen in the cove.
 @export var roster: CrewRoster
@@ -119,6 +126,9 @@ func _ready() -> void:
 		var barrel: TargetBarrel = child as TargetBarrel
 		if barrel != null:
 			barrel.destroyed.connect(_on_target_destroyed)
+	var fame: int = GameState.get_total_upgrade_levels()
+	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave))
+	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)
 	_waves.crab_sunk.connect(_on_crab_sunk)
@@ -233,7 +243,7 @@ func _on_player_damaged(_amount: int) -> void:
 func _on_wave_started(number: int) -> void:
 	var gulls: int = _flock.get_gull_count(number)
 	_flock.send(gulls)
-	_hud.show_wave_started(number, _waves.get_crab_count(number), gulls)
+	_hud.show_wave_started(number, _waves.get_crab_count(number), _waves.get_ram_count(number), _waves.get_ketch_count(number), gulls)
 
 
 func _on_wave_cleared(number: int) -> void:
@@ -407,7 +417,7 @@ func _end_run(delay: float) -> void:
 func _show_game_over() -> void:
 	if _passenger != null:
 		_game_over_screen.show_crew_news(_passenger, _came_home)
-	_game_over_screen.open(_came_home, _waves.wave, ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
+	_game_over_screen.open(_came_home, _waves.get_wave_reached(), ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
 
 
 func _on_target_destroyed() -> void:

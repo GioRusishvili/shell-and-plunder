@@ -23,6 +23,10 @@ enum Phase { BREAK, FIGHT, STOPPED }
 
 ## The enemy ship to spawn.
 @export var crab_scene: PackedScene
+## A ship without cannons that rams.
+@export var ram_scene: PackedScene
+## A ship with a mortar that keeps its distance.
+@export var ketch_scene: PackedScene
 ## The boss, for post_flagship().
 @export var flagship_scene: PackedScene
 ## The ship the crabs hunt, and appear around.
@@ -45,6 +49,12 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export_range(0, 20, 1) var crabs_added_per_wave: int = 1
 ## At most this many crabs are afloat at once. The rest sail in as others sink.
 @export_range(1, 20, 1) var max_afloat: int = 4
+## In this wave the first ram takes the place of an ordinary crab...
+@export_range(1, 100, 1) var first_ram_wave: int = 4
+## ...and one more every this many waves.
+@export_range(1, 100, 1) var waves_per_ram: int = 3
+@export_range(1, 100, 1) var first_ketch_wave: int = 5
+@export_range(1, 100, 1) var waves_per_ketch: int = 3
 
 @export_group("Timing")
 ## Calm water before the first wave.
@@ -60,9 +70,11 @@ enum Phase { BREAK, FIGHT, STOPPED }
 
 @export_group("Tougher crabs")
 ## From this wave on, every wave's crabs are tougher than the last.
-@export_range(1, 100, 1) var tougher_from_wave: int = 5
+@export_range(1, 100, 1) var tougher_from_wave: int = 4
 ## Extra health per wave, as a share of a normal crab's health.
-@export_range(0.0, 1.0, 0.01) var health_added_per_wave: float = 0.1
+@export_range(0.0, 1.0, 0.01) var health_added_per_wave: float = 0.15
+## Extra damage per wave, as a share of a normal crab's damage.
+@export_range(0.0, 1.0, 0.01) var damage_added_per_wave: float = 0.08
 ## Reload time taken off per wave, as a share of a normal crab's reload time.
 @export_range(0.0, 1.0, 0.01) var reload_cut_per_wave: float = 0.05
 ## Reloads never get shorter than this share of a normal crab's.
@@ -72,14 +84,17 @@ enum Phase { BREAK, FIGHT, STOPPED }
 ## A guard wakes up when its target comes closer than this.
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var guard_distance: float = 700.0
 
-## The current wave, or the last one during a break. 0 before the first.
+## The current wave, or the last one during a break. Before the first, one less than that.
 var wave: int = 0
+## How much stronger than usual the flagship is: 1 is normal. Set it before post_flagship().
+var flagship_scale: float = 1.0
 var phase: Phase = Phase.BREAK
 ## While this is on, no more crabs come: a break doesn't end, and a wave gets no reinforcements.
 var is_on_hold: bool = false
 
 var _break_left: float = 0.0
-var _crabs_to_spawn: int = 0
+var _first_wave: int = 1
+var _ships_to_spawn: Array[PackedScene] = []
 var _crabs_afloat: int = 0
 var _next_spawn_in: float = 0.0
 var _spawn_angle: float = 0.0
@@ -102,7 +117,7 @@ func _physics_process(delta: float) -> void:
 			if is_on_hold:
 				return
 			_next_spawn_in -= delta
-			if _crabs_to_spawn > 0 and _crabs_afloat < max_afloat and _next_spawn_in <= 0.0:
+			if not _ships_to_spawn.is_empty() and _crabs_afloat < max_afloat and _next_spawn_in <= 0.0:
 				_spawn_crab()
 
 
@@ -122,9 +137,30 @@ func is_calm() -> bool:
 	return true
 
 
-## How many crabs the given wave has in total.
+## The waves begin with this one. Call it before the first.
+func start_with_wave(number: int) -> void:
+	_first_wave = number
+	wave = number - 1
+
+
+## The last wave that has come, or 0 if there was none yet.
+func get_wave_reached() -> int:
+	return wave if wave >= _first_wave else 0
+
+
+## How many ships the given wave has in total, rams and ketches included.
 func get_crab_count(number: int) -> int:
 	return first_wave_crabs + crabs_added_per_wave * (number - 1)
+
+
+## How many of them are rams.
+func get_ram_count(number: int) -> int:
+	return _count_since(number, first_ram_wave, waves_per_ram)
+
+
+## How many of them are bomb ketches.
+func get_ketch_count(number: int) -> int:
+	return _count_since(number, first_ketch_wave, waves_per_ketch)
 
 
 ## Posts crabs at anchor in a ring around `middle`, evenly spread.
@@ -148,6 +184,8 @@ func post_flagship(spot: Vector2, heading: float, island_middle: Vector2) -> Fla
 	flagship.position = spot
 	flagship.rotation = heading
 	flagship.island_middle = island_middle
+	flagship.health_scale = flagship_scale
+	flagship.damage_scale = flagship_scale
 	flagship.sunk.connect(crab_sunk.emit)
 	enemy_parent.add_child(flagship)
 	flagship.reset_physics_interpolation()
@@ -158,6 +196,7 @@ func post_flagship(spot: Vector2, heading: float, island_middle: Vector2) -> Fla
 func send_escorts(count: int) -> void:
 	for i: int in count:
 		var crab: CrabShip = _make_crab(crab_scene)
+		_toughen(crab)
 		crab.sunk.connect(crab_sunk.emit)
 		_let_in.call_deferred(crab)  # it may be a cannonball that calls them, and nothing can join the physics mid-hit
 
@@ -180,21 +219,44 @@ func stop() -> void:
 func _start_wave() -> void:
 	wave += 1
 	phase = Phase.FIGHT
-	_crabs_to_spawn = get_crab_count(wave)
+	_ships_to_spawn = _pick_ships(wave)
 	_next_spawn_in = 0.0
 	wave_started.emit(wave)
 
 
 func _spawn_crab() -> void:
-	_crabs_to_spawn -= 1
 	_crabs_afloat += 1
 	_next_spawn_in = spawn_interval
-	var crab: CrabShip = _make_crab(crab_scene)
-	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
-	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
-	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
+	var crab: CrabShip = _make_crab(_ships_to_spawn.pop_back())
+	_toughen(crab)
 	crab.sunk.connect(_on_crab_sunk)
 	_let_in(crab)
+
+
+# None before `first`, then one, and one more every `step` waves.
+func _count_since(number: int, first: int, step: int) -> int:
+	return 0 if number < first else 1 + floori(float(number - first) / step)
+
+
+# What a wave is made of, in a random order.
+func _pick_ships(number: int) -> Array[PackedScene]:
+	var ships: Array[PackedScene] = []
+	for i: int in get_ram_count(number):
+		ships.append(ram_scene)
+	for i: int in get_ketch_count(number):
+		ships.append(ketch_scene)
+	while ships.size() < get_crab_count(number):
+		ships.append(crab_scene)
+	ships.shuffle()
+	return ships
+
+
+# The later the wave, the tougher the crab.
+func _toughen(crab: CrabShip) -> void:
+	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
+	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
+	crab.damage_scale = 1.0 + damage_added_per_wave * tougher_waves
+	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
 
 
 # Puts a crab on the water out of sight, sailing toward the target.
@@ -233,7 +295,7 @@ func _on_crab_sunk() -> void:
 	_crabs_afloat -= 1
 	crab_sunk.emit()
 	# A last cannonball can still sink a crab after Old Barnacle has gone down.
-	if phase == Phase.FIGHT and _crabs_to_spawn == 0 and _crabs_afloat == 0:
+	if phase == Phase.FIGHT and _ships_to_spawn.is_empty() and _crabs_afloat == 0:
 		phase = Phase.BREAK
 		_break_left = break_time
 		wave_cleared.emit(wave)
