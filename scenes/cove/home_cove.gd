@@ -15,6 +15,7 @@ extends Node2D
 var _cards: Array[UpgradeCard] = []
 
 @onready var _barnacle: OldBarnacleVisuals = $OldBarnacle
+@onready var _shore: CoveVisuals = $Shore
 @onready var _gold_counter: GoldCounter = %GoldCounter
 @onready var _card_list: VBoxContainer = %CardList
 @onready var _crew_tab: Button = %CrewTab
@@ -32,6 +33,7 @@ func _ready() -> void:
 	# Only the turtle's drawing is here, not the whole ship: moored, with the sails furled.
 	_barnacle.set_sail_level(0, 3, true)
 	_barnacle.local_wind = Vector2(0.35, 0.2)
+	_shore.crowns = GameState.crowns
 	for upgrade: Upgrade in upgrades:
 		var card: UpgradeCard = card_scene.instantiate() as UpgradeCard
 		card.upgrade = upgrade
@@ -75,6 +77,8 @@ func _show_chart() -> void:
 	_chart_view.pieces = GameState.chart_pieces
 	if GameState.is_chart_complete():
 		_chart_label.text = "The crown on your map is the Crab Admiral!"
+	elif GameState.crowns > 0:
+		_chart_label.text = "A tougher admiral hides somewhere: %d of %d pieces found" % [GameState.chart_pieces, GameState.CHART_PIECES]
 	else:
 		_chart_label.text = "Sea chart: %d of %d. Big crab camps hide the pieces" % [GameState.chart_pieces, GameState.CHART_PIECES]
 

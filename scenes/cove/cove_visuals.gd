@@ -6,9 +6,16 @@ extends Node2D
 
 const PIER: Rect2 = Rect2(-480.0, 96.0, 400.0, 46.0)
 const HUT_CENTER: Vector2 = Vector2(-545.0, -40.0)
+const TROPHY_CENTER: Vector2 = Vector2(-552.0, 92.0)
 const PALMS: Array[Vector2] = [Vector2(-505.0, -215.0), Vector2(-408.0, -338.0), Vector2(-590.0, 235.0), Vector2(-450.0, 320.0)]
 ## The land runs far past the screen, so no window shape shows its end.
 const LAND_EXTENT: float = 1400.0
+
+## How many crowns the player has won. The first one stands on a stone in the sand, and every other adds a star to it.
+@export_range(0, 100, 1) var crowns: int = 0:
+	set(value):
+		crowns = value
+		queue_redraw()
 
 var _time: float = 0.0
 var _shoreline: PackedVector2Array = PackedVector2Array()
@@ -50,6 +57,8 @@ func _draw() -> void:
 	_draw_beach_things()
 	_draw_pier()
 	HutArt.draw_hut(self, HUT_CENTER, _time)
+	if crowns > 0:
+		_draw_trophy()
 	for i: int in PALMS.size():
 		PalmArt.draw_palm(self, PALMS[i], i, _time)
 
@@ -93,3 +102,23 @@ func _draw_pier() -> void:
 		draw_rect(crate, Palette.WOOD_DARK, false, 3.0)
 	draw_circle(Vector2(-130.0, 119.0), 14.0, Palette.WOOD_DARK, true, -1.0, true)
 	draw_circle(Vector2(-130.0, 119.0), 10.0, Palette.WOOD, true, -1.0, true)
+
+
+# The Crab Admiral's crown on a cushion, on a block of stone. It gleams.
+func _draw_trophy() -> void:
+	const HALF: Vector2 = Vector2(30.0, 25.0)
+	const MOST_STARS: int = 5
+	draw_circle(TROPHY_CENTER, 47.0, Color(Palette.GOLD, 0.16 + 0.06 * sin(_time * 2.0)), true, -1.0, true)
+	draw_rect(Rect2(TROPHY_CENTER - HALF + Vector2(6.0, 10.0), HALF * 2.0), Palette.SHADOW)
+	draw_rect(Rect2(TROPHY_CENTER - HALF, HALF * 2.0), Palette.IRON_LIGHT)
+	draw_rect(Rect2(TROPHY_CENTER - HALF, HALF * 2.0), Palette.IRON, false, 3.0)
+	draw_rect(Rect2(TROPHY_CENTER - HALF * 0.72, HALF * 1.44), Palette.PIRATE_RED)
+	draw_rect(Rect2(TROPHY_CENTER - HALF * 0.72, HALF * 1.44), Palette.PIRATE_RED_DARK, false, 2.0)
+	CrownArt.draw_crown(self, TROPHY_CENTER, 17.0)
+	var stars: int = mini(crowns - 1, MOST_STARS)
+	for i: int in stars:
+		StarArt.draw_star(self, TROPHY_CENTER + Vector2(13.0 * (i - (stars - 1) * 0.5), HALF.y + 13.0), 7.0)
+	# A gleam runs over the crown every few seconds.
+	var gleam: float = fmod(_time, 3.2) / 0.5
+	if gleam < 1.0:
+		StarArt.draw_star(self, TROPHY_CENTER + Vector2(lerpf(-14.0, 14.0, gleam), -9.0), 7.0 * sin(gleam * PI), Palette.WHITE)
