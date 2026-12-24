@@ -69,6 +69,12 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - The big camp's chest also holds a **piece of a sea chart**. A piece is yours for good as soon as you find it, even if you sink
     afterwards. Three pieces make the chart complete, and from the next run on a **crown** on the map marks the
     island of the **Crab Admiral**
+  - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
+    strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
+    **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
+  - **coconut throwers** guard the camp from a distance. Step aside, or **hide in the shell**: a coconut that hits it
+    flies straight back. A sailor's blow glances off as well, and the sailor staggers. Then you need a moment before
+    you can hide again
 - The admiral's flagship, the **Royal Pincer**, lies at anchor off that island. It is slow, but five heavy cannons
   look out of each side and none out of the bow or the stern. Come close and it attacks. Its health is shown at the top of the
   screen, and no more waves come while you fight. If you get away, it sails back and its crew mends the hull. If you sink, you
@@ -76,12 +82,16 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - Two notches in its health bar show when it changes how it fights. At the first it loads a **mortar**: red circles on the
   water mark where the shots will land in a moment, right where you are heading. Turn hard, dive, or hide in the shell;
   slowing down is not enough. At the second it fires bigger volleys and calls two crab ships to help
-  - **crab sailors** guard the camp. When one winds up, the sand in front of it turns red: get out of there, then
-    strike back. Three blows beat a sailor, but nothing stops one that has started to swing. Captain Snap has three
-    **hearts**. Without any left, your crew hauls you back aboard, and the camp's treasure is lost
-  - **coconut throwers** guard the camp from a distance. Step aside, or **hide in the shell**: a coconut that hits it
-    flies straight back. A sailor's blow glances off as well, and the sailor staggers. Then you need a moment before
-    you can hide again
+- Beaten, the flagship limps to the island and runs aground, and the Crab Admiral flees ashore. Drop anchor there for a
+  **duel**, one against one. The admiral's shell is as hard as yours: only while the admiral is **dizzy**, with stars over the
+  head, do your blows count. Every attack is a chance, if you know the answer:
+  - three mighty **blows**: hide in the shell, and the first one that glances off makes the admiral dizzy. Or keep out of
+    reach until the admiral is out of breath
+  - a **charge** along a red lane: step aside
+  - **bombs** that fall on red circles: keep moving
+
+  At half health the admiral gets furious: two charges in a row, and more bombs. If you are knocked out, you can land again
+  in the same run, but by then the admiral has recovered
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -148,7 +158,7 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
-- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout and a flagship with tricks of its own to sink (done), and a duel ashore
+- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout, a flagship with tricks of its own and a duel ashore (done), and a proper ending
 
 ## Project layout
 

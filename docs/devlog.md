@@ -2697,3 +2697,68 @@ With upgrades at level 2, the bots won 1 of 8. They don't use the crew or dive. 
 - Why an attack has to show where *and* when.
 - Why the first shot is aimed at where you will be, not at where you are.
 - What would go wrong if the gull and the mortar each had their own copy of the look-ahead code.
+
+---
+
+## Step 44: the duel (2026-12-24)
+
+### What was built
+
+- **The flagship doesn't sink any more.** When it is beaten, it limps to the admiral's island, burning, and runs aground. The wreck stays there.
+- **The Crab Admiral on foot**, in the arena in front of the throne, with a health bar like the flagship's. Blows glance off that shell, except while the
+  admiral is dizzy.
+- **Three attacks.** Blows (hide, or keep out of reach), a charge along a red lane (step aside) and bombs (keep moving). With half of the health
+  gone, there are two charges in a row and five bombs instead of three.
+- **The sign gives advice**: the right answer to the attack that is coming.
+- **Losing costs little.** The crew hauls Snap back, the admiral recovers, and you can land again in the same run. The flagship stays beaten.
+- Winning brings gold and a message for now. The proper ending comes in step 45.
+
+### Concepts
+
+- **Attack patterns.** An attack pattern is always the same little story: a *warning*, the *attack*, and an *opening* in which the boss can be hurt. The player learns
+  the story, not a reaction. The opening here has to be earned: only the right answer makes the admiral dizzy.
+- **Every attack asks a different question.** If one answer worked for all three, there would be only one attack in three costumes.
+- **A template in the base class.** `RaidSite` knows how every raid goes: gangplank, landing, walking back, the rope. At certain points it calls empty
+  functions such as `_furnish()`, `_on_ashore()` and `_on_lost()`. The camp and the admiral's island fill in only those. The camp lost 180
+  lines, and nobody had to write the landing twice.
+- **Refactor first, then build.** Moving the code was a commit of its own, without anything new in it. The old and the new version played the same raid, and
+  their outputs were the same line for line. So any mistake after that had to come from the new code.
+- **A ray query** follows a line through the world and tells what it hits first. The red lane uses one to end at the wall instead of going through it.
+- **Reusing with other numbers.** The admiral's bombs are the flagship's `Mortar`: smaller, faster, and with a mask that finds those on foot.
+
+### Measured, not guessed
+
+Bots fought eight duels each:
+
+| How it plays | Wins | Hearts left of 3 |
+|---|---|---|
+| hammers the key | 0 | 0 |
+| runs from the blows, reacts after 0.25 s | 8 | 2.4 |
+| runs from the blows, reacts after 0.45 s | 2 | 0.2 |
+| hides from the blows, reacts after 0.25 s | 8 | 2.9 |
+| hides from the blows, reacts after 0.7 s | 8 | 2.4 |
+
+So hiding is the safe answer, and running is for quick players. A won duel takes 30 to 40 seconds. The bombs hit
+the bot that hammers the key most often: it never looks where it is going.
+
+The bots also found two mistakes:
+
+- **The opening that was none.** Whoever ran from the blows was 300 pixels away when the admiral got tired, too far to use it. Now
+  the admiral follows between the blows and needs longer to catch its breath.
+- **Leaving by accident.** One bot dodged onto the gangplank and was back aboard in the middle of the duel. Now the crew pulls the plank in until
+  the duel is decided.
+
+24 flagships were beaten on different maps, up to 1480 pixels from their anchorage. All of them reached the admiral's shore, in 2 to 27 seconds.
+
+### Key files
+
+- `scenes/raid/crab_admiral.gd`: `_begin_attack()`, `_charge()`, `_get_dizzy()`, `_enter()`
+- `scenes/landmarks/raid_site.gd`: the empty functions in the middle
+- `scenes/landmarks/admirals_island.gd`
+- `scenes/enemies/flagship.gd`: `_limp_ashore()`
+
+### Before moving on, make sure you understand
+
+- The three parts of an attack pattern, and what happens to a fight if one is missing.
+- When `RaidSite` calls `_on_ashore()`, and whose version of it runs.
+- Why the admiral's shell is switched on and off in `_enter()` and not in every attack.
