@@ -11,3 +11,4 @@ id = &"whale_lungs"
 title = "Whale lungs"
 description = "Dive 2 seconds longer, and catch your breath sooner."
 icon = ExtResource("2_icon")
+note = "Good with Big splash"

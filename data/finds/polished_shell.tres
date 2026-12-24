@@ -11,3 +11,4 @@ id = &"polished_shell"
 title = "Polished shell"
 description = "Hide a little longer, and be ready again 2.5 seconds sooner."
 icon = ExtResource("2_icon")
+note = "Good with Mirror shell"
