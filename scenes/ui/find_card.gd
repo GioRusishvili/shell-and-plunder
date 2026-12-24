@@ -20,5 +20,5 @@ func _ready() -> void:
 	_icon.texture = find.icon
 	_title.text = find.title
 	_description.text = find.description
-	_count_label.text = "" if count == 0 else "You have %d" % count
+	_count_label.text = find.note if count == 0 else "You have %d" % count
 	pressed.connect(chosen.emit.bind(find))

@@ -246,6 +246,17 @@ func scale_cannons(damage: float, reload_time: float, ball_speed: float) -> void
 		battery.projectile_speed *= ball_speed
 
 
+## Loads the cannons with a special shot, instead of what they had before.
+func load_shot(shot: Shot) -> void:
+	_left_battery.shot = shot
+	_right_battery.shot = shot
+
+
+## The special shot in the cannons, or null for ordinary cannonballs.
+func get_shot() -> Shot:
+	return _left_battery.shot
+
+
 ## Raises the maximum health, and gives the ship as much on top of what it has left.
 func reinforce(amount: int) -> void:
 	_health.max_health += amount

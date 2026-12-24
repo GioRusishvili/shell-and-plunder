@@ -12,6 +12,11 @@ extends Resource
 @export var icon: Texture2D
 ## How often it can be taken on one voyage.
 @export_range(1, 10, 1) var most: int = 2
+## Finds of the same group rule each other out: with one aboard, the others don't turn up any more. Empty for a find that
+## goes with everything.
+@export var group: StringName = &""
+## Small print at the bottom of the card.
+@export var note: String = ""
 
 
 ## Puts it to use. Called once every time it is taken.

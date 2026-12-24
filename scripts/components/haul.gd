@@ -14,7 +14,7 @@ var taken: Array[Find] = []
 func draw_cards(count: int) -> Array[Find]:
 	var cards: Array[Find] = []
 	for find: Find in pool:
-		if count_taken(find) < find.most:
+		if count_taken(find) < find.most and not _is_ruled_out(find):
 			cards.append(find)
 	cards.shuffle()
 	return cards.slice(0, count)
@@ -28,3 +28,13 @@ func take(find: Find, ship: OldBarnacle) -> void:
 ## How often this find was taken already.
 func count_taken(find: Find) -> int:
 	return taken.count(find)
+
+
+# Whether another find of the same group is aboard already.
+func _is_ruled_out(find: Find) -> bool:
+	if find.group == &"":
+		return false
+	for other: Find in taken:
+		if other != find and other.group == find.group:
+			return true
+	return false

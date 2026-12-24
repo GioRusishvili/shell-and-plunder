@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShotFind" format=3 uid="uid://gamwepy5i3te"]
+
+[ext_resource type="Script" uid="uid://cht6ng4nqnikw" path="res://scripts/shot_find.gd" id="1_find"]
+[ext_resource type="Script" uid="uid://c7v3behsf5wof" path="res://scripts/shot.gd" id="1_shot"]
+[ext_resource type="Texture2D" uid="uid://rnuas1er27jn" path="res://assets/sprites/finds/chain_shot.svg" id="2_icon"]
+[ext_resource type="Resource" uid="uid://cki5dhnavkucm" path="res://data/shots/chain_shot_1.tres" id="3_first"]
+[ext_resource type="Resource" uid="uid://bltrc6amnrmdg" path="res://data/shots/chain_shot_2.tres" id="4_second"]
+
+[resource]
+script = ExtResource("1_find")
+shots = Array[ExtResource("1_shot")]([ExtResource("3_first"), ExtResource("4_second")])
+id = &"chain_shot"
+title = "Chain shot"
+description = "Hits 20% harder. Ships sail and turn at half speed for 3 seconds."
+icon = ExtResource("2_icon")
+group = &"special_shot"
+note = "One special shot per voyage"
