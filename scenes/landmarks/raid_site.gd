@@ -163,8 +163,8 @@ func _find_paths(fence: PackedVector2Array) -> void:
 
 
 # Baking leaves some corners less than a pixel apart, and Godot can't tell such pieces from ones that overlap.
-# So every corner moves to a whole pixel, corners on the same pixel become one, and pieces that have shrunk to
-# a line disappear.
+# So every corner moves to a whole pixel, corners on the same pixel become one, and pieces that are
+# narrower than a pixel disappear: their neighbours touch each other anyway.
 func _weld(ground: NavigationPolygon) -> NavigationPolygon:
 	var corners: PackedVector2Array = PackedVector2Array()
 	var new_index: Dictionary[Vector2i, int] = {}
@@ -179,10 +179,23 @@ func _weld(ground: NavigationPolygon) -> NavigationPolygon:
 				corners.append(Vector2(pixel))
 			if not piece.has(new_index[pixel]):
 				piece.append(new_index[pixel])
-		if piece.size() >= 3:
+		if piece.size() >= 3 and _get_width(piece, corners) >= 1.0:
 			welded.add_polygon(piece)
 	welded.vertices = corners
 	return welded
+
+
+# How wide a piece is across its longest side. The area comes from the "shoelace formula", and twice the area of a
+# triangle divided by a side is its height above that side.
+func _get_width(piece: PackedInt32Array, corners: PackedVector2Array) -> float:
+	var twice_the_area: float = 0.0
+	var longest: float = 0.0
+	for i: int in piece.size():
+		var from: Vector2 = corners[piece[i]]
+		var to: Vector2 = corners[piece[(i + 1) % piece.size()]]
+		twice_the_area += from.cross(to)
+		longest = maxf(longest, from.distance_to(to))
+	return absf(twice_the_area) / longest
 
 
 # Whoever only strolls along the beach walks past the gangplank. The dot product of two arrows of length 1
