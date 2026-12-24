@@ -67,6 +67,16 @@ extends Node2D
 ## Seconds between finding something and choosing, to see what happened first.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var find_delay: float = 1.4
 
+@export_group("Rival")
+## Captain Longleap has one of these, whichever is still of use on this voyage.
+@export var rival_finds: Array[Find] = []
+## The captain never comes before this wave is beaten.
+@export_range(1, 100, 1) var first_rival_wave: int = 3
+## How likely the captain is to come in each break after that, but only once per voyage.
+@export_range(0.0, 1.0, 0.05) var rival_chance: float = 0.45
+## Seconds between the end of a wave and the captain. The find from the wave is chosen first.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var rival_delay: float = 5.0
+
 @export_group("Gold")
 ## A frog pirate snatches this share of the gold at risk, never any that is in the treasure already.
 @export_range(0.0, 1.0, 0.05) var snatched_share: float = 0.25
@@ -118,6 +128,12 @@ var _has_won: bool = false
 # Finds the player has yet to choose, and the seconds until the next choice.
 var _finds_waiting: int = 0
 var _next_find_in: float = 0.0
+# Captain Longleap, while the fight goes on.
+var _rival: FrogCaptain
+var _has_met_rival: bool = false
+var _rival_in: float = 0.0  # 0 while the captain isn't coming
+# What the captain has lost and the player hasn't taken aboard yet.
+var _prize: Find
 # The castaway who was picked up on this run, or null.
 var _passenger: CrewMember
 # How much of this run's gold is already in the treasure.
@@ -268,6 +284,10 @@ func _physics_process(delta: float) -> void:
 		_next_find_in -= delta
 		if _next_find_in <= 0.0:
 			_offer_find()
+	elif _rival_in > 0.0 and _waves.is_calm() and not _waves.is_on_hold:
+		_rival_in -= delta
+		if _rival_in <= 0.0:
+			_send_rival()
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along
@@ -296,6 +316,7 @@ func _on_player_damaged(amount: int) -> void:
 
 
 func _on_wave_started(number: int) -> void:
+	_rival_in = 0.0  # too late for this break
 	var gulls: int = _flock.get_gull_count(number)
 	_flock.send(gulls)
 	_hud.show_wave_started(number, _waves.get_crab_count(number), _waves.get_ram_count(number), _waves.get_ketch_count(number), gulls)
@@ -303,6 +324,8 @@ func _on_wave_started(number: int) -> void:
 
 func _on_wave_cleared(number: int) -> void:
 	_on_find_found()
+	if not _has_met_rival and number >= first_rival_wave and randf() < rival_chance:
+		_rival_in = maxf(rival_delay, 0.01)
 	var health_before: int = _barnacle.get_health()
 	_barnacle.repair(repair_per_wave)
 	_flock.call_off()
@@ -323,6 +346,13 @@ func _on_find_found() -> void:
 func _offer_find() -> void:
 	_finds_waiting -= 1
 	_next_find_in = find_delay
+	if _prize != null and _haul.can_take(_prize):
+		var prize: Array[Find] = [_prize]
+		_prize = null
+		get_tree().paused = true
+		_find_screen.open(prize, _haul, "Captain Longleap's treasure!")
+		return
+	_prize = null  # of no use any more, so there is something else in the wreck
 	var cards: Array[Find] = _haul.draw_cards(cards_to_choose_from)
 	if cards.is_empty():
 		return  # the ship has everything there is
@@ -375,8 +405,56 @@ func _on_frog_got_away(loot: int) -> void:
 		_hud.announce("The frog got away", "It took %d gold along" % loot)
 
 
-# A boss deserves all the attention: the waves wait and the seagulls leave.
+# A duel: the waves wait until one of them is gone.
+func _send_rival() -> void:
+	var finds: Array[Find] = rival_finds.filter(_haul.can_take)
+	if finds.is_empty():
+		return
+	var find: Find = finds.pick_random()
+	_has_met_rival = true
+	_rival_in = 0.0
+	_rival = _waves.send_rival(find, _haul.count_taken(find))
+	_rival.health_changed.connect(_on_rival_health_changed)
+	_rival.sunk.connect(_on_rival_sunk.bind(find).unbind(1))
+	_rival.got_away.connect(_on_rival_got_away.unbind(1))
+	_waves.is_on_hold = true
+	_hud.show_boss("Captain Longleap", _rival.get_health(), _rival.get_max_health(), [], find.icon)
+	_hud.announce("Captain Longleap!", "A rival with a find: %s. Win, and it is yours" % find.title)
+
+
+func _on_rival_health_changed(current: int, maximum: int) -> void:
+	if _rival != null:
+		_hud.show_boss_health(current, maximum)
+
+
+func _on_rival_sunk(find: Find) -> void:
+	_prize = find
+	_on_find_found()
+	_end_duel_at_sea()
+	_hud.announce("Longleap is beaten!", "The captain swims away and leaves the treasure behind")
+
+
+func _on_rival_got_away() -> void:
+	if _rival != null and not _game_over:
+		_hud.announce("Captain Longleap is gone", "Maybe you will meet again on another voyage")
+	_end_duel_at_sea()
+
+
+# Does nothing if the flagship has already driven the captain away.
+func _end_duel_at_sea() -> void:
+	if _rival == null:
+		return
+	_rival = null
+	_waves.is_on_hold = false
+	_waves.restart_break()
+	_hud.hide_boss()
+
+
+# A boss deserves all the attention: the waves wait, the seagulls leave, and so does a rival.
 func _on_boss_fight_began(flagship: Flagship) -> void:
+	if _rival != null:
+		_rival.withdraw()
+		_end_duel_at_sea()
 	_waves.is_on_hold = true
 	_flock.call_off()
 	_hud.show_boss(_number("The Royal Pincer"), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())

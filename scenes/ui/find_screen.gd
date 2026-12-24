@@ -16,6 +16,8 @@ signal chosen(find: Find)
 var _lock_left: float = 0.0
 
 @onready var _screen: Control = $Screen
+@onready var _title: Label = $Screen/Panel/Content/Title
+@onready var _subtitle: Label = $Screen/Panel/Content/Subtitle
 @onready var _cards: HBoxContainer = %Cards
 @onready var _open_sound: AudioStreamPlayer = $OpenSound
 @onready var _tick_sound: AudioStreamPlayer = $TickSound
@@ -27,8 +29,10 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Shows these finds. `haul` knows how many of each the player has.
-func open(finds: Array[Find], haul: Haul) -> void:
+## Shows these finds under a headline. `haul` knows how many of each the player has.
+func open(finds: Array[Find], haul: Haul, headline: String = "Look what we found!") -> void:
+	_title.text = headline
+	_subtitle.text = "It stays aboard until this voyage ends." if finds.size() == 1 else "Choose one. It stays aboard until this voyage ends."
 	for find: Find in finds:
 		var card: FindCard = card_scene.instantiate() as FindCard
 		card.find = find

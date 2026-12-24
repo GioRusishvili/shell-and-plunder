@@ -31,6 +31,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export var ketch_scene: PackedScene
 ## A pirate who is after the gold.
 @export var frog_scene: PackedScene
+## The rival, for send_rival().
+@export var rival_scene: PackedScene
 ## The boss, for post_flagship().
 @export var flagship_scene: PackedScene
 ## The ship the crabs hunt, and appear around.
@@ -227,6 +229,17 @@ func send_escorts(count: int) -> void:
 		_toughen(crab)
 		crab.sunk.connect(crab_sunk.emit)
 		_let_in.call_deferred(crab)  # it may be a cannonball that calls them, and nothing can join the physics mid-hit
+
+
+## Sends in the frog captain, who fights with this find. `owned` is how many of it Old Barnacle has already.
+func send_rival(find: Find, owned: int) -> FrogCaptain:
+	var rival: FrogCaptain = _make_crab(rival_scene) as FrogCaptain
+	rival.find = find
+	rival.owned = owned
+	_toughen(rival)
+	rival.sunk.connect(crab_sunk.emit)
+	_let_in(rival)
+	return rival
 
 
 ## A break that is already running starts over.

@@ -14,12 +14,18 @@ var taken: Array[Find] = []
 func draw_cards(count: int) -> Array[Find]:
 	var cards: Array[Find] = []
 	for find: Find in pool:
-		if count_taken(find) < find.most and not _is_ruled_out(find):
+		if can_take(find):
 			cards.append(find)
 	cards.shuffle()
 	return cards.slice(0, count)
 
 
+## Whether there is still a use for this find.
+func can_take(find: Find) -> bool:
+	return count_taken(find) < find.most and not _is_ruled_out(find)
+
+
+## Puts a find to use.
 func take(find: Find, ship: OldBarnacle) -> void:
 	taken.append(find)
 	find.apply(ship)

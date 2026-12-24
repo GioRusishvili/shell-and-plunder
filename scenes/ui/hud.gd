@@ -158,10 +158,11 @@ func show_health(current: int, maximum: int) -> void:
 
 
 ## A boss fight begins: the boss's health takes the place of the wave counter. `turning_points` are the shares of its health
-## at which it starts something new.
-func show_boss(boss_name: String, current: int, maximum: int, turning_points: Array[float]) -> void:
+## at which it starts something new, and `badge` a picture to show instead of a crown.
+func show_boss(boss_name: String, current: int, maximum: int, turning_points: Array[float], badge: Texture2D = null) -> void:
 	_boss_bar.boss_name = boss_name
 	_boss_bar.notches = turning_points
+	_boss_bar.badge = badge
 	show_boss_health(current, maximum)
 	_boss_bar.show()
 	_wave_label.hide()

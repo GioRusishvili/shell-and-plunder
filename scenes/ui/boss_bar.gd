@@ -5,6 +5,8 @@ extends HealthBar
 
 ## Written on the bar instead of the numbers.
 @export var boss_name: String = "The Royal Pincer"
+## Shown in the badge instead of the crown, if there is one.
+var badge: Texture2D
 ## Notches in the bar, where the boss starts something new: shares of its health.
 @export var notches: Array[float] = [0.67, 0.34]
 
@@ -30,4 +32,9 @@ func _draw_badge(center: Vector2) -> void:
 	draw_circle(center + Vector2(0.0, 3.0), BADGE_RADIUS, Color(0.0, 0.0, 0.0, 0.18))
 	draw_circle(center, BADGE_RADIUS, Palette.NAVY)
 	draw_circle(center, BADGE_RADIUS, Palette.WOOD_DARK, false, 4.0, true)
-	CrownArt.draw_crown(self, center + Vector2(0.0, 1.0), 13.0)
+	if badge == null:
+		CrownArt.draw_crown(self, center + Vector2(0.0, 1.0), 13.0)
+		return
+	draw_circle(center, BADGE_RADIUS - 2.0, Palette.SAIL, true, -1.0, true)
+	var size: Vector2 = Vector2.ONE * BADGE_RADIUS * 1.4
+	draw_texture_rect(badge, Rect2(center - size * 0.5, size), false)

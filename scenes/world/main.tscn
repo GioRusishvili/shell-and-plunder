@@ -52,9 +52,11 @@
 [ext_resource type="Resource" uid="uid://dlqjws1xt80d8" path="res://data/finds/mirror_shell.tres" id="50_mirror_shell"]
 [ext_resource type="Resource" uid="uid://3q12rklolw61" path="res://data/finds/powder_keg.tres" id="50_powder_keg"]
 [ext_resource type="PackedScene" uid="uid://v1jwefvnc2e" path="res://scenes/enemies/frog_raider.tscn" id="51_frog"]
+[ext_resource type="PackedScene" uid="uid://0aw0shg3kyi5" path="res://scenes/enemies/frog_captain.tscn" id="52_captain"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
+rival_finds = Array[ExtResource("48_find")]([ExtResource("49_fire_shot"), ExtResource("49_chain_shot"), ExtResource("49_grapeshot"), ExtResource("50_big_splash"), ExtResource("48_extra_cannon")])
 home_scene = "res://scenes/cove/home_cove.tscn"
 hull_upgrade = ExtResource("12_hull")
 sails_upgrade = ExtResource("13_sails")
@@ -122,6 +124,7 @@ crab_scene = ExtResource("8_crab")
 ram_scene = ExtResource("45_ram")
 ketch_scene = ExtResource("45_ketch")
 frog_scene = ExtResource("51_frog")
+rival_scene = ExtResource("52_captain")
 flagship_scene = ExtResource("42_flagship")
 target = NodePath("../OldBarnacle")
 wind = NodePath("../Wind")
