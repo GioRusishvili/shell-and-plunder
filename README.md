@@ -69,6 +69,13 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - It **leaps over cannonballs**, and then has to rest: fire your second broadside when it lands
   - From very close it can't leap in time, and chain shot keeps it on the water
   - The more gold it carries, the slower it is. Sink it, and everything it took floats on the water again
+- On some voyages, **Captain Longleap** turns up after a wave (the third at the earliest): a golden frog who has been looking for
+  treasure, too, and fights with one of the finds. The picture above the captain shows which one. The next wave waits until it is settled
+  - Sink the captain, and the find is yours. After 75 seconds the captain has had enough and leaves with it
+  - A mark on the water shows where the captain will **pounce**: white while it follows you, red once it is fixed. Steer away or dive, or
+    hide in the shell just before the landing, and the captain gets dizzy
+  - A leap or a pounce takes the captain's breath away: that is the moment for your broadside
+- Special shots work on you as well: fire goes on burning and chains slow you down. A **dive** gets rid of both
 - The more upgrades you own, the better the crab navy knows you: for every four levels, the waves start one wave later, and the
   admiral's flagship gets stronger as well
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be

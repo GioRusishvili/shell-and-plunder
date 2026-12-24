@@ -2927,7 +2927,7 @@ The first rematch was only measured with normal reactions (0.45 s) in the end: 6
 **Raids on the big camp** by a bot that dodges, with both upgrades. With one more sailor it kept 3.2 of 4 hearts on average, which is no danger at all. With two more it
 keeps 2.5, and with four more 2.4, and is knocked out once in ten raids.
 
-**At sea**, the bots now have Patch and Gale aboard and dive, as a real player does. With all upgrades and one crown, the first wave costs such a bot
+**At sea**, the bots now have Patch and Gale aboard. (They were meant to dive as well, but didn't: see step 52.) With all upgrades and one crown, the first wave costs such a bot
 20 to 118 of its 200 health, and it sinks in wave 8 or 9. A bot without upgrades still sinks in wave 3 or 4.
 
 ### Concepts
@@ -3087,16 +3087,16 @@ Bots with everything (all upgrades, a crown, Patch and Gale), six voyages per ro
 |---|---|---|
 | none, and only ordinary balls | 8.4 | 13.1 |
 | Mirror shell | 8.7 | 14.8 |
-| Big splash | 8.7 | 16.3 |
+| Big splash (corrected in step 52) | 9.2 | 21.3 |
 | Powder keg | 8.7 | 18.3 |
 | Ambush | 9.0 | 19.3 |
 | Powder keg, fire shot, mirror shell | 9.8 | 26.2 |
 | Mirror shell, polished shell twice | 9.3 | 22.0 |
-| Big splash, ambush, whale lungs twice | 8.7 | 15.2 |
+| Big splash, ambush, whale lungs twice (corrected in step 52) | 9.5 | 29.0 |
 | Random finds, the normal game | 8.5 | 14.2 |
 
-(The first row is from step 49, with 14 voyages.) Three finds that fit together did best, and are still no ticket to victory. Six voyages are few, so small differences between the rows mean little. The bots
-only dive when a volley comes, so the last row says little about a player who dives on purpose.
+(The first row is from step 49, with 14 voyages.) Three finds that fit together did best, and are still no ticket to victory. Six voyages are few, so small differences between the rows mean little.
+The bots of the other rows didn't dive, because of a mistake that was only found in step 52.
 
 ### Concepts
 
@@ -3173,3 +3173,57 @@ Bots, average of the waves they sink in. They shoot at whatever is closest and n
 - Why a wave can be over while a frog is still around.
 - Why the frog asks for gold with a signal instead of taking it out of `main.gd` itself.
 - What would happen if the frog could leap again right after landing.
+
+## Step 52: the frog captain (2026-12-24)
+
+### What was built
+
+- **Captain Longleap**, a golden frog with a captain's hat and cannons, turns up after a wave, at most once per voyage: in 45% of the breaks, and never before wave 3 is
+  beaten. The next wave waits until it is settled.
+- **The captain fights with a find**: fire shot, chain shot, grapeshot, big splash or an extra cannon, whichever the player still has a use for. A bubble above
+  the captain and the badge in the boss bar show it. Sink the captain, and the find is yours. After 75 seconds the captain leaves with it.
+- **The pounce**: a mark follows the ship, turns red and stays, and 1.75 seconds later the captain lands there. In the shell, nothing happens to you and the captain is dizzy
+  for 3.5 seconds. A chain spoils the pounce.
+- **Special shots now work on Old Barnacle**, too: fire goes on burning, and chains slow the ship down. A dive gets rid of both.
+
+### Measured
+
+Bots, 12 voyages per row, all with a visit by the captain. "Cost" is the health lost during the duel, after what the crew repaired meanwhile.
+
+| | Sinks in wave | Captain beaten | Takes | Costs |
+|---|---|---|---|---|
+| All upgrades, a crown, two crew members | 8.3 | 10 of 11 | 28 s | 17 of 200 |
+| The same without the captain | 8.2 | | | |
+| No upgrades | 4.3 | 7 of 9 | 41 s | 34 of 100 |
+
+The captain started with 130 health and lost every time after 21 seconds on average. It has 180 now, and hits harder.
+
+**A mistake in my earlier measurements.** Since step 47 the bots were supposed to dive, and the devlog said they did. They didn't. They set the key to "pressed" without sending a key event, and
+the ship listens for the event. A test of this step failed for a similar reason, and a counter then showed 0 dives per voyage. With real dives (about 8 per voyage) the normal game hardly
+changes, but the splash finds were much stronger than step 50 said. Both rows there are corrected. The combination of big splash, ambush and whale lungs is one to
+look at in step 53.
+
+### Concepts
+
+- **An enemy that uses the player's tools.** The captain's cannons are the same `CannonBattery` as yours, so a find can work in them. `Find.apply()` puts it to use on your ship,
+  `Find.arm()` in the cannons of a rival.
+- **Hand over only what is needed.** At first `arm()` got the whole captain. Then the find knew the captain and the captain knew the find, and Godot could never let go of
+  either: 29 resources were left over at every exit. A find only needs the cannons, so now it only gets those.
+- **Small functions are places to change something.** The captain extends the frog. For that, the frog's one long decision was split into `_follow_plan()`,
+  `_has_had_enough()` and `_jump()`, and the captain replaces just what is different.
+- **One breath for two moves.** Dodging and pouncing share the same rest. So the strongest attack is also the best moment to strike back.
+- **Clean up in one place.** The duel can end in different ways: sunk, gone, or driven away by the flagship. All of them go through `_end_duel_at_sea()`, which does nothing the second time.
+- **Check whether the test does what you think.** The bots' results looked sensible for five steps. Only counting the dives showed that there were none.
+
+### Key files
+
+- `scenes/enemies/frog_captain.gd`: `_follow_plan()`, `_crouch()`, `_come_down()`
+- `scenes/world/main.gd`: `_send_rival()`, `_on_rival_sunk()`, `_end_duel_at_sea()`, `_offer_find()`
+- `scripts/find.gd` and `scripts/shot_find.gd`: `arm()`
+- `scenes/player/old_barnacle.gd`: the `StatusEffects`
+
+### Before moving on, make sure you understand
+
+- Why the captain needs no code of its own to shoot burning cannonballs.
+- Why the prize can turn into an ordinary choice of three cards.
+- What would go wrong if the waves didn't wait during the duel.
