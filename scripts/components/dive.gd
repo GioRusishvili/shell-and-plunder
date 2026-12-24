@@ -54,6 +54,12 @@ func surface() -> void:
 	surfaced.emit()
 
 
+## Makes the air last longer, and changes how long it takes to get it back.
+func train(more_air: float, more_refill: float) -> void:
+	air_time = maxf(air_time + more_air, 0.5)
+	refill_time = maxf(refill_time + more_refill, 1.0)
+
+
 func is_under() -> bool:
 	return _is_under
 

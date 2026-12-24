@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShipFind" format=3 uid="uid://bchv6js3uneec"]
+
+[ext_resource type="Script" uid="uid://crgnj16oxjt1l" path="res://scripts/ship_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://41v0s1jt14qj" path="res://assets/sprites/finds/black_powder.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_find")
+damage_share = 0.4
+reload_share = 0.1
+id = &"black_powder"
+title = "Black powder"
+description = "Cannonballs hit 40% harder, but loading takes 10% longer."
+icon = ExtResource("2_icon")

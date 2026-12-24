@@ -61,6 +61,12 @@ func stop() -> void:
 	came_out.emit()
 
 
+## Changes how long it can stay inside, and how long it has to rest afterwards.
+func train(more_time: float, more_rest: float) -> void:
+	duration = maxf(duration + more_time, 0.2)
+	rest_time = maxf(rest_time + more_rest, 1.0)
+
+
 func is_tucked() -> bool:
 	return phase == Phase.TUCKED
 

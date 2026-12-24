@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShipFind" format=3 uid="uid://qxuf0bw5xwi5"]
+
+[ext_resource type="Script" uid="uid://crgnj16oxjt1l" path="res://scripts/ship_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://clhb5oi2j33if" path="res://assets/sprites/finds/clean_belly.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_find")
+speed = 30.0
+id = &"clean_belly"
+title = "Clean belly"
+description = "No more barnacles: swim faster and turn quicker."
+icon = ExtResource("2_icon")

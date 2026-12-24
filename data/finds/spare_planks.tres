@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShipFind" format=3 uid="uid://dktpxgof7ij82"]
+
+[ext_resource type="Script" uid="uid://crgnj16oxjt1l" path="res://scripts/ship_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://coe4ea344j6qt" path="res://assets/sprites/finds/spare_planks.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_find")
+max_health = 25
+repair = 25
+id = &"spare_planks"
+title = "Spare planks"
+description = "+25 health, and the crew repairs 25 more."
+icon = ExtResource("2_icon")

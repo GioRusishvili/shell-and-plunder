@@ -1,0 +1,30 @@
+class_name Haul
+extends Node
+## Everything found on this voyage, and everything that can still be found. It dies with the scene, so every voyage
+## starts with an empty one.
+
+## All finds there are.
+@export var pool: Array[Find] = []
+
+## What was taken so far, in this order. The same find can be in it more than once.
+var taken: Array[Find] = []
+
+
+## Picks up to `count` different finds that can still be taken, in a random order.
+func draw_cards(count: int) -> Array[Find]:
+	var cards: Array[Find] = []
+	for find: Find in pool:
+		if count_taken(find) < find.most:
+			cards.append(find)
+	cards.shuffle()
+	return cards.slice(0, count)
+
+
+func take(find: Find, ship: OldBarnacle) -> void:
+	taken.append(find)
+	find.apply(ship)
+
+
+## How often this find was taken already.
+func count_taken(find: Find) -> int:
+	return taken.count(find)

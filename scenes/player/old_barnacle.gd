@@ -61,6 +61,10 @@ var is_in_smoke: bool = false
 
 ## The Input Map actions that call the crew, one for each place on the ship.
 const CREW_ACTIONS: Array[StringName] = [&"crew_1", &"crew_2"]
+## More cannons than this on one side don't fit on the deck.
+const MOST_CANNONS: int = 5
+## The first and the last cannon of a full row are this far apart.
+const CANNON_ROW: float = 76.0
 
 var _sink_age: float = 0.0
 var _surface_layer: int = 0  # the collision layer and mask at the surface, filled in by _ready()
@@ -223,6 +227,29 @@ func shorten_reload(seconds: float) -> void:
 func add_cannon_damage(amount: int) -> void:
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.damage += amount
+
+
+## Puts more cannons on each side. They move closer together, so that all of them fit on the deck.
+func add_cannons(amount: int) -> void:
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.cannon_count = clampi(battery.cannon_count + amount, 1, MOST_CANNONS)
+		battery.cannon_spacing = minf(CANNON_ROW / maxi(battery.cannon_count - 1, 1), CANNON_ROW * 0.5)
+	_visuals.cannon_count = _left_battery.cannon_count
+	_visuals.cannon_spacing = _left_battery.cannon_spacing
+
+
+## Multiplies what the cannons can do; 1 leaves it as it is. Faster cannonballs also fly farther.
+func scale_cannons(damage: float, reload_time: float, ball_speed: float) -> void:
+	for battery: CannonBattery in [_left_battery, _right_battery]:
+		battery.damage = roundi(battery.damage * damage)
+		battery.cooldown *= reload_time
+		battery.projectile_speed *= ball_speed
+
+
+## Raises the maximum health, and gives the ship as much on top of what it has left.
+func reinforce(amount: int) -> void:
+	_health.max_health += amount
+	_health.heal(amount)
 
 
 ## Loads both broadsides at once.

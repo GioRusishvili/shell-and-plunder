@@ -35,7 +35,6 @@ const HEAD_CENTER: Vector2 = Vector2(82.0, 0.0)
 const HEAD_RADIUS: float = 24.0
 const DECK_RECT: Rect2 = Rect2(-50.0, -34.0, 98.0, 68.0)
 const DECK_CORNER_RADIUS: float = 18.0
-const CANNON_XS: Array[float] = [-26.0, 0.0, 26.0]
 const MAST_X: float = 8.0
 ## Where Captain Snap stands: behind the helm.
 const CAPTAIN_SPOT: Vector2 = Vector2(-38.0, 0.0)
@@ -67,6 +66,9 @@ var local_wind: Vector2 = Vector2.ZERO
 ## the cannon barrels slide back in while reloading and roll out when ready.
 var left_reload: float = 1.0
 var right_reload: float = 1.0
+## The cannons on each side, and how far apart they stand. Set by the ship.
+var cannon_count: int = 3
+var cannon_spacing: float = 26.0
 ## Whether head, flippers and tail are inside the shell. Set by the ship.
 var is_tucked: bool = false
 ## Whether the ship is under water. Set by the ship.
@@ -321,12 +323,13 @@ func _draw_deck() -> void:
 
 
 func _draw_cannons() -> void:
-	# Three cannons per side, pointing sideways: broadsides fire left and right, not forward.
+	# They point sideways: broadsides fire left and right, not forward.
 	for side: float in [-1.0, 1.0]:
 		var reload: float = left_reload if side < 0.0 else right_reload
 		# Barrels are pulled in after firing and roll back out as the crew reloads.
 		var muzzle_y: float = (42.0 - 9.0 * (1.0 - reload)) * side
-		for x: float in CANNON_XS:
+		for i: int in cannon_count:
+			var x: float = (i - (cannon_count - 1) * 0.5) * cannon_spacing
 			draw_rect(Rect2(x - 8.0, 24.0 * side - 5.0, 16.0, 10.0), deck_color.darkened(0.45))
 			draw_line(Vector2(x, 22.0 * side), Vector2(x, muzzle_y), Palette.IRON, 8.0, true)
 			draw_circle(Vector2(x, muzzle_y), 5.0, Palette.IRON, true, -1.0, true)
