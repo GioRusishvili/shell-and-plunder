@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://bpkmn3i340esk" path="res://scripts/components/dive.gd" id="14_dive"]
 [ext_resource type="Script" uid="uid://plt6ha1y624e" path="res://scenes/player/air_meter.gd" id="15_air"]
 [ext_resource type="Texture2D" uid="uid://b6p4abrqhpgo3" path="res://assets/sprites/effects/bubble.svg" id="16_bubble"]
+[ext_resource type="PackedScene" uid="uid://y7i3oureask1" path="res://scenes/effects/status_effects.tscn" id="52_status"]
 [ext_resource type="AudioStream" uid="uid://bcod1fnx4mblc" path="res://assets/audio/bounce.wav" id="s_bounce"]
 [ext_resource type="AudioStream" uid="uid://db7r8vjkectmb" path="res://assets/audio/coin.wav" id="s_coin"]
 [ext_resource type="Script" uid="uid://cyylayolb3i1v" path="res://scripts/components/coin_sound.gd" id="s_coinscript"]
@@ -48,6 +49,9 @@ splash_scene = ExtResource("11_splash")
 
 [node name="Visuals" type="Node2D" parent="." unique_id=282482427]
 script = ExtResource("2_visuals")
+
+[node name="StatusEffects" parent="." instance=ExtResource("52_status")]
+radii = Vector2(62, 50)
 
 [node name="Bubbles" type="CPUParticles2D" parent="."]
 emitting = false

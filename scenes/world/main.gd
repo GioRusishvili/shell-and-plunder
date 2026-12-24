@@ -81,6 +81,8 @@ extends Node2D
 @export_group("Screen shake")
 ## Shake added each time Old Barnacle is hit (0 to 1; shakes add up).
 @export_range(0.0, 1.0, 0.05) var player_hit_shake: float = 0.45
+## A hit with less damage than this shakes less, or flames would rattle the camera all the time.
+@export_range(1, 100, 1) var full_shake_damage: int = 5
 ## The same for Captain Snap, on foot.
 @export_range(0.0, 1.0, 0.05) var snap_hit_shake: float = 0.4
 ## How much the camera shakes when a cannonball bounces off the shell.
@@ -289,8 +291,8 @@ func _go_home() -> void:
 	get_tree().change_scene_to_file(home_scene)
 
 
-func _on_player_damaged(_amount: int) -> void:
-	_camera.add_trauma(player_hit_shake)
+func _on_player_damaged(amount: int) -> void:
+	_camera.add_trauma(player_hit_shake * minf(float(amount) / full_shake_damage, 1.0))
 
 
 func _on_wave_started(number: int) -> void:

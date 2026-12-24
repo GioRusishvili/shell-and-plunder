@@ -82,6 +82,7 @@ var _on_deck: Array[CrewMember] = []  # the crew and maybe a passenger
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _status_effects: StatusEffects = $StatusEffects
 @onready var _shell_tuck: ShellTuck = $ShellTuck
 @onready var _dive: Dive = $Dive
 @onready var _air_meter: AirMeter = $AirMeter
@@ -108,6 +109,9 @@ func _ready() -> void:
 	_right_battery.fired.connect(_on_broadside_fired.bind(1))
 	_hurtbox.hit.connect(_on_hurtbox_hit)
 	_hurtbox.blocked.connect(_on_hurtbox_blocked)
+	_status_effects.health = _health
+	_status_effects.motor = _motor
+	_hurtbox.afflicted.connect(_status_effects.suffer)
 	_shell_tuck.tucked_in.connect(_on_tuck_changed.bind(true))
 	_shell_tuck.came_out.connect(_on_tuck_changed.bind(false))
 	_dive.went_under.connect(_on_dive_changed.bind(true))
@@ -390,6 +394,7 @@ func _stop_moves() -> void:
 		ability.stop()
 	_shell_tuck.stop()
 	_dive.surface()
+	_status_effects.stop()
 
 
 func _wind_vector() -> Vector2:
@@ -457,6 +462,7 @@ func _on_dive_changed(is_under: bool) -> void:
 	if is_under:
 		_dive_sound.play_varied()
 		_shell_tuck.stop()  # one thing at a time
+		_status_effects.stop()  # water puts out the flames, and the chains float off
 
 
 # Coming up right under another ship: two solid bodies in one spot would jump apart at once. So they
