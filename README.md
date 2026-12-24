@@ -54,6 +54,11 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - **chain shot** hits harder and wraps ships in chains, so they sail and turn at half speed for a moment
   - **grapeshot** is a cloud of small balls, deadly up close and weak from afar
   - **fire shot** sets ships and crab forts on fire, and they go on burning
+- Four other finds are **tricks**, and they get better together with the right finds. The pause screen lists what you have:
+  - **mirror shell**: cannonballs that hit your shell fly back to whoever fired them, with your special shot
+  - **big splash**: coming up from a dive hurts the ships around you and shoves them away
+  - **ambush**: after hiding or a dive, your cannons are loaded, and the next volley on each side hits harder
+  - **powder keg**: ships that sink blow up and hurt the others around them, with your special shot
 - From wave 4 on, **rams** join in: dark red crabs with an iron horn and no cannons. A pale red lane follows you. When it turns
   bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
 - From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get

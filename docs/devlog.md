@@ -3067,3 +3067,59 @@ is a trap for everybody else. So it hits harder as well.
 - Why the target keeps the time and not the cannonball.
 - What would happen with grapeshot if every ball's fire added up.
 - How you would add an ice shot, and whether it needs new code.
+
+---
+
+## Step 50: finds that work together (2026-12-24)
+
+### What was built
+
+- **Four tricks**, finds that bring a new rule instead of better numbers: mirror shell, big splash, ambush and powder keg. Each can be found once per voyage.
+- **They work together** with the other finds. A mirror shell with fire shot throws back burning cannonballs. A powder keg with fire shot sets the neighbours on
+  fire, and if one of them sinks, it blows up as well. Black powder makes all of it stronger. The small print on the cards gives a hint.
+- **The pause menu** lists everything found on this voyage. Up to five kinds come with their description, more only with their names.
+
+### Measured
+
+Bots with everything (all upgrades, a crown, Patch and Gale), six voyages per row. Each started with these finds and took what came afterwards.
+
+| Finds from the start | Sinks in wave, on average | Ships sunk |
+|---|---|---|
+| none, and only ordinary balls | 8.4 | 13.1 |
+| Mirror shell | 8.7 | 14.8 |
+| Big splash | 8.7 | 16.3 |
+| Powder keg | 8.7 | 18.3 |
+| Ambush | 9.0 | 19.3 |
+| Powder keg, fire shot, mirror shell | 9.8 | 26.2 |
+| Mirror shell, polished shell twice | 9.3 | 22.0 |
+| Big splash, ambush, whale lungs twice | 8.7 | 15.2 |
+| Random finds, the normal game | 8.5 | 14.2 |
+
+(The first row is from step 49, with 14 voyages.) Three finds that fit together did best, and are still no ticket to victory. Six voyages are few, so small differences between the rows mean little. The bots
+only dive when a volley comes, so the last row says little about a player who dives on purpose.
+
+### Concepts
+
+- **A component plugged in during the game.** So far, components were put on the ship in the editor. A trick is a small scene that a find adds with `add_child()` in the
+  middle of a voyage. It is gone together with the ship.
+- **Combinations nobody has programmed.** There is no line that says "mirror shell plus fire". The mirror shell uses whatever the cannons are loaded with, and the powder keg does too.
+  Tricks that share the same parts work together by themselves.
+- **Keeping it under control.** What could explode has a limit: every trick only once, damage as a share of a cannonball, and flames that don't add up.
+- **A fuse** makes a chain reaction visible: 0.4 seconds from one bang to the next. It also makes it safe, because the ships don't all sink inside the same
+  function call.
+- **`super` isn't the only way to share.** `Blast` knows nothing of splashes or kegs. Whoever makes it hands over its damage, its shot and what it looks like.
+- **A signal can grow.** `sunk` now says where. Whoever doesn't care uses `unbind(1)`, which drops the last argument.
+
+### Key files
+
+- `scripts/trick_find.gd`, `scenes/tricks/ship_trick.gd` and the four tricks beside it
+- `scenes/effects/blast.gd`
+- `scenes/projectiles/cannonball.gd`: `_fly_back()`
+- `scenes/player/old_barnacle.gd`: `learn()`
+- `scenes/ui/pause_menu.gd`: `_list_finds()`, `scenes/ui/find_row.gd`
+
+### Before moving on, make sure you understand
+
+- Why the ship has a function `learn()` but doesn't know a single trick.
+- Where you would look if the powder keg should also throw gold farther.
+- Why the mirror shell gets better with black powder, although neither file mentions the other.
