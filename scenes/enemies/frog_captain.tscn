@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://0aw0shg3kyi5"]
+
+[ext_resource type="PackedScene" uid="uid://v1jwefvnc2e" path="res://scenes/enemies/frog_raider.tscn" id="1_frog"]
+[ext_resource type="Script" uid="uid://u17h6bunenjd" path="res://scenes/enemies/frog_captain.gd" id="2_captain"]
+[ext_resource type="Script" uid="uid://3vhda3l8gis4" path="res://scenes/enemies/frog_captain_visuals.gd" id="3_visuals"]
+[ext_resource type="Script" uid="uid://dq5iigj5wflcc" path="res://scenes/enemies/strike_mark.gd" id="4_mark"]
+[ext_resource type="PackedScene" uid="uid://dmjsveew4tnu1" path="res://scenes/effects/blast.tscn" id="5_blast"]
+
+[node name="FrogCaptain" instance=ExtResource("1_frog")]
+script = ExtResource("2_captain")
+blast_scene = ExtResource("5_blast")
+purse_size = 60
+load_slowdown = 0.0
+longest_stay = 75.0
+leap_rest = 4.5
+
+[node name="Visuals" parent="." index="0"]
+script = ExtResource("3_visuals")
+
+[node name="ShipMotor" parent="." index="2"]
+max_speed = 260.0
+acceleration = 160.0
+deceleration = 110.0
+max_turn_rate = 1.7453293
+
+[node name="LeftBattery" parent="." index="4"]
+cannon_count = 3
+cannon_spacing = 20.0
+cooldown = 3.2
+damage = 8
+
+[node name="RightBattery" parent="." index="5"]
+cannon_count = 3
+cannon_spacing = 20.0
+cooldown = 3.2
+damage = 8
+
+[node name="Health" parent="." index="9"]
+max_health = 180
+
+[node name="LootDrop" parent="." index="10"]
+gold = 40
+coin_count = 10
+
+[node name="StrikeMark" type="Node2D" parent="."]
+visible = false
+top_level = true
+script = ExtResource("4_mark")

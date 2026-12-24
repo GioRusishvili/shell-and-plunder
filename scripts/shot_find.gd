@@ -11,3 +11,9 @@ extends Find
 func apply(ship: OldBarnacle) -> void:
 	var next: int = mini(shots.find(ship.get_shot()) + 1, shots.size() - 1)
 	ship.load_shot(shots[next])
+
+
+# The rival has the same shot that is waiting for the player.
+func arm(batteries: Array[CannonBattery], owned: int) -> void:
+	for battery: CannonBattery in batteries:
+		battery.shot = shots[mini(owned, shots.size() - 1)]

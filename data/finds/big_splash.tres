@@ -13,3 +13,4 @@ description = "Coming up from a dive hurts all ships around you and shoves them.
 icon = ExtResource("2_icon")
 most = 1
 note = "Dive more: Whale lungs"
+rival_pounce_growth = 0.6

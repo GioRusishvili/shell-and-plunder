@@ -28,6 +28,9 @@ const NAVY_DARK := Color("27397a")
 const FROG := Color("a06be0")
 const FROG_LIGHT := Color("d9b8ff")
 const FROG_DARK := Color("5b3696")
+const FROG_CAPTAIN := Color("f5b93a")
+const FROG_CAPTAIN_SPOT := Color("3b56b5")
+const FROG_CAPTAIN_DARK := Color("7c4a14")
 
 # The seagull air force
 const GULL := Color("f7fafc")

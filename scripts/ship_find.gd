@@ -40,3 +40,11 @@ func apply(ship: OldBarnacle) -> void:
 	ship.repair(repair)
 	ship.get_dive().train(air_time, refill_time)
 	ship.get_shell_tuck().train(tuck_time, tuck_rest)
+
+
+# Only what a rival can use against Old Barnacle.
+func arm(batteries: Array[CannonBattery], _owned: int) -> void:
+	for battery: CannonBattery in batteries:
+		battery.cannon_count += cannons
+		battery.damage = roundi(battery.damage * (1.0 + damage_share))
+		battery.cooldown *= 1.0 + reload_share

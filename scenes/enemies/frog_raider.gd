@@ -42,6 +42,7 @@ enum Phase { GREEDY, LEAPING, FLEEING }
 @export_range(0.0, 30.0, 0.1, "suffix:s") var leap_rest: float = 3.5
 @export var leap_splash_scene: PackedScene
 
+const PLAYER_LAYER: int = 1  # the `player` physics layer
 ## Cannonballs that pass it closer than this are worth a leap.
 const DANGER_RADIUS: float = 80.0
 ## How often it looks around for the nearest coin.
@@ -125,13 +126,22 @@ func _give_orders(delta: float) -> void:
 		_leap()
 		return
 	_stay_left -= delta
-	if phase == Phase.GREEDY:
-		_look_for_gold(delta)
-		if get_room() == 0 or _stay_left <= 0.0:
-			_flee()
-	else:
+	if phase == Phase.FLEEING:
 		_run_away()
+	elif _has_had_enough():
+		_flee()
+	else:
+		_follow_plan(delta)
 	_ai.throttle *= 1.0 - load_slowdown * purse / purse_size
+
+
+# What it does as long as it isn't fleeing.
+func _follow_plan(delta: float) -> void:
+	_look_for_gold(delta)
+
+
+func _has_had_enough() -> bool:
+	return get_room() == 0 or _stay_left <= 0.0
 
 
 # Floating gold first. Only without any does it dare to come close.
@@ -222,7 +232,13 @@ func _can_leap() -> bool:
 	return _leap_rest_left <= 0.0 and not _status_effects.is_slowed()
 
 
+# Out of the way, but not onto land.
 func _leap() -> void:
+	_jump(Vector2.from_angle(_course_finder.find_heading(rotation, leap_speed * leap_time)) * leap_speed)
+
+
+# Into the air with this velocity.
+func _jump(way: Vector2) -> void:
 	_phase_before_leap = phase
 	phase = Phase.LEAPING
 	_leap_age = 0.0
@@ -234,7 +250,7 @@ func _leap() -> void:
 	# Up there only land is in its way.
 	collision_layer = 0
 	collision_mask = OpenWater.LAND_LAYER
-	velocity = Vector2.from_angle(_course_finder.find_heading(rotation, leap_speed * leap_time)) * leap_speed
+	velocity = way
 	z_index = 5
 
 

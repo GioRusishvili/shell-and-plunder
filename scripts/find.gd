@@ -17,8 +17,15 @@ extends Resource
 @export var group: StringName = &""
 ## Small print at the bottom of the card.
 @export var note: String = ""
+## A rival who has it makes bigger waves when landing: 0.5 is half as big again.
+@export_range(0.0, 5.0, 0.05) var rival_pounce_growth: float = 0.0
 
 
 ## Puts it to use. Called once every time it is taken.
 func apply(_ship: OldBarnacle) -> void:
+	pass
+
+
+## Puts it to use in the cannons of a rival. `owned` is how many of them Old Barnacle has already.
+func arm(_cannons: Array[CannonBattery], _owned: int) -> void:
 	pass
