@@ -235,13 +235,9 @@ func _can_take_aim() -> bool:
 	return position.distance_to(target.global_position) < circle_radius * 1.6 and not target.is_in_smoke
 
 
-# Where the target will be when the beak arrives, if nobody touches the helm. A ship that keeps turning sails
-# along a piece of a circle: it ends up half the turn to that side, and a bit nearer than the way it sailed.
+# Where the target will be when the beak arrives, if nobody touches the helm.
 func _predict_target() -> Vector2:
-	var time: float = lock_time + strike_time
-	var half_turn: float = target.get_turn_rate() * time * 0.5
-	var shortcut: float = 1.0 if is_zero_approx(half_turn) else sin(half_turn) / half_turn
-	return target.global_position + _keep_on_screen(target.velocity.rotated(half_turn) * time * shortcut)
+	return target.global_position + _keep_on_screen(Foresight.get_way(target.velocity, target.get_turn_rate(), lock_time + strike_time))
 
 
 # Shortens the way ahead of the ship if it leads too far up or down.
@@ -283,7 +279,7 @@ func _swoop() -> void:
 
 # The beak arrives. Is anybody there? Returns what the gull does next.
 func _strike() -> Phase:
-	var hurtbox: Hurtbox = _find_hurtbox()
+	var hurtbox: Hurtbox = Hurtbox.find_at(self, _mark.global_position, strike_radius, strike_mask)
 	if hurtbox == null:
 		_place_effect(splash_scene, _mark.global_position)
 		return Phase.CLIMBING
@@ -313,22 +309,6 @@ func _find_landing() -> Vector2:
 			if OpenWater.is_at(self, landing, CLEARANCE):
 				return landing
 	return target.global_position  # land all around, but there is water where a ship is
-
-
-func _find_hurtbox() -> Hurtbox:
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = strike_radius
-	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-	query.shape = circle
-	query.transform = Transform2D(0.0, _mark.global_position)
-	query.collision_mask = strike_mask
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	for found: Dictionary in get_world_2d().direct_space_state.intersect_shape(query):
-		var hurtbox: Hurtbox = found.collider as Hurtbox
-		if hurtbox != null and hurtbox.monitorable:
-			return hurtbox
-	return null
 
 
 func _on_hurtbox_hit(hit_damage: int, _direction: Vector2) -> void:

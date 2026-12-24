@@ -33,6 +33,24 @@ func take_hit(damage: int, direction: Vector2) -> bool:
 	return true
 
 
+## Finds an active hurtbox on the layers in `mask` that touches a circle, or null. `node` can be any node in the scene
+## tree; it only tells which world to look in.
+static func find_at(node: Node2D, spot: Vector2, radius: float, mask: int) -> Hurtbox:
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = radius
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, spot)
+	query.collision_mask = mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for found: Dictionary in node.get_world_2d().direct_space_state.intersect_shape(query):
+		var hurtbox: Hurtbox = found.collider as Hurtbox
+		if hurtbox != null and hurtbox.monitorable:
+			return hurtbox
+	return null
+
+
 ## Turns the hurtbox on or off, e.g. off while its owner is sunk. Deferred, because
 ## physics settings can't change while the physics engine is busy (inside a hit).
 func set_active(active: bool) -> void:
