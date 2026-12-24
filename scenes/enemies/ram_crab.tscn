@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://csi3ibpgt8c3v"]
+
+[ext_resource type="PackedScene" uid="uid://dl071p1rudpco" path="res://scenes/enemies/crab_ship.tscn" id="1_crab"]
+[ext_resource type="Script" uid="uid://ewy2t7u7cou1" path="res://scenes/enemies/ram_crab.gd" id="2_ram"]
+[ext_resource type="Script" uid="uid://bn4slm6f0y2ue" path="res://scenes/enemies/ram_crab_visuals.gd" id="3_visuals"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="4_effect"]
+[ext_resource type="AudioStream" uid="uid://cj3e3aysvvn80" path="res://assets/audio/smash.wav" id="s_crash"]
+[ext_resource type="AudioStream" uid="uid://b2t7r3p65oxui" path="res://assets/audio/swoop.wav" id="s_rush"]
+
+[node name="RamCrab" instance=ExtResource("1_crab")]
+script = ExtResource("2_ram")
+
+[node name="Visuals" parent="." index="0"]
+script = ExtResource("3_visuals")
+shell_color = Color(0.77, 0.22, 0.22, 1)
+
+[node name="ScreenEnabler" parent="Visuals" index="0"]
+rect = Rect2(-760, -760, 1520, 1520)
+
+[node name="ShipMotor" parent="." index="2"]
+max_speed = 270.0
+acceleration = 140.0
+
+[node name="Health" parent="." index="9"]
+max_health = 60
+
+[node name="LootDrop" parent="." index="10"]
+gold = 15
+
+[node name="RushSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_rush")
+volume_db = -3.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("4_effect")
+
+[node name="CrashSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_crash")
+volume_db = -3.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("4_effect")

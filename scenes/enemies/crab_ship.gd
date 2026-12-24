@@ -23,6 +23,8 @@ signal sunk
 @export_range(0.1, 20.0, 0.05) var health_scale: float = 1.0
 ## Multiplies the time its cannons take to reload; below 1 fires more often.
 @export_range(0.1, 5.0, 0.05) var reload_scale: float = 1.0
+## Multiplies the damage of everything it fires.
+@export_range(0.1, 20.0, 0.05) var damage_scale: float = 1.0
 ## A guard lies at anchor until its target comes this close or hits it. From then on it hunts like
 ## any other crab. 0 means it is no guard and hunts right away. Set it before adding the crab.
 @export_range(0.0, 5000.0, 10.0, "suffix:px") var guard_distance: float = 0.0
@@ -61,6 +63,7 @@ func _ready() -> void:
 	for battery: CannonBattery in [_left_battery, _right_battery]:
 		battery.projectile_parent = projectile_parent
 		battery.cooldown *= reload_scale
+		battery.damage = roundi(battery.damage * damage_scale)
 	# Health filled itself up in its own _ready(), which ran before this one (children
 	# first), so fill it again after raising the maximum.
 	_health.max_health = roundi(_health.max_health * health_scale)

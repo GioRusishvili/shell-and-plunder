@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://ctylyisyw66qv"]
+
+[ext_resource type="PackedScene" uid="uid://dl071p1rudpco" path="res://scenes/enemies/crab_ship.tscn" id="1_crab"]
+[ext_resource type="Script" uid="uid://38moxwdsrf1j" path="res://scenes/enemies/bomb_ketch.gd" id="2_ketch"]
+[ext_resource type="Script" uid="uid://d23oofser642q" path="res://scenes/enemies/bomb_ketch_visuals.gd" id="3_visuals"]
+[ext_resource type="Script" uid="uid://d3fyqwkdqc54g" path="res://scripts/components/mortar.gd" id="4_mortar"]
+[ext_resource type="PackedScene" uid="uid://lrffegflkro1" path="res://scenes/projectiles/mortar_shot.tscn" id="5_shot"]
+[ext_resource type="PackedScene" uid="uid://c3nhh1sacqk4x" path="res://scenes/effects/muzzle_smoke.tscn" id="6_smoke"]
+
+[node name="BombKetch" instance=ExtResource("1_crab")]
+script = ExtResource("2_ketch")
+
+[node name="Visuals" parent="." index="0"]
+script = ExtResource("3_visuals")
+shell_color = Color(0.42, 0.5, 0.84, 1)
+
+[node name="BroadsideAI" parent="." index="3"]
+engage_distance = 760.0
+circle_distance = 540.0
+patience = 60.0
+
+[node name="LootDrop" parent="." index="10"]
+gold = 15
+
+[node name="Mortar" type="Node2D" parent="."]
+position = Vector2(30, 0)
+script = ExtResource("4_mortar")
+shot_scene = ExtResource("5_shot")
+muzzle_effect_scene = ExtResource("6_smoke")
+cooldown = 6.0
+damage = 11
