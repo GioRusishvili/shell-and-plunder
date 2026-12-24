@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" uid="uid://qcq22rfdqa5y" path="res://scenes/enemies/flagship.tscn" id="42_flagship"]
 [ext_resource type="PackedScene" uid="uid://ctylyisyw66qv" path="res://scenes/enemies/bomb_ketch.tscn" id="45_ketch"]
 [ext_resource type="PackedScene" uid="uid://csi3ibpgt8c3v" path="res://scenes/enemies/ram_crab.tscn" id="45_ram"]
+[ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="46_victory"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -120,3 +121,8 @@ archipelago = NodePath("../Archipelago")
 [node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
 
 [node name="GameOverScreen" parent="." instance=ExtResource("10_game_over")]
+
+[node name="VictorySound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("46_victory")
+volume_db = -3.0
+bus = &"Effects"

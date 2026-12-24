@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_save("wave_cleared", _make_wave_cleared(), 0.7)
 	_save("came_home", _make_came_home(), 0.7)
 	_save("shipwrecked", _make_shipwrecked(), 0.5)
+	_save("victory", _make_victory(), 0.75)
 	_save("sea", _make_sea(), 0.6)
 	_save("load", _make_load(), 0.8)
 	_save("gust", _make_gust(), 0.7)
@@ -310,6 +311,19 @@ func _make_wave_cleared() -> PackedFloat32Array:
 
 func _make_came_home() -> PackedFloat32Array:
 	return _melody([392.0, 523.3, 659.3, 587.3, 784.0, 523.3, 1046.5], [0.0, 0.2, 0.4, 0.62, 0.84, 1.15, 1.15], 3.0)
+
+
+# A fanfare: three short calls, then a chord of three horns, with bells on top.
+func _make_victory() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(3.4)
+	for i: int in 3:
+		_mix(sound, _horn(392.0, 0.12), 0.17 * i, 0.8)
+	_mix(sound, _horn(523.3, 0.38), 0.55, 0.9)
+	_mix(sound, _horn(466.2, 0.22), 1.0, 0.8)
+	for pitch: float in [523.3, 659.3, 784.0]:
+		_mix(sound, _horn(pitch, 1.5), 1.3, 0.6)
+	_mix(sound, _melody([1046.5, 1318.5, 1568.0, 2093.0], [0.0, 0.12, 0.24, 0.36], 3.0), 1.3, 0.5)
+	return sound
 
 
 # Four notes trudging down, the last one the longest.

@@ -75,8 +75,17 @@ enum Attack { SWEEP, CHARGE, BOMBS, SPIN }
 @export_range(0.0, 500.0, 1.0, "suffix:px") var spin_radius: float = 84.0
 @export_range(0.0, 10.0, 0.1, "suffix:s") var spin_dizzy_time: float = 2.0
 
+@export_group("Rematch")
+## Every time it is beaten, the admiral comes back with this much more health...
+@export_range(0, 100, 1) var health_per_rematch: int = 9
+## ...and gets furious earlier, by this share of it.
+@export_range(0.0, 1.0, 0.05) var fury_per_rematch: float = 0.15
+
 const ON_FOOT: int = 64  # the `on_foot` physics layer
 const BARRIER: int = 128  # the `barrier` physics layer
+
+## How often the admiral has been beaten before. Set it before adding the admiral to the scene.
+var rematch: int = 0
 
 var _attack: Attack = Attack.SWEEP
 var _rest_left: float = 0.0
@@ -103,6 +112,9 @@ func _ready() -> void:
 	_hurtbox.blocked.connect(_on_blocked.unbind(1))
 	_cutlass.struck.connect(_on_struck.unbind(1))
 	_cutlass.deflected.connect(_on_deflected.unbind(1))
+	_health.max_health += health_per_rematch * rematch
+	_health.restore()
+	furious_below = minf(furious_below + fury_per_rematch * rematch, 1.0)
 	_health.health_changed.connect(health_changed.emit)
 	_admiral_visuals.warning_reach = CrabSailorVisuals.TIP * _admiral_visuals.bulk + lunge_speed * _cutlass.swing_time
 	_admiral_visuals.lane_radius = charge_radius

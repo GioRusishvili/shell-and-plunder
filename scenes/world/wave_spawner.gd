@@ -5,7 +5,7 @@ extends Node
 ## It moves between three phases:
 ## - BREAK: count down to the next wave.
 ## - FIGHT: send in this wave's crabs, a few at a time, until all of them are sunk.
-## - STOPPED: Old Barnacle has sunk; no more crabs.
+## - STOPPED: Old Barnacle has sunk, or the navy has given up; no more crabs.
 ##
 ## It can also post guards somewhere. They don't belong to any wave.
 ##
@@ -91,6 +91,8 @@ var flagship_scale: float = 1.0
 var phase: Phase = Phase.BREAK
 ## While this is on, no more crabs come: a break doesn't end, and a wave gets no reinforcements.
 var is_on_hold: bool = false
+## True once the crab navy has lost its admiral. See give_up().
+var has_given_up: bool = false
 
 var _break_left: float = 0.0
 var _first_wave: int = 1
@@ -205,6 +207,12 @@ func send_escorts(count: int) -> void:
 func restart_break() -> void:
 	if phase == Phase.BREAK:
 		_break_left = break_time
+
+
+## No more waves on this voyage. Guards stay at their posts: nobody has told them.
+func give_up() -> void:
+	phase = Phase.STOPPED
+	has_given_up = true
 
 
 ## Stops sending crabs. Those still afloat lose their target, lower their sails and idle.

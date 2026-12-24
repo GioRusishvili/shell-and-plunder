@@ -22,6 +22,9 @@ var is_sound_on: bool = true
 ## How many pieces of the chart the player has found. Change it with add_chart_piece(), which saves it.
 var chart_pieces: int = 0
 
+## How often the player has beaten the Crab Admiral, and taken the crown. Change it with win_crown(), which saves it.
+var crowns: int = 0
+
 # How many levels of each upgrade the player owns, by Upgrade.id. Not listed means 0.
 var _upgrade_levels: Dictionary[StringName, int] = {}
 # Who has which place on the ship, by CrewMember.id. An empty id is an empty place.
@@ -129,6 +132,14 @@ func is_chart_complete() -> bool:
 	return chart_pieces >= CHART_PIECES
 
 
+## The Crab Admiral is beaten. The chart has done its duty: the next admiral hides somewhere else, so all pieces have to be
+## found again.
+func win_crown() -> void:
+	crowns += 1
+	chart_pieces = 0
+	_save()
+
+
 ## Turns all sound on or off, and remembers it for the next launch.
 func set_sound_on(on: bool) -> void:
 	is_sound_on = on
@@ -151,6 +162,8 @@ func _load() -> void:
 	# Saves from before there was a chart don't have this value: then no piece is found yet.
 	var saved_pieces: Variant = file.get_value("chart", "pieces", 0)
 	chart_pieces = clampi(saved_pieces, 0, CHART_PIECES) if saved_pieces is int else 0
+	var saved_crowns: Variant = file.get_value("chart", "crowns", 0)
+	crowns = maxi(saved_crowns, 0) if saved_crowns is int else 0
 	if file.has_section("upgrades"):
 		for id: String in file.get_section_keys("upgrades"):
 			var level: Variant = file.get_value("upgrades", id)
@@ -181,6 +194,7 @@ func _save() -> void:
 	for place: int in CREW_PLACES:
 		file.set_value("crew", _crew_key(place), String(_crew_ids[place]))
 	file.set_value("chart", "pieces", chart_pieces)
+	file.set_value("chart", "crowns", crowns)
 	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)
 

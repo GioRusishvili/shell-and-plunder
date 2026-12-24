@@ -18,14 +18,24 @@ signal duel_won
 
 ## Whether the flagship still guards the island. See let_admiral_ashore().
 var is_guarded: bool = true
+## How often this admiral has been beaten before: it comes back stronger. Set it before let_admiral_ashore().
+var rematch: int = 0
 
 var _admiral: CrabAdmiral
+
+@onready var _crown: FlyingCrown = $Crown
+
+
+func _ready() -> void:
+	super()
+	_crown.caught.connect(_on_crown_caught)
 
 
 ## The flagship is beaten, and the admiral flees to the island.
 func let_admiral_ashore() -> CrabAdmiral:
 	is_guarded = false
 	_admiral = admiral_scene.instantiate() as CrabAdmiral
+	_admiral.rematch = rematch
 	_admiral.pickup_parent = pickup_parent
 	_admiral.projectile_parent = projectile_parent
 	_admiral.position = admiral_post
@@ -89,5 +99,12 @@ func _on_admiral_beaten() -> void:
 	is_used = true
 	_gangplank.show()
 	_plank_sound.play_varied()
+	_crown.fly(_admiral.global_position, _snap)
 	duel_won.emit()
-	announced.emit("The Crab Admiral is beaten!", "The crab navy has lost its leader")
+	announced.emit("The Crab Admiral is beaten!", "The crab navy gives up. Bring the crown home!")
+
+
+# By then, Snap may already be back aboard.
+func _on_crown_caught() -> void:
+	if _snap != null:
+		_snap.wear_crown()

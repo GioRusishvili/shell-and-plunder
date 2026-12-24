@@ -78,6 +78,8 @@ var is_under: bool = false:
 
 ## Whether Captain Snap stands at the helm. Set by the ship.
 var is_captain_aboard: bool = true
+## Whether the captain wears the Crab Admiral's crown. Set by the ship.
+var has_crown: bool = false
 
 ## How far the ship has sunk, from 0 (afloat) to 1 (gone). Set by the ship while sinking.
 var sink_progress: float = 0.0:
@@ -344,7 +346,10 @@ func _draw_helm_and_captain() -> void:
 	_draw_disc(snap, 8.0, skin_color, OUTLINE, 2.0)
 	var hat: PackedVector2Array = PackedVector2Array([snap + Vector2(4.0, 0.0), snap + Vector2(-9.0, -10.0), snap + Vector2(-9.0, 10.0)])
 	_draw_shape(hat, Palette.INK, Palette.INK, 2.0)
-	draw_circle(snap + Vector2(-4.0, 0.0), 2.0, Palette.GOLD)
+	if has_crown:
+		CrownArt.draw_crown(self, snap + Vector2(-4.0, 0.0), 7.0)
+	else:
+		draw_circle(snap + Vector2(-4.0, 0.0), 2.0, Palette.GOLD)
 
 
 func _draw_mast_and_sail() -> void:

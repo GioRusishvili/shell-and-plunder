@@ -25,10 +25,17 @@ signal go_home_requested
 @onready var _crew_news: HBoxContainer = %CrewNews
 @onready var _crew_news_face: TextureRect = %CrewNewsFace
 @onready var _crew_news_label: Label = %CrewNewsLabel
+@onready var _crown_news: HBoxContainer = %CrownNews
+@onready var _crown_row: CrownRow = %CrownRow
+@onready var _crown_label: Label = %CrownLabel
+@onready var _fireworks: Fireworks = %Fireworks
 @onready var _treasure: GoldCounter = %Treasure
 @onready var _go_home_key: Label = %GoHomeKey
 @onready var _came_home_sound: AudioStreamPlayer = $CameHomeSound
 @onready var _shipwrecked_sound: AudioStreamPlayer = $ShipwreckedSound
+@onready var _victory_sound: AudioStreamPlayer = $VictorySound
+
+var _is_victory: bool = false
 
 
 func _ready() -> void:
@@ -39,7 +46,12 @@ func _ready() -> void:
 ## Fades in with the run's results. `gold_lost` is the part of `gold` that went down with the
 ## ship. `treasure` is all the player's gold, with what is left of this run's already in it.
 func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, gold: int, gold_lost: int, treasure: int) -> void:
-	if came_home:
+	if came_home and _is_victory:
+		_title.text = "Victory!"
+		_subtitle.text = "The Crab Admiral is beaten, and the crown is yours."
+		_fireworks.start()
+		_victory_sound.play()
+	elif came_home:
 		_title.text = "Home safe!"
 		_subtitle.text = "Old Barnacle is back at the pier... and fell fast asleep."
 		_came_home_sound.play()
@@ -71,6 +83,15 @@ func show_crew_news(member: CrewMember, came_home: bool) -> void:
 	_crew_news_face.texture = member.portrait
 	_crew_news_label.text = ("%s joins your crew!" if came_home else "%s swam to another island.") % member.name
 	_crew_news.show()
+
+
+## The Crab Admiral was beaten on this run: the end that the whole chart leads to. `crowns` counts every victory so far.
+## Call it before open().
+func show_victory(crowns: int) -> void:
+	_is_victory = true
+	_crown_row.crowns = crowns
+	_crown_label.text = "Your first crown!" if crowns == 1 else "%d crowns won" % crowns
+	_crown_news.show()
 
 
 func _unhandled_input(event: InputEvent) -> void:

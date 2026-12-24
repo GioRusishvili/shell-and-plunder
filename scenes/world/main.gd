@@ -44,6 +44,12 @@ extends Node2D
 ## The open water it needs around that spot.
 @export_range(0.0, 1000.0, 10.0, "suffix:px") var flagship_clearance: float = 200.0
 
+## Whoever beats the admiral meets a tougher one next time: for every crown, the flagship gets this much more health and
+## damage, as a share of the normal ones. The admiral knows its own numbers.
+@export_range(0.0, 1.0, 0.01) var flagship_added_per_crown: float = 0.03
+## After this many crowns, it doesn't get any harder.
+@export_range(0, 20, 1) var hardest_rematch: int = 3
+
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
 ## Barnacle sinks or the run is given up.
@@ -86,6 +92,8 @@ var time_afloat: float = 0.0
 
 var _game_over: bool = false
 var _came_home: bool = false
+# Whether the Crab Admiral was beaten on this run.
+var _has_won: bool = false
 # The castaway who was picked up on this run, or null.
 var _passenger: CrewMember
 # How much of this run's gold is already in the treasure.
@@ -102,6 +110,7 @@ var _gold_banked: int = 0
 @onready var _hud: HUD = $HUD
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _game_over_screen: GameOverScreen = $GameOverScreen
+@onready var _victory_sound: AudioStreamPlayer = $VictorySound
 
 
 func _ready() -> void:
@@ -128,7 +137,7 @@ func _ready() -> void:
 			barrel.destroyed.connect(_on_target_destroyed)
 	var fame: int = GameState.get_total_upgrade_levels()
 	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave))
-	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame
+	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame + flagship_added_per_crown * _get_rematch()
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)
 	_waves.crab_sunk.connect(_on_crab_sunk)
@@ -175,6 +184,16 @@ func _post_guards() -> void:
 		_waves.post_guards(island.position, island.get_reach() + guards_from_shore, count)
 
 
+# How much tougher than the first time the admiral is.
+func _get_rematch() -> int:
+	return mini(GameState.crowns, hardest_rematch)
+
+
+# "The Crab Admiral", and from the second time on "The Crab Admiral No. 2".
+func _number(title: String) -> String:
+	return title if GameState.crowns == 0 else "%s No. %d" % [title, GameState.crowns + 1]
+
+
 # The flagship guards the Crab Admiral's island.
 func _post_flagship() -> void:
 	var island: Island = _archipelago.get_admirals_island()
@@ -190,6 +209,7 @@ func _post_flagship() -> void:
 	flagship.sunk.connect(_on_flagship_beaten)
 	flagship.ran_aground.connect(_on_flagship_ran_aground)
 	var hideout: AdmiralsIsland = island.landmark as AdmiralsIsland
+	hideout.rematch = _get_rematch()
 	hideout.duel_began.connect(_on_duel_began)
 	hideout.duel_won.connect(_on_duel_won)
 
@@ -276,7 +296,7 @@ func _on_crab_sunk() -> void:
 func _on_boss_fight_began(flagship: Flagship) -> void:
 	_waves.is_on_hold = true
 	_flock.call_off()
-	_hud.show_boss("The Royal Pincer", flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
+	_hud.show_boss(_number("The Royal Pincer"), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
 	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
 
 
@@ -315,11 +335,17 @@ func _on_flagship_ran_aground() -> void:
 
 
 func _on_duel_began(admiral: CrabAdmiral) -> void:
-	_hud.show_boss("The Crab Admiral", admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
+	_hud.show_boss(_number("The Crab Admiral"), admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
 	_hud.announce("The Crab Admiral!", "That shell is hard. Strike when the admiral is dizzy")
 
 
+# The crown is won for good, whatever happens on the way home. Without their admiral, the crabs send no more waves.
 func _on_duel_won() -> void:
+	_has_won = true
+	GameState.win_crown()
+	_waves.give_up()
+	_victory_sound.play()
+	_hud.show_chart(GameState.chart_pieces)
 	_hud.hide_boss()
 	_camera.add_trauma(fort_destroyed_shake)
 
@@ -399,6 +425,8 @@ func _on_raid_ended(was_knocked_out: bool) -> void:
 	_hud.hide_boss()  # in case it was the admiral
 	_barnacle.cast_off()
 	_barnacle.set_captain_aboard(true)
+	if _has_won:
+		_barnacle.crown_captain()
 	if not was_knocked_out:
 		_barnacle.cheer()
 	_camera.follow(_barnacle, false)
@@ -417,6 +445,8 @@ func _end_run(delay: float) -> void:
 func _show_game_over() -> void:
 	if _passenger != null:
 		_game_over_screen.show_crew_news(_passenger, _came_home)
+	if _has_won:
+		_game_over_screen.show_victory(GameState.crowns)
 	_game_over_screen.open(_came_home, _waves.get_wave_reached(), ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
 
 

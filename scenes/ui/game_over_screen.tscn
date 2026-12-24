@@ -3,8 +3,11 @@
 [ext_resource type="Script" uid="uid://3loc15tmsuhr" path="res://scenes/ui/game_over_screen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://binp62euucme1" path="res://scenes/ui/gold_counter.tscn" id="3_gold"]
+[ext_resource type="Script" uid="uid://7cp5cmxojcj2" path="res://scenes/ui/fireworks.gd" id="4_fireworks"]
+[ext_resource type="Script" uid="uid://lqd2bvds6oxm" path="res://scenes/ui/crown_row.gd" id="5_crowns"]
 [ext_resource type="AudioStream" uid="uid://c8b358jr2bcd0" path="res://assets/audio/came_home.wav" id="s_came_home"]
 [ext_resource type="AudioStream" uid="uid://c3xqldqlhyw7g" path="res://assets/audio/shipwrecked.wav" id="s_shipwrecked"]
+[ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="s_victory"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 layer = 10
@@ -27,6 +30,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.11372549, 0.16862746, 0.21176471, 0.55)
+
+[node name="Fireworks" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_fireworks")
 
 [node name="Panel" type="PanelContainer" parent="Screen"]
 layout_mode = 1
@@ -131,6 +145,24 @@ theme_override_font_sizes/font_size = 24
 text = "-0"
 horizontal_alignment = 2
 
+[node name="CrownNews" type="HBoxContainer" parent="Screen/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CrownRow" type="Control" parent="Screen/Panel/Content/CrownNews"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_crowns")
+
+[node name="CrownLabel" type="Label" parent="Screen/Panel/Content/CrownNews"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Your first crown!"
+
 [node name="CrewNews" type="HBoxContainer" parent="Screen/Panel/Content"]
 unique_name_in_owner = true
 visible = false
@@ -198,4 +230,9 @@ bus = &"Effects"
 [node name="ShipwreckedSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("s_shipwrecked")
 volume_db = -6.0
+bus = &"Effects"
+
+[node name="VictorySound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_victory")
+volume_db = -3.0
 bus = &"Effects"

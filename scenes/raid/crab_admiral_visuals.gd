@@ -61,7 +61,8 @@ func _draw_hat() -> void:
 	draw_colored_polygon(hat, Palette.NAVY_DARK)
 	hat.append(hat[0])
 	draw_polyline(hat, Palette.GOLD, 2.0, true)
-	CrownArt.draw_crown(self, Vector2(-1.5, 0.0), 6.0)
+	if not is_out:  # it flies away: see FlyingCrown
+		CrownArt.draw_crown(self, Vector2(-1.5, 0.0), 6.0)
 
 
 func _draw_steam(up: float) -> void:

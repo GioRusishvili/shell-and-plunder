@@ -28,6 +28,8 @@ var is_safe: bool = false
 var is_tucked: bool = false
 ## Whether Snap is knocked out, and hides in the shell. Set by the captain.
 var is_out: bool = false
+## Whether the Crab Admiral's crown sits on the hat. Set by the captain.
+var has_crown: bool = false
 
 var _time: float = 0.0
 var _wobble: float = 0.0  # 1 when something has just bounced off the shell, then fading
@@ -131,6 +133,8 @@ func _draw_hat(middle: Vector2) -> void:
 	draw_polyline(hat, Palette.GOLD, 1.6, true)
 	draw_circle(middle, 5.0, Palette.IRON, true, -1.0, true)
 	draw_line(middle + Vector2(-2.0, 4.0), middle + Vector2(-13.0, 9.0), Palette.PIRATE_RED, 3.0, true)
+	if has_crown:
+		CrownArt.draw_crown(self, middle, 7.5)
 
 
 func _draw_disc(center: Vector2, radius: float, fill: Color) -> void:

@@ -130,6 +130,11 @@ func get_max_hearts() -> int:
 	return _health.max_health
 
 
+## The Crab Admiral's crown goes on top of the hat.
+func wear_crown() -> void:
+	_visuals.has_crown = true
+
+
 ## The shell-tuck, for a display of when it is ready.
 func get_shell_tuck() -> ShellTuck:
 	return _shell_tuck

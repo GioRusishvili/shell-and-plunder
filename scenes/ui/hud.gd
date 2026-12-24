@@ -227,6 +227,9 @@ func _find_gulls() -> PackedVector2Array:
 
 # "Wave 3" during a fight, "Next wave in 4" during a break (rounded up, so it never says 0).
 func _show_wave_status() -> void:
+	if waves.has_given_up:
+		_wave_label.text = "The crab navy has given up"
+		return
 	if waves.is_on_hold:
 		_wave_label.text = "The next wave waits"
 		return

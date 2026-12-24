@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dnctd1p64ha7" path="res://scenes/raid/rope.gd" id="6_rope"]
 [ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="7_effect"]
 [ext_resource type="AudioStream" uid="uid://c2mv4hf8gl5xn" path="res://assets/audio/aboard.wav" id="8_aboard"]
+[ext_resource type="Script" uid="uid://s0s5e6e5el7" path="res://scenes/raid/flying_crown.gd" id="9_crown"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_throne"]
 size = Vector2(76, 62)
@@ -52,6 +53,10 @@ shape = SubResource("RectangleShape2D_throne")
 [node name="Rope" type="Node2D" parent="."]
 z_index = 1
 script = ExtResource("6_rope")
+
+[node name="Crown" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("9_crown")
 
 [node name="PlankSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("8_aboard")

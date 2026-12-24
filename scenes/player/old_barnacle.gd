@@ -302,6 +302,11 @@ func set_captain_aboard(is_aboard: bool) -> void:
 	_visuals.is_captain_aboard = is_aboard
 
 
+## Captain Snap wears the Crab Admiral's crown from now on.
+func crown_captain() -> void:
+	_visuals.has_crown = true
+
+
 ## Where Captain Snap stands on deck, in the world.
 func get_captain_spot() -> Vector2:
 	return to_global(OldBarnacleVisuals.CAPTAIN_SPOT)
