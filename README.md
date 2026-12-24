@@ -15,10 +15,10 @@ Built with **Godot 4.7** and GDScript.
 
 ## Status
 
-**Current version: 0.7.0**, a roguelite loop in an archipelago that is new every run. Sail with
+**Current version: 0.8.0**, a roguelite loop in an archipelago that is new every run. Sail with
 momentum and a shifting wind, fight waves of crab navy ships, plunder islands, storm crab forts,
 go ashore as Captain Snap to raid crab camps with a cutlass, and decide when to turn for home. Hide in your shell or dive when a volley comes, and watch out for the
-seagulls that join the later waves. Follow a torn sea chart to the Crab Admiral, beat the flagship and win the duel for the crown. Rescue stranded turtles, and they join your crew with abilities of
+seagulls that join the later waves. Every beaten wave brings a find that changes how your ship fights until the voyage ends, frog pirates are after your gold, and their captain has a find to lose. Follow a torn sea chart to the Crab Admiral, beat the flagship and win the duel for the crown. Rescue stranded turtles, and they join your crew with abilities of
 their own. Gold buys permanent upgrades at the home cove that carry you further next time. See the
 [devlog](docs/devlog.md) for how each step was built.
 
@@ -198,6 +198,8 @@ godot -e --path .     # open the editor
   coconut throwers, a cutlass, and a shell to hide in
 - **v0.7 (done):** harder opponents with new attacks, and the Crab Admiral: a sea chart that leads to the
   hideout, a flagship with tricks of its own, a duel ashore, a crown to keep, and upgrades for Captain Snap
+- **v0.8 (done):** finds that make every voyage different (stronger cannons, special shots, and tricks that work together),
+  frog pirates that steal gold, and Captain Longleap, a rival who fights with a find of their own
 
 ## Project layout
 

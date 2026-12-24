@@ -3227,3 +3227,53 @@ look at in step 53.
 - Why the captain needs no code of its own to shoot burning cannonballs.
 - Why the prize can turn into an ordinary choice of three cards.
 - What would go wrong if the waves didn't wait during the duel.
+
+## Step 53: balance and version 0.8.0 (2026-12-25)
+
+### What was built
+
+- **Hardly anything, on purpose.** The measurements showed that no number had to change. The cards of the polished shell and the whale lungs now each name their best partner.
+- **Version 0.8.0**: in the project settings and the README.
+
+### Measured
+
+Bots with all upgrades, a crown and two crew members that hide, dive and dodge. Ten to twelve voyages per row. All of them also take a card after every wave.
+
+| Aboard from the start | Sinks in wave | Ships sunk |
+|---|---|---|
+| Nothing: the normal game | 8.2 | 14.5 |
+| Nothing, but always the strongest card instead of any | 8.4 | 17.3 |
+| Three random finds | 10.0 | 31.4 |
+| Big splash, ambush, whale lungs twice | 9.7 | 29.6 |
+| Powder keg, fire shot, mirror shell | 9.9 | 31.6 |
+| Powder keg, big splash, grapeshot | 10.5 | 37.0 |
+| Four random finds | 9.9 | 30.0 |
+| Mirror shell, ambush, polished shell twice | 10.1 | 33.3 |
+| The same, hiding at every chance | 9.1 | 24.0 |
+
+- **The combinations aren't too strong.** They only looked like it, because those ships started with three or four finds for free. Three random ones do about as well.
+- **Every find alone** (six voyages each) reached between wave 8.2 and 10.0, except for the polished shell: 7.7, and 8.2 when measured again with twelve voyages.
+- **A stronger polished shell** (3.5 instead of 2.5 seconds less rest) barely helped alone (8.4). It lifted the last combination from 10.1 to 10.9, higher than anything else. So the shell stays as it is: it
+  is a find that needs partners.
+- **Whale lungs** can't be judged this way. The bots always dive for the same short time and never run out of air.
+- **Without upgrades**, bots now reach wave 4.7 (4.2 to 4.5 in earlier steps). The first waves stay as they were.
+
+### Concepts
+
+- **Compare with the right thing.** "Three finds reach wave 10" says nothing until you know what three *other* finds reach.
+- **Balancing random things** means looking at the average and at the extremes: what does an ordinary voyage look like, and what does the luckiest one?
+- **Look for the hole.** Whoever could hide all the time would make every other choice pointless. So a bot tried exactly that, and did worse.
+- **Weak alone isn't the same as weak.** A find that only shines with others makes choosing interesting, as long as the player can see it. That is what the small print is for.
+- **Not changing anything is a result, too.** Numbers that were measured and left alone are worth more than numbers changed on a feeling.
+- **Know what a measurement can't tell.** Bots don't have fun. Whether a card is exciting is for people to say.
+
+### Key files
+
+- `data/finds/polished_shell.tres`, `data/finds/whale_lungs.tres`: `note`
+- `project.godot`: `config/version`
+
+### Before moving on, make sure you understand
+
+- Why ships with three random finds had to be measured at all.
+- Why making the weakest find stronger would have been the wrong answer.
+- Which question about your own game you would let a bot answer, and which one never.
