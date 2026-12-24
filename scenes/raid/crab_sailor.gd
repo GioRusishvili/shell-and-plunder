@@ -9,6 +9,12 @@ extends CrabOnFoot
 @export_group("Fighting")
 ## It starts to swing this close to its target.
 @export_range(0.0, 500.0, 1.0, "suffix:px") var fight_distance: float = 72.0
+## No two blows are alike: the wind-up takes this long at least...
+@export_range(0.1, 5.0, 0.05, "suffix:s") var shortest_wind_up: float = 0.42
+## ...and at most this long.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var longest_wind_up: float = 0.68
+## For this share of the wind-up it still turns with its target. Whoever steps aside too early is hit all the same.
+@export_range(0.0, 1.0, 0.05) var follow_share: float = 0.5
 ## How fast it jumps forward with the blow.
 @export_range(0.0, 2000.0, 10.0, "suffix:px/s") var lunge_speed: float = 240.0
 ## How long it staggers when its blow glances off a shell.
@@ -34,6 +40,7 @@ func _chase(delta: float) -> void:
 	_face(way.angle(), delta)
 	if absf(angle_difference(rotation, way.angle())) < 0.35:
 		_enter(Phase.FIGHTING)
+		_cutlass.wind_up_time = randf_range(shortest_wind_up, longest_wind_up)
 		_cutlass.swing()
 		_swing_sound.play_varied(0.75)
 
@@ -43,6 +50,8 @@ func _fight(delta: float) -> void:
 		velocity = Vector2.from_angle(rotation) * lunge_speed
 	else:
 		_stand(delta)
+		if _cutlass.phase == Cutlass.Phase.WIND_UP and _cutlass.get_wind_up() < follow_share and _has_target():
+			_face(_get_way_to_target().angle(), delta)
 	if _cutlass.phase == Cutlass.Phase.READY:
 		_enter(Phase.CHASING)
 

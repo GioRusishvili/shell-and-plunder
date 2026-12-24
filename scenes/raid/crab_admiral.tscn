@@ -27,7 +27,7 @@ radius = 74.0
 
 [node name="CrabAdmiral" instance=ExtResource("1_crab")]
 script = ExtResource("2_admiral")
-run_speed = 135.0
+run_speed = 145.0
 sight = 3000.0
 lose_sight = 5000.0
 alert_time = 0.9
@@ -47,7 +47,7 @@ shape = SubResource("CircleShape2D_body")
 shape = SubResource("CircleShape2D_hurt")
 
 [node name="Health" parent="." index="3"]
-max_health = 12
+max_health = 15
 
 [node name="CourseFinder" parent="." index="7"]
 shape = SubResource("CircleShape2D_course")

@@ -17,7 +17,7 @@ extends CrabOnFoot
 @export_range(1.0, 2000.0, 5.0, "suffix:px/s") var throw_speed: float = 270.0
 @export_range(1, 100, 1) var damage: int = 1
 ## How much it allows for the way its target is walking: 0 aims at where it is, 1 at where it will be.
-@export_range(0.0, 1.0, 0.05) var foresight: float = 0.5
+@export_range(0.0, 1.0, 0.05) var foresight: float = 0.8
 
 ## The coconut leaves the claws this far in front of the crab.
 const REACH: float = 22.0

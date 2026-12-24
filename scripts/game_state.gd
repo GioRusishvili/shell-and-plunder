@@ -49,6 +49,14 @@ func get_upgrade_level(upgrade: Upgrade) -> int:
 	return _upgrade_levels.get(upgrade.id, 0)
 
 
+## How many levels the player owns of all upgrades together.
+func get_total_upgrade_levels() -> int:
+	var total: int = 0
+	for level: int in _upgrade_levels.values():
+		total += level
+	return total
+
+
 ## What the player's levels of an upgrade add together, e.g. 40 health.
 func get_upgrade_bonus(upgrade: Upgrade) -> float:
 	return upgrade.get_bonus(get_upgrade_level(upgrade))

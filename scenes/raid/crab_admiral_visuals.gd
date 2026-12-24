@@ -8,6 +8,10 @@ extends CrabSailorVisuals
 var lane_radius: float = 30.0
 ## Set by the admiral.
 var is_dizzy: bool = false
+## How far the blade reaches in a spin. Set by the admiral.
+var ring_radius: float = 84.0
+## 0: no spin. Up to 1: the warning before it. 1: spinning. Set by the admiral.
+var ring: float = 0.0
 var is_furious: bool = false
 
 var _lane_progress: float = 0.0
@@ -26,13 +30,21 @@ func _draw() -> void:
 		return
 	var up: float = -global_rotation
 	if is_dizzy:
-		_draw_stars(Vector2(0.0, -46.0).rotated(up))
+		StarArt.draw_stars(self, 46.0, 26.0, _time)
 	elif is_furious:
 		_draw_steam(up)
 
 
 func _draw_on_ground() -> void:
 	super()
+	if ring > 0.0:
+		draw_circle(Vector2.ZERO, ring_radius, Color(Palette.PIRATE_RED, 0.18), true, -1.0, true)
+		draw_circle(Vector2.ZERO, ring_radius * ring, Color(Palette.PIRATE_RED, 0.25), true, -1.0, true)
+		draw_circle(Vector2.ZERO, ring_radius, Color(Palette.PIRATE_RED, 0.9), false, 3.0, true)
+	if ring >= 1.0:
+		for i: int in 3:  # streaks that show how fast it goes round
+			var from: float = TAU * i / 3.0
+			draw_arc(Vector2.ZERO, ring_radius - 8.0 - 14.0 * i, from - 1.4, from, 14, Color(Palette.WHITE, 0.75), 4.0, true)
 	if _lane_length <= 0.0:
 		return
 	draw_rect(Rect2(0.0, -lane_radius, _lane_length, lane_radius * 2.0), Color(Palette.PIRATE_RED, 0.18))
@@ -50,20 +62,6 @@ func _draw_hat() -> void:
 	hat.append(hat[0])
 	draw_polyline(hat, Palette.GOLD, 2.0, true)
 	CrownArt.draw_crown(self, Vector2(-1.5, 0.0), 6.0)
-
-
-# Little stars going round over the head: now is the time.
-func _draw_stars(middle: Vector2) -> void:
-	const STARS: int = 4
-	for i: int in STARS:
-		var angle: float = _time * 5.0 + TAU * i / STARS
-		var at: Vector2 = middle + (Vector2(cos(angle) * 26.0, sin(angle) * 8.0)).rotated(-global_rotation)
-		var star: PackedVector2Array = PackedVector2Array()
-		for corner: int in 10:
-			star.append(at + Vector2.from_angle(TAU * corner / 10.0 + angle) * (8.0 if corner % 2 == 0 else 3.5))
-		draw_colored_polygon(star, Palette.GOLD)
-		star.append(star[0])
-		draw_polyline(star, Palette.WOOD_DARK, 1.5, true)
 
 
 func _draw_steam(up: float) -> void:

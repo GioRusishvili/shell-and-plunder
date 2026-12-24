@@ -12,6 +12,7 @@ radius = 42.0
 
 [node name="CrabSailor" instance=ExtResource("1_crab")]
 script = ExtResource("2_sailor")
+run_speed = 135.0
 
 [node name="Visuals" parent="."]
 script = ExtResource("3_visuals")

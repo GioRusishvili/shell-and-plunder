@@ -196,6 +196,12 @@ func _get_way_to_target() -> Vector2:
 	return target.global_position - global_position if _has_target() else Vector2.ZERO
 
 
+# The way to where the target will be in a moment, if it walks on like this.
+func _get_way_ahead(seconds: float) -> Vector2:
+	var walker: CharacterBody2D = target as CharacterBody2D if _has_target() else null
+	return _get_way_to_target() + (walker.velocity * seconds if walker != null else Vector2.ZERO)
+
+
 func _face(angle: float, delta: float) -> void:
 	rotation = lerp_angle(rotation, angle, 1.0 - exp(-turn_speed * delta))
 
