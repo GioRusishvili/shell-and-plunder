@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://basblc85a7grc"]
+
+[ext_resource type="Script" uid="uid://bmcv2hj68hfdm" path="res://scenes/ui/find_row.gd" id="1_row"]
+
+[node name="FindRow" type="HBoxContainer"]
+theme_override_constants/separation = 10
+script = ExtResource("1_row")
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -2
+
+[node name="TitleLabel" type="Label" parent="Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="DescriptionLabel" type="Label" parent="Words"]
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 0.75)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2

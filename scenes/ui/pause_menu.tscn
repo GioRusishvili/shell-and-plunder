@@ -3,11 +3,13 @@
 [ext_resource type="Script" uid="uid://v0ck26v67omj" path="res://scenes/ui/pause_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://cfnclq1fh03t5" path="res://scenes/ui/sound_toggle.tscn" id="3_toggle"]
+[ext_resource type="PackedScene" uid="uid://basblc85a7grc" path="res://scenes/ui/find_row.tscn" id="50_row"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 10
 script = ExtResource("1_script")
+find_row_scene = ExtResource("50_row")
 
 [node name="Screen" type="Control" parent="."]
 layout_mode = 3
@@ -52,12 +54,28 @@ layout_mode = 2
 text = "Old Barnacle is having a little nap."
 horizontal_alignment = 1
 
-[node name="Controls" type="GridContainer" parent="Screen/Panel/Content"]
+[node name="Columns" type="HBoxContainer" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 44
+
+[node name="Controls" type="GridContainer" parent="Screen/Panel/Content/Columns"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 10
 columns = 2
+
+[node name="Finds" type="VBoxContainer" parent="Screen/Panel/Content/Columns"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Heading" type="Label" parent="Screen/Panel/Content/Columns/Finds"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
+theme_override_font_sizes/font_size = 22
+text = "Found on this voyage"
 
 [node name="SoundToggle" parent="Screen/Panel/Content" instance=ExtResource("3_toggle")]
 layout_mode = 2

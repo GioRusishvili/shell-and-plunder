@@ -25,6 +25,15 @@ func take(find: Find, ship: OldBarnacle) -> void:
 	find.apply(ship)
 
 
+## Every kind of find that was taken, each only once.
+func get_kinds() -> Array[Find]:
+	var kinds: Array[Find] = []
+	for find: Find in taken:
+		if not kinds.has(find):
+			kinds.append(find)
+	return kinds
+
+
 ## How often this find was taken already.
 func count_taken(find: Find) -> int:
 	return taken.count(find)

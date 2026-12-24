@@ -12,9 +12,13 @@ signal resume_requested
 ## The player pressed the go-home key: give up the run and return to the cove.
 signal go_home_requested
 
+## Shows one kind of find in the list.
+@export var find_row_scene: PackedScene
+
 # `%Name` finds a node marked "Access as Unique Name" anywhere in this scene, so the
 # path doesn't break when the layout around it changes.
 @onready var _controls: GridContainer = %Controls
+@onready var _finds: VBoxContainer = %Finds
 @onready var _resume_key: Label = %ResumeKey
 @onready var _go_home_key: Label = %GoHomeKey
 @onready var _go_home_text: Label = %GoHomeText
@@ -34,8 +38,9 @@ func _ready() -> void:
 	_go_home_key.text = InputHints.key_name(&"go_home")
 
 
-## `gold_at_risk` and `passenger` are what giving up the run now would cost. No passenger is null.
-func open(gold_at_risk: int, passenger: CrewMember) -> void:
+## `gold_at_risk` and `passenger` are what giving up the run now would cost. No passenger is null. `haul` is what was found.
+func open(gold_at_risk: int, passenger: CrewMember, haul: Haul) -> void:
+	_list_finds(haul)
 	var losses: PackedStringArray = PackedStringArray()
 	if gold_at_risk > 0:
 		losses.append("%d gold" % gold_at_risk)
@@ -58,6 +63,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"go_home"):
 		get_viewport().set_input_as_handled()
 		go_home_requested.emit()
+
+
+# One row for each kind of find: picture, name and what it does. With many of them, only the names fit.
+func _list_finds(haul: Haul) -> void:
+	const MOST_WITH_TEXT: int = 5
+	const HEADING: int = 1  # the first child, which always stays
+	while _finds.get_child_count() > HEADING:
+		var old_row: Node = _finds.get_child(HEADING)
+		_finds.remove_child(old_row)
+		old_row.queue_free()
+	var kinds: Array[Find] = haul.get_kinds()
+	_finds.visible = not kinds.is_empty()
+	for find: Find in kinds:
+		var row: FindRow = find_row_scene.instantiate() as FindRow
+		_finds.add_child(row)
+		row.show_find(find, haul.count_taken(find), kinds.size() <= MOST_WITH_TEXT)
 
 
 # Adds one row to the controls table: the keys on a keycap, then what they do.

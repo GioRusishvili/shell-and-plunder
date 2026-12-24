@@ -271,7 +271,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not _game_over:
 		get_viewport().set_input_as_handled()
 		get_tree().paused = true
-		_pause_menu.open(gold - _gold_banked, _passenger)
+		_pause_menu.open(gold - _gold_banked, _passenger, _haul)
 
 
 func _resume() -> void:
