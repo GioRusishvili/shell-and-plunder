@@ -93,6 +93,14 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 22
 text = "Bring Boomer home!"
 
+[node name="FindRow" type="HBoxContainer" parent="."]
+offset_left = 18.0
+offset_top = 206.0
+offset_right = 258.0
+offset_bottom = 240.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
 [node name="WaveLabel" type="Label" parent="."]
 anchors_preset = 5
 anchor_left = 0.5

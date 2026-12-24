@@ -61,6 +61,12 @@ extends Node2D
 ## After this many crowns, it doesn't get any harder.
 @export_range(0, 20, 1) var hardest_rematch: int = 3
 
+@export_group("Finds")
+## The player chooses one of this many.
+@export_range(1, 5, 1) var cards_to_choose_from: int = 3
+## Seconds between finding something and choosing, to see what happened first.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var find_delay: float = 1.4
+
 @export_group("Gold")
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
 ## Barnacle sinks or the run is given up.
@@ -105,6 +111,9 @@ var _game_over: bool = false
 var _came_home: bool = false
 # Whether the Crab Admiral was beaten on this run.
 var _has_won: bool = false
+# Finds the player has yet to choose, and the seconds until the next choice.
+var _finds_waiting: int = 0
+var _next_find_in: float = 0.0
 # The castaway who was picked up on this run, or null.
 var _passenger: CrewMember
 # How much of this run's gold is already in the treasure.
@@ -120,6 +129,8 @@ var _gold_banked: int = 0
 @onready var _flock: SeagullFlock = $SeagullFlock
 @onready var _hud: HUD = $HUD
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _haul: Haul = $Haul
+@onready var _find_screen: FindScreen = $FindScreen
 @onready var _game_over_screen: GameOverScreen = $GameOverScreen
 @onready var _victory_sound: AudioStreamPlayer = $VictorySound
 
@@ -164,6 +175,7 @@ func _ready() -> void:
 	_archipelago.raid_began.connect(_on_raid_began)
 	_archipelago.raid_ended.connect(_on_raid_ended)
 	_archipelago.chart_piece_found.connect(_on_chart_piece_found)
+	_find_screen.chosen.connect(_on_find_chosen)
 	_barnacle.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
 	_hud.show_ships_sunk(ships_sunk)
@@ -243,8 +255,13 @@ func _take_crew_aboard() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _game_over:
-		time_afloat += delta
+	if _game_over:
+		return
+	time_afloat += delta
+	if _finds_waiting > 0:
+		_next_find_in -= delta
+		if _next_find_in <= 0.0:
+			_offer_find()
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along
@@ -279,6 +296,7 @@ func _on_wave_started(number: int) -> void:
 
 
 func _on_wave_cleared(number: int) -> void:
+	_on_find_found()
 	var health_before: int = _barnacle.get_health()
 	_barnacle.repair(repair_per_wave)
 	_flock.call_off()
@@ -287,6 +305,30 @@ func _on_wave_cleared(number: int) -> void:
 	if not _barnacle.get_crew().is_empty():
 		var member: CrewMember = _barnacle.get_crew().pick_random().member
 		_hud.show_shout(member, member.cheer)
+
+
+# Two finds at almost the same time are chosen one after the other.
+func _on_find_found() -> void:
+	if _finds_waiting == 0:
+		_next_find_in = find_delay
+	_finds_waiting += 1
+
+
+func _offer_find() -> void:
+	_finds_waiting -= 1
+	_next_find_in = find_delay
+	var cards: Array[Find] = _haul.draw_cards(cards_to_choose_from)
+	if cards.is_empty():
+		return  # the ship has everything there is
+	get_tree().paused = true
+	_find_screen.open(cards, _haul)
+
+
+func _on_find_chosen(find: Find) -> void:
+	get_tree().paused = false
+	_haul.take(find, _barnacle)
+	_hud.add_find(find)
+	_barnacle.cheer()
 
 
 # The moment to strike back is short, so somebody points it out.

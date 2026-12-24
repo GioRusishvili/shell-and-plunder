@@ -34,6 +34,16 @@
 [ext_resource type="Resource" uid="uid://w4syc8n4tea1" path="res://data/upgrades/cutlass.tres" id="46_cutlass"]
 [ext_resource type="Resource" uid="uid://gd7qefs3kufp" path="res://data/upgrades/hearts.tres" id="46_hearts"]
 [ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="46_victory"]
+[ext_resource type="Resource" uid="uid://bchv6js3uneec" path="res://data/finds/black_powder.tres" id="48_black_powder"]
+[ext_resource type="Resource" uid="uid://qxuf0bw5xwi5" path="res://data/finds/clean_belly.tres" id="48_clean_belly"]
+[ext_resource type="Resource" uid="uid://b1cd5kymxg5m4" path="res://data/finds/extra_cannon.tres" id="48_extra_cannon"]
+[ext_resource type="Script" uid="uid://c8qimhklb73fg" path="res://scripts/find.gd" id="48_find"]
+[ext_resource type="Script" uid="uid://e1254y4slln1" path="res://scripts/components/haul.gd" id="48_haul"]
+[ext_resource type="Resource" uid="uid://cc4xs7u718qby" path="res://data/finds/long_barrels.tres" id="48_long_barrels"]
+[ext_resource type="Resource" uid="uid://d4kf1mekqawhd" path="res://data/finds/polished_shell.tres" id="48_polished_shell"]
+[ext_resource type="PackedScene" uid="uid://dlrtwlsch052u" path="res://scenes/ui/find_screen.tscn" id="48_screen"]
+[ext_resource type="Resource" uid="uid://dktpxgof7ij82" path="res://data/finds/spare_planks.tres" id="48_spare_planks"]
+[ext_resource type="Resource" uid="uid://cvnib41oe1tjl" path="res://data/finds/whale_lungs.tres" id="48_whale_lungs"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -123,6 +133,12 @@ enemies = NodePath("../Enemies")
 archipelago = NodePath("../Archipelago")
 
 [node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
+
+[node name="Haul" type="Node" parent="."]
+script = ExtResource("48_haul")
+pool = Array[ExtResource("48_find")]([ExtResource("48_extra_cannon"), ExtResource("48_black_powder"), ExtResource("48_long_barrels"), ExtResource("48_spare_planks"), ExtResource("48_clean_belly"), ExtResource("48_whale_lungs"), ExtResource("48_polished_shell")])
+
+[node name="FindScreen" parent="." instance=ExtResource("48_screen")]
 
 [node name="GameOverScreen" parent="." instance=ExtResource("10_game_over")]
 

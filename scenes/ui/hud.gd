@@ -54,6 +54,7 @@ var _crew_badges: Array[AbilityBadge] = []
 @onready var _boss_bar: BossBar = $BossBar
 @onready var _boss_sound: AudioStreamPlayer = $BossSound
 @onready var _chart_view: ChartView = $ChartView
+@onready var _find_row: HBoxContainer = $FindRow
 @onready var _crew_row: HBoxContainer = $CrewRow
 @onready var _crew_shout: CrewShout = $CrewShout
 @onready var _wave_started_sound: AudioStreamPlayer = $WaveStartedSound
@@ -100,6 +101,17 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 func show_chart(pieces: int) -> void:
 	_chart_view.pieces = pieces
 	_chart_view.visible = pieces > 0
+
+
+## Adds the picture of a find to the row of everything found on this voyage.
+func add_find(find: Find) -> void:
+	const ICON_SIZE: float = 34.0
+	var picture: TextureRect = TextureRect.new()
+	picture.texture = find.icon
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_find_row.add_child(picture)
 
 
 ## Lets somebody on deck say something.

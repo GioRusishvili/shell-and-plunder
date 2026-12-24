@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://dlrtwlsch052u"]
+
+[ext_resource type="Script" uid="uid://c1q8tu53ga8ch" path="res://scenes/ui/find_screen.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://cn5cw66gha3dr" path="res://scenes/ui/find_card.tscn" id="3_card"]
+[ext_resource type="AudioStream" uid="uid://mrwdrt71str6" path="res://assets/audio/buy.wav" id="s_choose"]
+[ext_resource type="AudioStream" uid="uid://dnearu554l7ig" path="res://assets/audio/unlock.wav" id="s_open"]
+[ext_resource type="AudioStream" uid="uid://babl6ffgjpnkr" path="res://assets/audio/tick.wav" id="s_tick"]
+
+[node name="FindScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_script")
+card_scene = ExtResource("3_card")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11372549, 0.16862746, 0.21176471, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Screen/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Look what we found!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Screen/Panel/Content"]
+layout_mode = 2
+text = "Choose one. It stays aboard until this voyage ends."
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Screen/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_open")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="TickSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_tick")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="ChooseSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_choose")
+volume_db = -4.0
+bus = &"Effects"
