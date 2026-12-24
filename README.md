@@ -46,7 +46,13 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - **Hide in the shell just before it hits**, and the seagull bumps into it and lands on the water ahead of you,
   dizzy. You have six seconds to shoot it for its gold.
 - Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an
-  island. From wave 5 on, the crabs also get tougher.
+  island. From wave 4 on, the crabs also get tougher and hit harder.
+- From wave 4 on, **rams** join in: dark red crabs with an iron horn and no cannons. A pale red lane follows you. When it turns
+  bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
+- From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get
+  close to the ketch
+- The more upgrades you own, the better the crab navy knows you: for every five levels, the waves start one wave later, and the
+  admiral's flagship gets stronger as well
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
   quick: they blink and then sink after about 30 seconds.
 - **Islands** hold something worth stopping for, once per run. Lower the sails beside one and lie
@@ -89,6 +95,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     reach until the admiral is out of breath
   - a **charge** along a red lane: step aside
   - **bombs** that fall on red circles: keep moving
+  - a **spin** that comes after you: run, because it lasts longer than you can stay in the shell
 
   At half health the admiral gets furious: two charges in a row, and more bombs. If you are knocked out, you can land again
   in the same run, but by then the admiral has recovered
@@ -158,7 +165,7 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
-- **v0.7 (in progress):** the Crab Admiral: a sea chart that leads to the hideout, a flagship with tricks of its own and a duel ashore (done), and a proper ending
+- **v0.7 (in progress):** harder opponents with new attacks (done), and the Crab Admiral: a sea chart that leads to the hideout, a flagship with tricks of its own and a duel ashore (done), and a proper ending
 
 ## Project layout
 

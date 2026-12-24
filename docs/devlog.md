@@ -2762,3 +2762,73 @@ The bots also found two mistakes:
 - The three parts of an attack pattern, and what happens to a fight if one is missing.
 - When `RaidSite` calls `_on_ashore()`, and whose version of it runs.
 - Why the admiral's shell is switched on and off in `_enter()` and not in every attack.
+
+---
+
+## Step 45: harder opponents (2026-12-24)
+
+The playtest said: too easy, and the opponents' attacks never land. So this step came before the victory, which moves to step 46.
+
+### What was built
+
+- **Fame.** For every five upgrade levels, the waves start one wave later. With all 20 levels, the first wave is wave 5. The flagship gets
+  2.5 % more health and damage per level.
+- **Tougher waves.** From wave 4 on, every wave adds 15 % health and 8 % damage (before: from wave 5 on, 10 % health and no damage).
+- **The ram** (from wave 4 on): no cannons, but a rush along a red lane.
+- **The bomb ketch** (from wave 5 on): keeps its distance and uses the `Mortar`.
+- **Ashore:** sailors are faster, turn with Snap during the first half of the wind-up, and no two wind-ups take equally long. The small camp has
+  three sailors instead of two.
+- **The admiral** has a fourth attack, the spin, aims ahead when charging, and has 15 health instead of 12.
+- **A mistake is gone:** when a cannonball made the flagship call for help, Godot reported errors. New ships can't join the physics
+  in the middle of a hit, so `call_deferred()` lets them wait until the end of the frame.
+
+### Concepts
+
+- **Find out why before you change anything.** My first guess was bad aim. Measuring said no: about 9 of 10 cannonballs hit a ship that doesn't dodge. The real reasons:
+  a crab was sunk after about one and a half shots, one hit took 3 % of the health, and waves 1 to 4 did almost no damage to a ship with all upgrades.
+- **Balance against the player you have.** The flagship was measured with upgrades at level 4. With level 5, a bot that ignored every attack won in 22 seconds
+  once, and in 46 the other time.
+- **Difficulty that grows with the player.** Making enemies stronger for every upgrade would make upgrades worthless. Skipping the easy waves doesn't:
+  wave 5 is the same wave 5 for everybody, and a better ship still does better in it.
+- **Different questions, not only bigger numbers.** The ram asks for patience (turn too early and it follows), the ketch for moving, the spin for running
+  away when you would like to hide.
+- **Two-part warnings.** The lane follows, then it locks. The pale and the bright lane show the difference, so the player can learn it.
+
+### Measured, not guessed
+
+One ram against one ship, 14 tries each. How often it hit:
+
+| Reaction | slow ship | all upgrades |
+|---|---|---|
+| sails straight on | 10 of 13 | 3 of 11 (it outruns the ram) |
+| turns at once | 10 of 12 | 9 of 11 |
+| turns once the lane is locked | 5 of 14 | 4 of 12 |
+| hides in the shell | not measured | 0 of 5 (with earlier numbers) |
+
+A bot at sea with all upgrades that dodges and hides, but has no crew and never dives: the first four waves used to do nothing to it, and it sank in wave 9 (one run).
+Now the very first wave costs it 6 to 105 of its 200 health, and it sinks in wave 6 or 7. A bot without upgrades reaches wave 4, as before.
+
+The flagship against all upgrades, at most 150 seconds: circling without dodging won 2 of 2 before and 0 of 3 now. Dodging and hiding wins 3 of 4.
+
+The duel, eight each:
+
+| How it plays | Before | Now |
+|---|---|---|
+| hammers the key | 0 | 0 |
+| hides from the blows, reacts after 0.25 s | 8 | 7, with 1.9 of 3 hearts left |
+| hides from the blows, reacts after 0.45 s | not measured | 5 |
+| hides from the blows, reacts after 0.7 s | 8 | 0 |
+
+### Key files
+
+- `scenes/enemies/ram_crab.gd`: `_aim()`, `_rush()`
+- `scenes/enemies/bomb_ketch.gd`
+- `scenes/world/wave_spawner.gd`: `_pick_ships()`, `_toughen()`
+- `scenes/raid/crab_admiral.gd`: `_spin()`
+- `scenes/world/main.gd`: the group "Fame"
+
+### Before moving on, make sure you understand
+
+- Why the waves start later instead of every crab getting stronger with every upgrade.
+- What `follow_share` does, and why turning at once is the wrong answer to a ram.
+- What `call_deferred()` waits for.
