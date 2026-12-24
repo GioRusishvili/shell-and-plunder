@@ -159,7 +159,7 @@ func send_escorts(count: int) -> void:
 	for i: int in count:
 		var crab: CrabShip = _make_crab(crab_scene)
 		crab.sunk.connect(crab_sunk.emit)
-		_let_in(crab)
+		_let_in.call_deferred(crab)  # it may be a cannonball that calls them, and nothing can join the physics mid-hit
 
 
 ## A break that is already running starts over.
