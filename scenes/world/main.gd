@@ -68,6 +68,8 @@ extends Node2D
 @export_range(0.0, 10.0, 0.1, "suffix:s") var find_delay: float = 1.4
 
 @export_group("Gold")
+## A frog pirate snatches this share of the gold at risk, never any that is in the treasure already.
+@export_range(0.0, 1.0, 0.05) var snatched_share: float = 0.25
 ## The share of a run's gold that is only yours once you bring it home. It is lost when Old
 ## Barnacle sinks or the run is given up.
 @export_range(0.0, 1.0, 0.05) var share_at_risk: float = 0.25
@@ -164,6 +166,7 @@ func _ready() -> void:
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)
 	_waves.crab_sunk.connect(_on_crab_sunk)
+	_waves.frog_came.connect(_on_frog_came)
 	_flock.gull_dazed.connect(_on_gull_dazed)
 	_flock.gull_defeated.connect(_barnacle.cheer)
 	_barnacle.gold_collected.connect(_on_gold_collected)
@@ -348,6 +351,28 @@ func _on_crab_sunk(at: Vector2) -> void:
 	_barnacle.cheer()
 
 
+func _on_frog_came(frog: FrogRaider) -> void:
+	frog.alongside.connect(_on_frog_alongside.bind(frog))
+	frog.got_away.connect(_on_frog_got_away)
+	_hud.announce("Frog pirate!", "It is after the gold. Sink it before it gets away")
+
+
+# The frog doesn't know how much gold there is, and the ship doesn't either.
+func _on_frog_alongside(frog: FrogRaider) -> void:
+	var loot: int = mini(ceili((gold - _gold_banked) * snatched_share), frog.get_room())
+	frog.snatch(loot, _barnacle.global_position)
+	if loot == 0:
+		return
+	gold -= loot
+	_hud.show_gold(gold)
+	_hud.announce("Snatched!", "%d gold. Sink the frog to get it back" % loot)
+
+
+func _on_frog_got_away(loot: int) -> void:
+	if loot > 0 and not _game_over:
+		_hud.announce("The frog got away", "It took %d gold along" % loot)
+
+
 # A boss deserves all the attention: the waves wait and the seagulls leave.
 func _on_boss_fight_began(flagship: Flagship) -> void:
 	_waves.is_on_hold = true
@@ -417,6 +442,7 @@ func _on_gold_collected(amount: int) -> void:
 # their own: whatever ends the run, the part at risk was never banked.
 func _bank_gold() -> void:
 	var safe_gold: int = gold if _came_home else ceili(gold * (1.0 - share_at_risk))
+	safe_gold = maxi(safe_gold, _gold_banked)  # a frog may have been in the hold, but what is safe stays safe
 	GameState.add_gold(safe_gold - _gold_banked)
 	_gold_banked = safe_gold
 

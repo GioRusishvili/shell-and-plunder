@@ -51,6 +51,7 @@
 [ext_resource type="Resource" uid="uid://dpwvituead2x2" path="res://data/finds/big_splash.tres" id="50_big_splash"]
 [ext_resource type="Resource" uid="uid://dlqjws1xt80d8" path="res://data/finds/mirror_shell.tres" id="50_mirror_shell"]
 [ext_resource type="Resource" uid="uid://3q12rklolw61" path="res://data/finds/powder_keg.tres" id="50_powder_keg"]
+[ext_resource type="PackedScene" uid="uid://v1jwefvnc2e" path="res://scenes/enemies/frog_raider.tscn" id="51_frog"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -120,6 +121,7 @@ script = ExtResource("11_waves")
 crab_scene = ExtResource("8_crab")
 ram_scene = ExtResource("45_ram")
 ketch_scene = ExtResource("45_ketch")
+frog_scene = ExtResource("51_frog")
 flagship_scene = ExtResource("42_flagship")
 target = NodePath("../OldBarnacle")
 wind = NodePath("../Wind")

@@ -27,6 +27,7 @@ var _ship_position: Vector2 = Vector2.ZERO
 var _ship_heading: float = -PI / 2.0
 var _crab_positions: PackedVector2Array = PackedVector2Array()
 var _gull_positions: PackedVector2Array = PackedVector2Array()
+var _frog_positions: PackedVector2Array = PackedVector2Array()
 
 
 ## Starts a new chart for a round map with its middle at (0, 0).
@@ -38,11 +39,12 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 
 
 ## Shows where everyone is now, in world coordinates.
-func show_ships(ship_position: Vector2, ship_heading: float, crab_positions: PackedVector2Array, gull_positions: PackedVector2Array) -> void:
+func show_ships(ship_position: Vector2, ship_heading: float, crab_positions: PackedVector2Array, gull_positions: PackedVector2Array, frog_positions: PackedVector2Array) -> void:
 	_ship_position = ship_position
 	_ship_heading = ship_heading
 	_crab_positions = crab_positions
 	_gull_positions = gull_positions
+	_frog_positions = frog_positions
 	queue_redraw()
 
 
@@ -70,6 +72,10 @@ func _draw() -> void:
 		var at: Vector2 = _to_chart_inside(crab_position)
 		draw_circle(at, 4.5, Palette.CRAB_DARK, true, -1.0, true)
 		draw_circle(at, 3.0, Palette.CRAB, true, -1.0, true)
+	for frog_position: Vector2 in _frog_positions:
+		var frog_at: Vector2 = _to_chart_inside(frog_position)
+		draw_circle(frog_at, 5.5, Palette.FROG_DARK, true, -1.0, true)
+		draw_circle(frog_at, 4.0, Palette.FROG, true, -1.0, true)
 	# These come after the crabs, or the guards would cover the marks.
 	for island: Island in _islands:
 		if _get_symbol(island) in KNOWN:

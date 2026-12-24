@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		_tuck_badge.show_progress(player.get_shell_tuck().get_progress())
 		var dive: Dive = player.get_dive()
 		_dive_badge.show_supply(dive.get_air(), dive.is_under() or dive.can_go_under())
-		_minimap.show_ships(player.global_position, player.rotation, _find_crabs(), _find_gulls())
+		_minimap.show_ships(player.global_position, player.rotation, _find_ships(false), _find_gulls(), _find_ships(true))
 		# The canvas transform is what the camera does: it turns a spot in the world into one on
 		# the screen.
 		var on_screen: Vector2 = player.get_canvas_transform() * player.global_position
@@ -219,12 +219,13 @@ func announce(title: String, detail: String) -> void:
 	_wave_banner.announce(title, detail)
 
 
-func _find_crabs() -> PackedVector2Array:
+# Where the frog pirates are, or everybody else of the enemy.
+func _find_ships(are_frogs: bool) -> PackedVector2Array:
 	var positions: PackedVector2Array = PackedVector2Array()
 	if is_instance_valid(enemies):
 		for child: Node in enemies.get_children():
 			var crab: CrabShip = child as CrabShip
-			if crab != null and crab.is_afloat():
+			if crab != null and crab.is_afloat() and (crab is FrogRaider) == are_frogs:
 				positions.append(crab.global_position)
 	return positions
 

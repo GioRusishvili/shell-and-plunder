@@ -18,6 +18,8 @@ signal wave_started(number: int)
 signal wave_cleared(number: int)
 ## Any crab was sunk, a guard too.
 signal crab_sunk(at: Vector2)
+## A frog pirate has smelled gold.
+signal frog_came(frog: FrogRaider)
 
 enum Phase { BREAK, FIGHT, STOPPED }
 
@@ -27,6 +29,8 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export var ram_scene: PackedScene
 ## A ship with a mortar that keeps its distance.
 @export var ketch_scene: PackedScene
+## A pirate who is after the gold.
+@export var frog_scene: PackedScene
 ## The boss, for post_flagship().
 @export var flagship_scene: PackedScene
 ## The ship the crabs hunt, and appear around.
@@ -55,6 +59,14 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export_range(1, 100, 1) var waves_per_ram: int = 3
 @export_range(1, 100, 1) var first_ketch_wave: int = 5
 @export_range(1, 100, 1) var waves_per_ketch: int = 3
+
+@export_group("Frog pirates")
+## From this wave on, a frog pirate comes for the gold of the first crab that sinks...
+@export_range(1, 100, 1) var first_frog_wave: int = 3
+## ...and one more every this many waves.
+@export_range(1, 100, 1) var waves_per_frog: int = 6
+## Seconds between a sinking crab and the frog.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var frog_delay: float = 1.0
 
 @export_group("Timing")
 ## Calm water before the first wave.
@@ -103,6 +115,8 @@ var _ships_to_spawn: Array[PackedScene] = []
 var _crabs_afloat: int = 0
 var _next_spawn_in: float = 0.0
 var _spawn_angle: float = 0.0
+var _frogs_to_come: int = 0
+var _next_frog_in: float = 0.0  # 0 while nothing has attracted one
 
 
 func _ready() -> void:
@@ -111,6 +125,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _next_frog_in > 0.0 and not is_on_hold:
+		_next_frog_in -= delta
+		if _next_frog_in <= 0.0:
+			_send_frog()
 	match phase:
 		Phase.BREAK:
 			if is_on_hold:
@@ -168,6 +186,11 @@ func get_ketch_count(number: int) -> int:
 	return _count_since(number, first_ketch_wave, waves_per_ketch)
 
 
+## How many frog pirates come during it. They belong to no wave: it can be over while they are still around.
+func get_frog_count(number: int) -> int:
+	return _count_since(number, first_frog_wave, waves_per_frog)
+
+
 ## Posts crabs at anchor in a ring around `middle`, evenly spread.
 func post_guards(middle: Vector2, ring_radius: float, count: int) -> void:
 	var first_angle: float = randf() * TAU
@@ -216,11 +239,15 @@ func restart_break() -> void:
 func give_up() -> void:
 	phase = Phase.STOPPED
 	has_given_up = true
+	_frogs_to_come = 0
+	_next_frog_in = 0.0
 
 
 ## Stops sending crabs. Those still afloat lose their target, lower their sails and idle.
 func stop() -> void:
 	phase = Phase.STOPPED
+	_frogs_to_come = 0
+	_next_frog_in = 0.0
 	for child: Node in enemy_parent.get_children():
 		var crab: CrabShip = child as CrabShip
 		if crab != null:
@@ -231,6 +258,7 @@ func _start_wave() -> void:
 	wave += 1
 	phase = Phase.FIGHT
 	_ships_to_spawn = _pick_ships(wave)
+	_frogs_to_come = get_frog_count(wave)
 	_next_spawn_in = 0.0
 	wave_started.emit(wave)
 
@@ -242,6 +270,16 @@ func _spawn_crab() -> void:
 	_toughen(crab)
 	crab.sunk.connect(_on_crab_sunk)
 	_let_in(crab)
+
+
+func _send_frog() -> void:
+	_next_frog_in = 0.0
+	_frogs_to_come -= 1
+	var frog: FrogRaider = _make_crab(frog_scene) as FrogRaider
+	_toughen(frog)
+	frog.sunk.connect(crab_sunk.emit)
+	_let_in(frog)
+	frog_came.emit(frog)
 
 
 # None before `first`, then one, and one more every `step` waves.
@@ -306,6 +344,8 @@ func _find_open_side() -> Vector2:
 func _on_crab_sunk(at: Vector2) -> void:
 	_crabs_afloat -= 1
 	crab_sunk.emit(at)
+	if _frogs_to_come > 0 and _next_frog_in <= 0.0:
+		_next_frog_in = maxf(frog_delay, 0.01)
 	# A last cannonball can still sink a crab after Old Barnacle has gone down.
 	if phase == Phase.FIGHT and _ships_to_spawn.is_empty() and _crabs_afloat == 0:
 		phase = Phase.BREAK
