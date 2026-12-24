@@ -75,6 +75,9 @@ enum Phase { BREAK, FIGHT, STOPPED }
 @export_range(0.0, 1.0, 0.01) var health_added_per_wave: float = 0.15
 ## Extra damage per wave, as a share of a normal crab's damage.
 @export_range(0.0, 1.0, 0.01) var damage_added_per_wave: float = 0.08
+## On top of that, for every wave that was beaten on this voyage: whoever comes that far has found something, too.
+@export_range(0.0, 1.0, 0.01) var health_added_per_wave_beaten: float = 0.08
+@export_range(0.0, 1.0, 0.01) var damage_added_per_wave_beaten: float = 0.05
 ## Reload time taken off per wave, as a share of a normal crab's reload time.
 @export_range(0.0, 1.0, 0.01) var reload_cut_per_wave: float = 0.05
 ## Reloads never get shorter than this share of a normal crab's.
@@ -262,8 +265,9 @@ func _pick_ships(number: int) -> Array[PackedScene]:
 # The later the wave, the tougher the crab.
 func _toughen(crab: CrabShip) -> void:
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
-	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
-	crab.damage_scale = 1.0 + damage_added_per_wave * tougher_waves
+	var beaten: int = maxi(wave - _first_wave, 0) if tougher_waves > 0 else 0
+	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves + health_added_per_wave_beaten * beaten
+	crab.damage_scale = 1.0 + damage_added_per_wave * tougher_waves + damage_added_per_wave_beaten * beaten
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
 
 
