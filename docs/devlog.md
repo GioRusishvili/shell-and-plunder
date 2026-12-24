@@ -3123,3 +3123,53 @@ only dive when a volley comes, so the last row says little about a player who di
 - Why the ship has a function `learn()` but doesn't know a single trick.
 - Where you would look if the powder keg should also throw gold farther.
 - Why the mirror shell gets better with black powder, although neither file mentions the other.
+
+## Step 51: frog pirates (2026-12-24)
+
+### What was built
+
+- **The frog pirate**: a quick purple frog with a red bandana and a chest on its back. It has no cannons and doesn't care about waves. It wants gold.
+- **It steals**: first the coins that float around. If there are none, it comes alongside and snatches a quarter of the gold at risk. The gold that is
+  already safe is never touched, and a closed shell or a dive protects the rest as well.
+- **It leaps** over cannonballs, and nothing hits it up there. Then it has to rest for 3.5 seconds.
+- **It flees** when its purse is full, after it has snatched, or after 28 seconds. The more it carries, the slower it is. Sunk, it drops everything.
+- One comes in every wave from wave 3 on, two from wave 9 on, always after the first crab of the wave has sunk. The minimap shows it in purple.
+
+### Measured
+
+Bots, average of the waves they sink in. They shoot at whatever is closest and never chase a frog on purpose.
+
+| | Without frogs | With frogs |
+|---|---|---|
+| All upgrades, a crown, two crew members (18 voyages each) | 8.3 | 8.1 |
+| No upgrades (6 and 12 voyages) | 4.5 | 4.2 |
+
+- The first version sent a second frog from wave 7 on. The bots sank in wave 7.8 on average, so the second one now waits until wave 9.
+- Of 36 frogs, 15 were sunk and 13 got away in the voyages with all upgrades. Without upgrades it was 5 and 10 of 21. The rest were still around when the ship sank.
+- Frogs have less health than planned (30 instead of 40), so that one clean broadside sinks an early one.
+- Six voyages gave 8.3 once and 7.8 another time for nearly the same game. That is why the numbers above come from 18.
+
+### Concepts
+
+- **An enemy with a goal of its own.** Everybody else wants to sink Old Barnacle. The frog would come if the ship weren't there at all, as long as there is gold. The player has to
+  decide: the crabs that shoot, or the thief that leaves?
+- **Reusing by overriding one function.** The frog is an inherited scene of the crab ship. Sailing, health, flames, chains and sinking are all there already. Only
+  `_give_orders()` is new: what does it want right now?
+- **Predicting a near miss.** The frog doesn't leap at every ball. It works out how close the ball will come at the nearest point of its path, and only leaps if that is too close.
+- **A strength needs a weakness you can see.** The leap alone would be unfair. The rest after it makes it a question of timing.
+- **Who knows what.** The frog doesn't know how much gold there is. It only reports `alongside`, and the main scene, which does the counting, answers with `snatch(amount)`.
+- **Landing safely.** In the air the frog isn't solid. If it comes down on a ship, it becomes solid only once there is room, because two solid bodies in one spot
+  jump apart.
+
+### Key files
+
+- `scenes/enemies/frog_raider.gd`: `_give_orders()`, `_look_for_gold()`, `_is_in_danger()`, `_leap()`, `_try_to_land()`
+- `scenes/enemies/frog_raider_visuals.gd`: the shadow stays on the water while the frog goes up
+- `scenes/world/wave_spawner.gd`: `get_frog_count()`, `_send_frog()`
+- `scenes/world/main.gd`: `_on_frog_alongside()`, `_bank_gold()`
+
+### Before moving on, make sure you understand
+
+- Why a wave can be over while a frog is still around.
+- Why the frog asks for gold with a signal instead of taking it out of `main.gd` itself.
+- What would happen if the frog could leap again right after landing.

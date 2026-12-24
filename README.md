@@ -63,6 +63,12 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
 - From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get
   close to the ketch
+- From wave 3 on, a **frog pirate** comes once the first crab of a wave has sunk, from wave 9 on two. It doesn't fight: it collects
+  the gold on the water. If there is none, it comes alongside and snatches some of what you carry, but never any that is safe at home.
+  Then it flees
+  - It **leaps over cannonballs**, and then has to rest: fire your second broadside when it lands
+  - From very close it can't leap in time, and chain shot keeps it on the water
+  - The more gold it carries, the slower it is. Sink it, and everything it took floats on the water again
 - The more upgrades you own, the better the crab navy knows you: for every four levels, the waves start one wave later, and the
   admiral's flagship gets stronger as well
 - Sunken crabs scatter **gold** on the water. Sail close and the coins jump aboard, but be
