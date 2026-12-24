@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://v1jwefvnc2e"]
+
+[ext_resource type="PackedScene" uid="uid://dl071p1rudpco" path="res://scenes/enemies/crab_ship.tscn" id="1_crab"]
+[ext_resource type="Script" uid="uid://ivkmxlhphc2y" path="res://scenes/enemies/frog_raider.gd" id="2_frog"]
+[ext_resource type="Script" uid="uid://dqat104ld40c8" path="res://scenes/enemies/frog_raider_visuals.gd" id="3_visuals"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="4_splash"]
+[ext_resource type="Script" uid="uid://b6er5bsgpagqy" path="res://scripts/components/pickup_magnet.gd" id="5_magnet"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+[ext_resource type="AudioStream" uid="uid://duwofgpns8jt4" path="res://assets/audio/croak.wav" id="7_croak"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 100.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_watch"]
+radius = 260.0
+
+[node name="FrogRaider" instance=ExtResource("1_crab")]
+script = ExtResource("2_frog")
+leap_splash_scene = ExtResource("4_splash")
+
+[node name="Visuals" parent="." index="0"]
+script = ExtResource("3_visuals")
+
+[node name="ShipMotor" parent="." index="2"]
+max_speed = 330.0
+acceleration = 260.0
+deceleration = 200.0
+max_turn_rate = 2.6179938
+turn_acceleration = 9.0
+
+[node name="Health" parent="." index="9"]
+max_health = 30
+
+[node name="LootDrop" parent="." index="10"]
+gold = 12
+
+[node name="PickupMagnet" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+script = ExtResource("5_magnet")
+reach = 100.0
+
+[node name="ReachShape" type="CollisionShape2D" parent="PickupMagnet"]
+shape = SubResource("CircleShape2D_reach")
+
+[node name="BallWatch" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="WatchShape" type="CollisionShape2D" parent="BallWatch"]
+shape = SubResource("CircleShape2D_watch")
+
+[node name="LeapSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_croak")
+volume_db = -3.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")

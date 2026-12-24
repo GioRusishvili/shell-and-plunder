@@ -24,6 +24,11 @@ const CRAB_DARK := Color("b8422a")
 const NAVY := Color("3d5fc4")
 const NAVY_DARK := Color("27397a")
 
+# The frog pirates
+const FROG := Color("a06be0")
+const FROG_LIGHT := Color("d9b8ff")
+const FROG_DARK := Color("5b3696")
+
 # The seagull air force
 const GULL := Color("f7fafc")
 const GULL_WING := Color("b9c9d8")

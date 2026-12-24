@@ -56,6 +56,7 @@ func _initialize() -> void:
 	_save("whistle", _make_whistle(), 0.5)
 	_save("ignite", _make_ignite(), 0.6)
 	_save("chain", _make_chain(), 0.6)
+	_save("croak", _make_croak(), 0.6)
 	quit()
 
 
@@ -76,6 +77,16 @@ func _make_chain() -> PackedFloat32Array:
 		_mix(sound, _bell(_random.randf_range(1500.0, 2600.0), 0.12, 38.0), at, _random.randf_range(0.5, 1.0))
 		_mix(sound, _noise(0.02, 6000.0, 3000.0, 120.0), at, 0.4)
 		at += lerpf(0.075, 0.03, i / 8.0)
+	return sound
+
+
+# "Ribbit": two rattling notes, the second one higher.
+func _make_croak() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.45)
+	for i: int in 9:
+		_mix(sound, _tone(330.0, 240.0, 0.03, 50.0), i * 0.016, 0.4 + 0.07 * i)
+	for i: int in 11:
+		_mix(sound, _tone(480.0 + 14.0 * i, 380.0, 0.03, 50.0), 0.2 + i * 0.014, 1.0 - 0.05 * i)
 	return sound
 
 
