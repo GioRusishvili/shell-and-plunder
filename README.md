@@ -50,6 +50,10 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - After every wave you may also choose one of three **finds**, such as an extra cannon on each side, long barrels or whale
   lungs for longer dives. Taking the treasure of a crab fort or of the big crab camp brings one as well. Finds make Old
   Barnacle better until the voyage ends, and most can be taken twice. Next time you start without any
+- Three of the finds are **special shots**. You can have one kind per voyage, and a second one of the same kind makes it stronger:
+  - **chain shot** hits harder and wraps ships in chains, so they sail and turn at half speed for a moment
+  - **grapeshot** is a cloud of small balls, deadly up close and weak from afar
+  - **fire shot** sets ships and crab forts on fire, and they go on burning
 - From wave 4 on, **rams** join in: dark red crabs with an iron horn and no cannons. A pale red lane follows you. When it turns
   bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
 - From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get

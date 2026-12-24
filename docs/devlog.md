@@ -3009,3 +3009,61 @@ are six voyages per row, and four for the last two numbers: enough to see a big 
 - Why the find doesn't know how often you took it, and who does.
 - Why the find screen has Process Mode Always and `main.gd` doesn't.
 - What would happen with `if` instead of a counter when a wave ends while you are at a fort.
+
+---
+
+## Step 49: special shots (2026-12-24)
+
+### What was built
+
+- **Three finds that change what the cannons fire:** chain shot (20 % more damage, and ships sail and turn at half speed for 3 seconds), grapeshot
+  (three small balls per cannon, strong up close) and fire shot (ships and forts burn for 4 seconds).
+- **One kind per voyage.** With one aboard, the other two don't turn up any more. A second one of the same kind makes it stronger.
+- **Chains and flames** can be seen on whoever was hit, and each has a sound of its own. A ram in chains charges slower, the flagship shrugs off half of
+  the chains, and nothing sticks to a shell.
+- **Also fixed:** about one map in 240 gave a warning about the paths in a crab camp.
+
+### Measured
+
+Bots with everything (all upgrades, a crown, Patch and Gale). Each started with the shot named here and took what came afterwards.
+
+| Shot | Voyages | Sinks in wave, on average | Ships sunk |
+|---|---|---|---|
+| Ordinary balls only | 14 | 8.4 | 13.1 |
+| Fire shot | 6 | 8.7 | 16.3 |
+| Grapeshot, fighting closer | 6 | 8.7 | 18.0 |
+| Chain shot, only slowing | 14 | 8.1 | 10.9 |
+| Chain shot, also 20 % harder | 8 | 8.9 | 17.9 |
+| Random finds, the normal game | 6 | 8.3 | 12.7 |
+
+The first chain shot was worse than none: a bot doesn't use the time that a slowed crab gives it. A person can, but a find that only helps experts
+is a trap for everybody else. So it hits harder as well.
+
+### Concepts
+
+- **One scene, many behaviours.** There is still one cannonball. What makes it special is a `Shot`, a file with numbers. Without one (`null`) it is an ordinary
+  ball. Three scenes would have meant three copies of flying, bouncing and splashing.
+- **Effects that last** need somebody who counts the seconds. The ball can't, because it is gone after the hit. So that is the job of `StatusEffects`, a component on the
+  target.
+- **Refresh instead of adding up.** Another hit starts the time anew, but two fires don't burn twice as hot. Otherwise nine small balls or a quick reload
+  would soon beat everything else.
+- **Fractions of whole numbers.** Health is a whole number, and a fire takes 2.6 per second. `_burn_owed` collects the fractions until there is a whole point to take.
+- **`find()` and -1.** `shots.find(ship.get_shot()) + 1` gives the next stronger shot. For a ship without one, `find()` says -1, and -1 + 1 is the first.
+- **Interpolating damage.** `lerpf(near, far, progress)` turns two numbers into everything in between.
+- **A wrong guess is no fix.** The path warning looked like triangles without any area. The test said the warning was still there. Only a list of the colliding edges showed the
+  real cause: a piece 112 pixels long and 0.2 wide.
+
+### Key files
+
+- `scripts/shot.gd`, `data/shots/`, `scripts/shot_find.gd`
+- `scripts/components/cannon_battery.gd`: `_shoot_cannon()`
+- `scenes/projectiles/cannonball.gd`: `_on_area_entered()`
+- `scenes/effects/status_effects.gd`
+- `scripts/components/haul.gd`: `_is_ruled_out()`
+- `scenes/landmarks/raid_site.gd`: `_weld()`, `_get_width()`
+
+### Before moving on, make sure you understand
+
+- Why the target keeps the time and not the cannonball.
+- What would happen with grapeshot if every ball's fire added up.
+- How you would add an ice shot, and whether it needs new code.
