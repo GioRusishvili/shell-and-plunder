@@ -1,47 +1,23 @@
 class_name CrabCamp
-extends Landmark
+extends RaidSite
 ## A camp of the crab navy with a treasure in it. A visit doesn't bring the treasure: it sends Captain
 ## Snap ashore to get it, on foot.
-##
-## It moves through these phases:
-## - IDLE: nobody is here.
-## - LANDING: Snap walks over the gangplank to the beach.
-## - ASHORE: the player walks around as Snap.
-## - KNOCKED_OUT: Snap has lost all hearts and lies there for a moment.
-## - LEAVING: Snap walks back to the ship, or is hauled back on a rope.
 ##
 ## Crab sailors and coconut throwers guard the chest, which stays in chains until all of them are beaten.
 ## Crates and barrels stand around, for Snap to smash. Whoever is knocked out doesn't get a second try: the
 ## camp's treasure is lost.
 ##
 ## Palisades and huts make every camp different. Its island decides which plan it is built after.
-##
-## The camp only runs the raid itself. What it means for the ship, the waves, the camera and the HUD is up
-## to the main scene, which listens to `raid_began` and `raid_ended`.
 
-## Captain Snap has left the ship.
-signal raid_began(snap: CaptainSnap)
-## Captain Snap is back aboard, on foot or on a rope.
-signal raid_ended(was_knocked_out: bool)
 ## There was a piece of the sea chart in the chest.
 signal chart_piece_found
 
-enum Phase { IDLE, LANDING, ASHORE, KNOCKED_OUT, LEAVING }
 ## FORT: a ring of palisades with two or three gates. HALF_WALL: one long palisade, open on the other side.
 ## SCREENS: a few short pieces to hide behind.
 enum Plan { FORT, HALF_WALL, SCREENS }
 
-@export var snap_scene: PackedScene
 ## How much gold is in the chest.
 @export_range(1, 10000, 1) var gold: int = 40
-
-@export_group("Shore")
-## How far up the beach the gangplank reaches.
-@export_range(0.0, 500.0, 1.0, "suffix:px") var plank_on_beach: float = 52.0
-## Snap goes back aboard this close to the end of the gangplank, when walking toward the ship.
-@export_range(1.0, 500.0, 1.0, "suffix:px") var plank_reach: float = 34.0
-## Whoever is on foot stops this far from the water.
-@export_range(0.0, 200.0, 1.0, "suffix:px") var dry_feet: float = 14.0
 
 @export_group("Guards")
 @export var sailor_scene: PackedScene
@@ -50,8 +26,6 @@ enum Plan { FORT, HALF_WALL, SCREENS }
 @export_range(0, 50, 1) var thrower_count: int = 1
 ## Their posts are at most this far from the chest.
 @export_range(0.0, 1000.0, 1.0, "suffix:px") var farthest_post: float = 300.0
-## Snap lies there for this long before the crew pulls.
-@export_range(0.0, 10.0, 0.1, "suffix:s") var knocked_out_time: float = 1.4
 
 @export_group("Buildings")
 @export var palisade_scene: PackedScene
@@ -66,8 +40,6 @@ enum Plan { FORT, HALF_WALL, SCREENS }
 @export_range(0, 20, 1) var hut_count: int = 2
 ## How much more room a hut needs on all sides than a crate does.
 @export_range(0.0, 200.0, 1.0, "suffix:px") var hut_extra_room: float = 20.0
-## The paths of the crabs keep this far away from everything that is built.
-@export_range(1.0, 100.0, 1.0, "suffix:px") var path_room: float = 22.0
 
 @export_group("Supplies")
 @export var crate_scene: PackedScene
@@ -80,36 +52,23 @@ enum Plan { FORT, HALF_WALL, SCREENS }
 @export_range(0.0, 500.0, 1.0, "suffix:px") var supply_spacing: float = 80.0
 @export_range(0.0, 500.0, 1.0, "suffix:px") var beach_room: float = 100.0
 
-## Tells whether crab ships are after Old Barnacle. Whoever makes the camp hands this over.
-var waves: WaveSpawner
 ## Whether a piece of the sea chart lies in the chest, besides the gold.
 var has_chart_piece: bool = false
 
-var phase: Phase = Phase.IDLE
 var plan: Plan = Plan.FORT
 
-var _snap: CaptainSnap
-var _shore: PackedVector2Array = PackedVector2Array()
-var _landing: Vector2 = Vector2.ZERO  # where the gangplank meets the beach
-var _has_left_plank: bool = false
 var _taken: Array[Vector3] = []  # what stands here already: x, y, and how much room it needs
-var _out_for: float = 0.0  # how long Snap has been lying there
 
 @onready var _chest: TreasureChest = $TreasureChest
 @onready var _chest_zone: Area2D = $TreasureChest/ChestZone
 @onready var _chest_box: RectangleShape2D = ($TreasureChest/Box/BoxShape as CollisionShape2D).shape as RectangleShape2D
-@onready var _shore_shape: CollisionPolygon2D = $Shoreline/ShorelineShape
-@onready var _gangplank: Gangplank = $Gangplank
-@onready var _paths: NavigationRegion2D = $Paths
-@onready var _buildings: Node2D = $Buildings
 @onready var _supplies: Node2D = $Supplies
 @onready var _crabs: Node2D = $Crabs
-@onready var _rope: Rope = $Rope
-@onready var _plank_sound: EffectSound = $PlankSound
 @onready var _unlock_sound: EffectSound = $UnlockSound
 
 
 func _ready() -> void:
+	super()
 	# The chest is a landmark of its own. Here nobody visits it from the sea: Snap has to walk up to it.
 	_chest.player = player
 	_chest.pickup_parent = pickup_parent
@@ -118,20 +77,11 @@ func _ready() -> void:
 	_chest_zone.body_entered.connect(_on_chest_reached)
 	for spot: Vector2 in CrabCampVisuals.TAKEN:
 		_take(spot, CrabCampVisuals.TAKEN_ROOM)
-	_gangplank.hide()
-	_rope.hide()
 
 
-# A fence along the water keeps everybody on foot on the island. The shape's Build Mode is Segments: only
-# the line itself is solid, not what it surrounds.
-func settle(shore: PackedVector2Array) -> void:
-	_shore = shore
-	var fence: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in shore:
-		fence.append(point - point.normalized() * dry_feet)
-	_shore_shape.polygon = fence
+func _furnish() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = hash(shore)  # the same island always gets the same camp
+	random.seed = hash(_shore)  # the same island always gets the same camp
 	plan = (random.randi() % Plan.size()) as Plan
 	_build_palisades(random)
 	_post_crabs(random)  # before the huts: a camp can do without a hut, but not without crabs
@@ -139,48 +89,27 @@ func settle(shore: PackedVector2Array) -> void:
 	_chest.is_locked = not _get_standing_crabs().is_empty()
 	_update_dock_hint()
 	_put_down_supplies(random)
-	_find_paths(fence)
 
 
-func _physics_process(delta: float) -> void:
-	if phase == Phase.IDLE:
-		return
-	# The ship can still glide on a little after dropping anchor.
-	_gangplank.lay(_landing, to_local(player.get_captain_spot()))
-	_rope.span(to_local(player.get_captain_spot()), to_local(_snap.global_position))
-	if phase == Phase.KNOCKED_OUT:
-		_out_for += delta
-		if _out_for >= knocked_out_time:
-			_rope.show()
-			_go_aboard()
-	elif phase == Phase.ASHORE:
-		var from_plank: float = to_local(_snap.global_position).distance_to(_landing)
-		if from_plank > plank_reach * 2.0:
-			_has_left_plank = true
-		elif _has_left_plank and from_plank < plank_reach and _is_snap_heading_aboard():
-			_go_aboard()
+# The chest isn't one of the Buildings.
+func _get_obstructions() -> Array[PackedVector2Array]:
+	var box: Rect2 = Rect2(-_chest_box.size * 0.5, _chest_box.size)
+	return [PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])]
 
 
-# Leaving the ship alone in the middle of a fight would be the end of it.
-func can_visit() -> bool:
-	return phase == Phase.IDLE and not is_used and waves.is_calm()
+func _on_ashore() -> void:
+	_send_crabs_after(_snap)
 
 
-func visit() -> void:
-	phase = Phase.LANDING
-	_has_left_plank = false
-	_landing = _find_landing()
-	_gangplank.lay(_landing, to_local(player.get_captain_spot()))
-	_gangplank.show()
-	_plank_sound.play_varied()
-	_snap = snap_scene.instantiate() as CaptainSnap
-	_snap.crossed.connect(_on_snap_crossed)
-	_snap.knocked_out.connect(_on_snap_knocked_out)
-	_snap.position = to_local(player.get_captain_spot())
-	add_child(_snap)
-	_snap.reset_physics_interpolation()
-	_snap.cross(player.get_captain_spot(), to_global(_landing), true)
-	raid_began.emit(_snap)
+func _on_fight_over() -> void:
+	_send_crabs_after(null)
+
+
+# Nobody gets a second try.
+func _on_lost() -> String:
+	var news: String = "Your crew hauls you back" if is_used else "Your crew hauls you back, but the treasure is lost"
+	is_used = true
+	return news
 
 
 func get_hint() -> String:
@@ -266,44 +195,6 @@ func _build_huts(random: RandomNumberGenerator) -> void:
 		_buildings.add_child(hut)
 
 
-# Works out where somebody on foot can walk: everywhere inside the fence, except where something is built. The
-# result is a mesh of flat pieces, on which a NavigationAgent2D finds its way. Crates aren't in it.
-func _find_paths(fence: PackedVector2Array) -> void:
-	var ground: NavigationPolygon = NavigationPolygon.new()
-	ground.agent_radius = path_room
-	ground.parsed_geometry_type = NavigationPolygon.PARSED_GEOMETRY_STATIC_COLLIDERS
-	var buildings: NavigationMeshSourceGeometryData2D = NavigationMeshSourceGeometryData2D.new()
-	NavigationServer2D.parse_source_geometry_data(ground, buildings, _buildings)
-	buildings.add_traversable_outline(fence)
-	var box: Rect2 = Rect2(-_chest_box.size * 0.5, _chest_box.size)
-	buildings.add_obstruction_outline(PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]))
-	NavigationServer2D.bake_from_source_geometry_data(ground, buildings)
-	_paths.navigation_polygon = _weld(ground)
-
-
-# Baking leaves some corners less than a pixel apart, and Godot can't tell such pieces from ones that overlap.
-# So every corner moves to a whole pixel, corners on the same pixel become one, and pieces that have shrunk to
-# a line disappear.
-func _weld(ground: NavigationPolygon) -> NavigationPolygon:
-	var corners: PackedVector2Array = PackedVector2Array()
-	var new_index: Dictionary[Vector2i, int] = {}
-	var welded: NavigationPolygon = NavigationPolygon.new()
-	var old_corners: PackedVector2Array = ground.vertices
-	for i: int in ground.get_polygon_count():
-		var piece: PackedInt32Array = PackedInt32Array()
-		for old_index: int in ground.get_polygon(i):
-			var pixel: Vector2i = Vector2i(old_corners[old_index].round())
-			if not new_index.has(pixel):
-				new_index[pixel] = corners.size()
-				corners.append(Vector2(pixel))
-			if not piece.has(new_index[pixel]):
-				piece.append(new_index[pixel])
-		if piece.size() >= 3:
-			welded.add_polygon(piece)
-	welded.vertices = corners
-	return welded
-
-
 func _post_crabs(random: RandomNumberGenerator) -> void:
 	for i: int in sailor_count + thrower_count:
 		var spot: Vector2 = _find_spot(random, farthest_post)
@@ -380,41 +271,6 @@ func _take(spot: Vector2, room: float) -> void:
 	_taken.append(Vector3(spot.x, spot.y, room))
 
 
-# Whoever only strolls along the beach walks past the gangplank. The dot product of two arrows of length 1
-# is 1 if they point the same way, 0 at a right angle, and 0.5 at 60 degrees.
-func _is_snap_heading_aboard() -> bool:
-	var to_ship: Vector2 = to_global(_landing).direction_to(player.get_captain_spot())
-	return _snap.walk_direction.dot(to_ship) > 0.5
-
-
-func _go_aboard() -> void:
-	phase = Phase.LEAVING
-	_send_crabs_after(null)
-	_plank_sound.play_varied()
-	_snap.cross(_snap.global_position, player.get_captain_spot(), false)
-
-
-func _on_snap_crossed() -> void:
-	if phase == Phase.LANDING:
-		phase = Phase.ASHORE
-		_send_crabs_after(_snap)
-		return
-	phase = Phase.IDLE
-	_gangplank.hide()
-	_rope.hide()
-	raid_ended.emit(_snap.is_out())
-	_snap.queue_free()
-	_snap = null
-
-
-func _on_snap_knocked_out() -> void:
-	phase = Phase.KNOCKED_OUT
-	_out_for = 0.0
-	_send_crabs_after(null)
-	announced.emit("Knocked out!", "Your crew hauls you back" if is_used else "Your crew hauls you back, but the treasure is lost")
-	is_used = true
-
-
 # The mask of the chest's zone lets nobody in but those on foot.
 func _on_chest_reached(body: Node2D) -> void:
 	if body == _snap:
@@ -453,15 +309,3 @@ func _open_chest() -> void:
 	_chest.open(_snap.global_position, true)
 	if has_chart_piece:
 		chart_piece_found.emit()
-
-
-# The spot on the beach nearest to the ship. An island's shore goes round its middle, so toward the middle
-# is always up the beach.
-func _find_landing() -> Vector2:
-	var ship_spot: Vector2 = to_local(player.global_position)
-	var nearest: Vector2 = _shore[0]
-	for i: int in _shore.size():
-		var spot: Vector2 = Geometry2D.get_closest_point_to_segment(ship_spot, _shore[i - 1], _shore[i])
-		if spot.distance_to(ship_spot) < nearest.distance_to(ship_spot):
-			nearest = spot
-	return nearest - nearest.normalized() * plank_on_beach
