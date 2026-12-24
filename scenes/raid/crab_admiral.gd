@@ -80,9 +80,9 @@ enum Attack { SWEEP, CHARGE, BOMBS, SPIN }
 
 @export_group("Rematch")
 ## Every time it is beaten, the admiral comes back with this much more health...
-@export_range(0, 100, 1) var health_per_rematch: int = 9
+@export_range(0, 100, 1) var health_per_rematch: int = 6
 ## ...and gets furious earlier, by this share of it.
-@export_range(0.0, 1.0, 0.05) var fury_per_rematch: float = 0.15
+@export_range(0.0, 1.0, 0.05) var fury_per_rematch: float = 0.1
 
 const ON_FOOT: int = 64  # the `on_foot` physics layer
 const BARRIER: int = 128  # the `barrier` physics layer

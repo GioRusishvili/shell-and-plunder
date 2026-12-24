@@ -28,9 +28,16 @@ extends Node2D
 @export_group("Fame")
 ## The more upgrades Old Barnacle has, the better the crab navy knows the name: for every this many levels, the waves
 ## start one wave later. Captain Snap's own upgrades don't count: they are no help at sea.
-@export_range(1, 100, 1) var levels_per_wave: int = 5
+@export_range(1, 100, 1) var levels_per_wave: int = 4
 ## With every level, the flagship gets this much more health and damage, as a share of the normal ones.
 @export_range(0.0, 1.0, 0.01) var flagship_added_per_level: float = 0.025
+
+## Every crown makes the name even better known: the waves start this many waves later...
+@export_range(0, 20, 1) var waves_per_crown: int = 1
+## ...up to `hardest_rematch`, and so many more crab sailors guard every camp...
+@export_range(0, 20, 1) var sailors_per_crown: int = 2
+## ...but never more than this many on top: a camp has only so much room.
+@export_range(0, 20, 1) var most_extra_sailors: int = 4
 
 @export_group("Crew")
 ## Everyone who can be in the crew. Who really sails is chosen in the cove.
@@ -120,6 +127,7 @@ var _gold_banked: int = 0
 func _ready() -> void:
 	# The size of the map is set in one place. Everyone who needs it gets it from here.
 	var castaway: CrewMember = _pick_castaway()
+	_archipelago.extra_camp_sailors = mini(sailors_per_crown * GameState.crowns, most_extra_sailors)
 	_archipelago.generate(map_radius, castaway, GameState.is_chart_complete())
 	_sea_current.radius = map_radius
 	_ocean.show_edge(map_radius, _sea_current.width)
@@ -140,7 +148,7 @@ func _ready() -> void:
 		if barrel != null:
 			barrel.destroyed.connect(_on_target_destroyed)
 	var fame: int = GameState.get_total_level([hull_upgrade, sails_upgrade, reload_upgrade, cannons_upgrade])
-	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave))
+	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave) + waves_per_crown * _get_rematch())
 	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame + flagship_added_per_crown * _get_rematch()
 	_waves.wave_started.connect(_on_wave_started)
 	_waves.wave_cleared.connect(_on_wave_cleared)

@@ -64,6 +64,8 @@ enum Kind { CHEST, SHIPWRIGHT, FORT, HARBOUR, CASTAWAY, CAMP, ADMIRAL }
 ## camp for a careful raid and a big one for a bold one.
 @export_range(0, 20, 1) var fewest_camp_sailors: int = 3
 @export_range(0, 20, 1) var most_camp_sailors: int = 4
+## This many more in every camp. The main scene sets it before generate(), for somebody whom the crabs have learned to fear.
+var extra_camp_sailors: int = 0
 ## A camp's chest holds this much gold for each of its sailors.
 @export_range(0, 1000, 1) var camp_treasure_per_sailor: int = 16
 @export var admirals_island_scene: PackedScene
@@ -279,7 +281,7 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			_camps_made += 1
 			crab_camp.has_chart_piece = _camps_made == camp_count and not _is_chart_complete
 			crab_camp.chart_piece_found.connect(chart_piece_found.emit)
-			crab_camp.sailor_count = roundi(lerpf(fewest_camp_sailors, most_camp_sailors, share))
+			crab_camp.sailor_count = roundi(lerpf(fewest_camp_sailors, most_camp_sailors, share)) + extra_camp_sailors
 			crab_camp.gold = crab_camp.sailor_count * camp_treasure_per_sailor
 			crab_camp.waves = waves
 			crab_camp.raid_began.connect(raid_began.emit)
