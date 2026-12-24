@@ -54,6 +54,8 @@ enum Plan { FORT, HALF_WALL, SCREENS }
 
 ## Whether a piece of the sea chart lies in the chest, besides the gold.
 var has_chart_piece: bool = false
+## Whether there is a find in the chest as well.
+var has_find: bool = false
 
 var plan: Plan = Plan.FORT
 
@@ -286,6 +288,8 @@ func _update_dock_hint() -> void:
 		dock_hint = "Slow down to go ashore: %d %s" % [crabs_left, "crab" if crabs_left == 1 else "crabs"]
 	if has_chart_piece:
 		dock_hint += ", and a piece of the chart"
+	elif has_find:
+		dock_hint += ", and a find"
 
 
 func _on_crab_beaten() -> void:
@@ -309,3 +313,5 @@ func _open_chest() -> void:
 	_chest.open(_snap.global_position, true)
 	if has_chart_piece:
 		chart_piece_found.emit()
+	if has_find:
+		find_found.emit()

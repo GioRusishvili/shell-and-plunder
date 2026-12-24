@@ -175,6 +175,7 @@ func _ready() -> void:
 	_archipelago.raid_began.connect(_on_raid_began)
 	_archipelago.raid_ended.connect(_on_raid_ended)
 	_archipelago.chart_piece_found.connect(_on_chart_piece_found)
+	_archipelago.find_found.connect(_on_find_found)
 	_find_screen.chosen.connect(_on_find_chosen)
 	_barnacle.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))
 	_archipelago.fort_destroyed.connect(_camera.add_trauma.bind(fort_destroyed_shake))
@@ -258,7 +259,7 @@ func _physics_process(delta: float) -> void:
 	if _game_over:
 		return
 	time_afloat += delta
-	if _finds_waiting > 0:
+	if _finds_waiting > 0 and not _barnacle.is_moored:  # not in the middle of a raid
 		_next_find_in -= delta
 		if _next_find_in <= 0.0:
 			_offer_find()

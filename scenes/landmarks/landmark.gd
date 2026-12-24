@@ -9,6 +9,9 @@ extends Node2D
 ## News for the player, e.g. what a visit brought.
 signal announced(title: String, detail: String)
 
+## There was something useful here: the player may choose a find.
+signal find_found
+
 ## How the map shows it.
 enum Symbol { NONE, TREASURE, REPAIR, FORT, HOME, CASTAWAY, CAMP, ADMIRAL }
 

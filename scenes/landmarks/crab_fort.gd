@@ -81,6 +81,7 @@ func can_visit() -> bool:
 func visit() -> void:
 	is_used = true
 	_chest.visit()
+	find_found.emit()
 
 
 func get_hint() -> String:

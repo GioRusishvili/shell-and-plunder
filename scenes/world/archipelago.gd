@@ -13,6 +13,8 @@ signal fort_destroyed
 signal came_home
 ## A castaway has climbed aboard.
 signal castaway_came_aboard(member: CrewMember)
+## Something useful was found: the player may choose a find.
+signal find_found
 ## Captain Snap has gone ashore to raid a camp.
 signal raid_began(snap: CaptainSnap)
 ## Captain Snap is back aboard.
@@ -280,6 +282,7 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			var share: float = float(_camps_made) / maxi(camp_count - 1, 1)  # 0 for the first camp, 1 for the last
 			_camps_made += 1
 			crab_camp.has_chart_piece = _camps_made == camp_count and not _is_chart_complete
+			crab_camp.has_find = _camps_made == camp_count
 			crab_camp.chart_piece_found.connect(chart_piece_found.emit)
 			crab_camp.sailor_count = roundi(lerpf(fewest_camp_sailors, most_camp_sailors, share)) + extra_camp_sailors
 			crab_camp.gold = crab_camp.sailor_count * camp_treasure_per_sailor
@@ -301,6 +304,7 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 	landmark.pickup_parent = pickup_parent
 	landmark.projectile_parent = projectile_parent
 	landmark.announced.connect(announced.emit)
+	landmark.find_found.connect(find_found.emit)
 	return landmark
 
 
