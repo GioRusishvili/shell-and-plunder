@@ -52,7 +52,16 @@ func _initialize() -> void:
 	_save("coconut", _make_coconut(), 0.7)
 	_save("unlock", _make_unlock(), 0.7)
 	_save("boss_horn", _make_boss_horn(), 0.65)
+	_save("whistle", _make_whistle(), 0.5)
 	quit()
+
+
+# Something heavy falling from the sky.
+func _make_whistle() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(2.4)
+	_mix(sound, _swell(_tone(1750.0, 480.0, 2.35, 0.4), 0.9), 0.0, 1.0)
+	_mix(sound, _swell(_noise(2.35, 2600.0, 900.0, 0.4), 1.3), 0.0, 0.35)
+	return sound
 
 
 # A huge ship's horn: two deep notes, the second one lower and longer.

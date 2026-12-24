@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://lrffegflkro1"]
+
+[ext_resource type="Script" uid="uid://k31grdh03rvh" path="res://scenes/projectiles/mortar_shot.gd" id="1_shot"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="2_splash"]
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="3_burst"]
+[ext_resource type="Script" uid="uid://dq5iigj5wflcc" path="res://scenes/enemies/strike_mark.gd" id="4_mark"]
+[ext_resource type="Script" uid="uid://dt4c8d8utdq7f" path="res://scenes/projectiles/cannonball_visuals.gd" id="5_ball"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="6_effect"]
+[ext_resource type="AudioStream" uid="uid://dllgmxn723e7r" path="res://assets/audio/whistle.wav" id="7_whistle"]
+
+[node name="MortarShot" type="Node2D"]
+script = ExtResource("1_shot")
+splash_scene = ExtResource("2_splash")
+hit_effect_scene = ExtResource("3_burst")
+
+[node name="StrikeMark" type="Node2D" parent="."]
+script = ExtResource("4_mark")
+
+[node name="Ball" type="Node2D" parent="."]
+script = ExtResource("5_ball")
+radius = 15.0
+arc_height = 100.0
+
+[node name="Whistle" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_whistle")
+volume_db = -14.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("6_effect")
+pitch_variation = 0.12
