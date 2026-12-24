@@ -47,6 +47,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   dizzy. You have six seconds to shoot it for its gold.
 - Clearing a wave repairs part of the hull and gives you a break of 25 seconds, enough to visit an
   island. From wave 4 on, the crabs also get tougher and hit harder.
+- After every wave you may also choose one of three **finds**, such as an extra cannon on each side, long barrels or whale
+  lungs for longer dives. Taking the treasure of a crab fort or of the big crab camp brings one as well. Finds make Old
+  Barnacle better until the voyage ends, and most can be taken twice. Next time you start without any
 - From wave 4 on, **rams** join in: dark red crabs with an iron horn and no cannons. A pale red lane follows you. When it turns
   bright, it stays where it is: *now* turn away. In the shell, you even stun the ram
 - From wave 5 on, **bomb ketches** keep their distance and lob bombs onto red circles. Turn away from the circles, then get
@@ -137,7 +140,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Swing the cutlass (ashore) | Q or E | LB / LT / RB / RT |
 | Pause | Esc | Start |
 | Sound on / off | M | |
-| In the cove: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
+| In the cove, and for finds: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
 Letter keys are bound by physical position, so they stay in the same place on any keyboard
 layout.

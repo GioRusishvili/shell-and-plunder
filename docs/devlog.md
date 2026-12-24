@@ -2951,3 +2951,61 @@ keeps 2.5, and with four more 2.4, and is knocked out once in ten raids.
 - Why the charge is checked twice: before it begins and when it ends.
 - Why a camp has an upper limit of extra sailors, although the island has room.
 - How you would find out whether another attack has a hole like this one.
+
+---
+
+## Step 48: finds (2026-12-24)
+
+The first step of v0.8. Until now, every voyage of a ship with all upgrades was the same ship. Now each one can become a different ship.
+
+### What was built
+
+- **A choice after every wave.** The game pauses and shows three cards; you take one. A destroyed fort gives one too when you take its
+  treasure, and so does the chest of the big camp, once Snap is back aboard.
+- **Seven finds:** extra cannon, black powder, long barrels, spare planks, clean belly, whale lungs and polished shell. Each can be taken twice.
+- **They last for one voyage.** Finds are never saved. The upgrades from the cove stay the lasting progress.
+- **The ship shows it:** extra cannons really stand on deck, and small pictures on the left list what you have.
+- **Tougher later waves:** every wave beaten on this voyage adds 8 % health and 5 % damage to the crabs of the next ones. It only counts from wave 4 on, so
+  the first waves of a beginner are as before.
+
+### Measured
+
+Bots, which only get finds from waves. "Everything" is all upgrades, one crown, Patch and Gale.
+
+| Ship | Finds | Sinks in wave, on average | Ships sunk |
+|---|---|---|---|
+| No upgrades | none (as before) | 3.8 | 6.5 |
+| No upgrades | from waves | 4.2 | 7.8 |
+| Everything | none (as before) | 8.3 | 12.0 |
+| Everything | from waves | 8.5 | 14.5 |
+| Everything | from waves, and two more from the start | 8.7 | 17.7 |
+
+So finds carry a ship a little farther. Always taking cannon finds (wave 8.0) or always shell and dive (8.2) was no better than taking what comes. These
+are six voyages per row, and four for the last two numbers: enough to see a big mistake, not a small one. Step 53 measures more.
+
+### Concepts
+
+- **An effect as data.** `Find` is the base class with title and picture, `ShipFind` adds numbers and one `apply()`. Six new finds would be six new
+  files and no code. A find that does something new gets a script of its own that overrides `apply()`.
+- **A resource is shared.** Everybody who loads `extra_cannon.tres` gets the same object. So a find must never remember anything about this voyage
+  in itself. That is what the `Haul` node is for.
+- **State that dies with the scene.** `Haul` lives in the sea scene. A new voyage loads the scene anew, so nothing has to be cleaned up.
+- **Pausing for a decision.** `get_tree().paused` stops everything except nodes with Process Mode Always, like the pause menu in v0.1.
+- **Protection against the player's own fingers.** Space hides in the shell and also presses buttons. For the first 0.6 seconds the cards don't
+  react, so nobody chooses by accident in the heat of a fight.
+- **`shuffle()` and `slice()`.** Three different random cards: shuffle all that are allowed, and take the first three. No "is it a double?" loop.
+- **A counter instead of a yes or no.** Two finds at almost the same moment are two choices. With a `bool`, the second would be lost.
+
+### Key files
+
+- `scripts/find.gd`, `scripts/ship_find.gd`, `data/finds/`
+- `scripts/components/haul.gd`
+- `scenes/ui/find_screen.gd`, `scenes/ui/find_card.gd`
+- `scenes/world/main.gd`: `_on_find_found()`, `_offer_find()`, `_on_find_chosen()`
+- `scenes/player/old_barnacle.gd`: `add_cannons()`, `scale_cannons()`, `reinforce()`
+
+### Before moving on, make sure you understand
+
+- Why the find doesn't know how often you took it, and who does.
+- Why the find screen has Process Mode Always and `main.gd` doesn't.
+- What would happen with `if` instead of a counter when a wave ends while you are at a fort.
