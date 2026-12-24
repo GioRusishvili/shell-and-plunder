@@ -20,10 +20,14 @@ extends Node2D
 @export var reload_upgrade: Upgrade
 ## The shop upgrade that adds cannon damage.
 @export var cannons_upgrade: Upgrade
+## The shop upgrade that gives Captain Snap another heart.
+@export var hearts_upgrade: Upgrade
+## The shop upgrade for Snap's blade.
+@export var cutlass_upgrade: Upgrade
 
 @export_group("Fame")
 ## The more upgrades Old Barnacle has, the better the crab navy knows the name: for every this many levels, the waves
-## start one wave later.
+## start one wave later. Captain Snap's own upgrades don't count: they are no help at sea.
 @export_range(1, 100, 1) var levels_per_wave: int = 5
 ## With every level, the flagship gets this much more health and damage, as a share of the normal ones.
 @export_range(0.0, 1.0, 0.01) var flagship_added_per_level: float = 0.025
@@ -135,7 +139,7 @@ func _ready() -> void:
 		var barrel: TargetBarrel = child as TargetBarrel
 		if barrel != null:
 			barrel.destroyed.connect(_on_target_destroyed)
-	var fame: int = GameState.get_total_upgrade_levels()
+	var fame: int = GameState.get_total_level([hull_upgrade, sails_upgrade, reload_upgrade, cannons_upgrade])
 	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave))
 	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame + flagship_added_per_crown * _get_rematch()
 	_waves.wave_started.connect(_on_wave_started)
@@ -396,6 +400,8 @@ func _on_raid_began(snap: CaptainSnap) -> void:
 	_waves.is_on_hold = true
 	_barnacle.moor()
 	_barnacle.set_captain_aboard(false)
+	snap.add_max_hearts(roundi(GameState.get_upgrade_bonus(hearts_upgrade)))
+	snap.sharpen_cutlass(roundi(GameState.get_upgrade_bonus(cutlass_upgrade)))
 	snap.gold_collected.connect(_on_gold_collected)
 	snap.health_changed.connect(_on_snap_health_changed)
 	snap.blocked.connect(_camera.add_trauma.bind(player_blocked_shake))

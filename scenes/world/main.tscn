@@ -31,6 +31,8 @@
 [ext_resource type="PackedScene" uid="uid://qcq22rfdqa5y" path="res://scenes/enemies/flagship.tscn" id="42_flagship"]
 [ext_resource type="PackedScene" uid="uid://ctylyisyw66qv" path="res://scenes/enemies/bomb_ketch.tscn" id="45_ketch"]
 [ext_resource type="PackedScene" uid="uid://csi3ibpgt8c3v" path="res://scenes/enemies/ram_crab.tscn" id="45_ram"]
+[ext_resource type="Resource" uid="uid://w4syc8n4tea1" path="res://data/upgrades/cutlass.tres" id="46_cutlass"]
+[ext_resource type="Resource" uid="uid://gd7qefs3kufp" path="res://data/upgrades/hearts.tres" id="46_hearts"]
 [ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="46_victory"]
 
 [node name="Main" type="Node2D"]
@@ -40,6 +42,8 @@ hull_upgrade = ExtResource("12_hull")
 sails_upgrade = ExtResource("13_sails")
 reload_upgrade = ExtResource("14_reload")
 cannons_upgrade = ExtResource("15_cannons")
+hearts_upgrade = ExtResource("46_hearts")
+cutlass_upgrade = ExtResource("46_cutlass")
 roster = ExtResource("23_roster")
 
 [node name="Ocean" parent="." instance=ExtResource("1_ocean")]

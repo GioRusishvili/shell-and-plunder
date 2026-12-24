@@ -135,6 +135,17 @@ func wear_crown() -> void:
 	_visuals.has_crown = true
 
 
+## More hearts, all of them full.
+func add_max_hearts(amount: int) -> void:
+	_health.max_health += amount
+	_health.restore()
+
+
+## Every blow of the cutlass counts for this much more.
+func sharpen_cutlass(amount: int) -> void:
+	_cutlass.damage += amount
+
+
 ## The shell-tuck, for a display of when it is ready.
 func get_shell_tuck() -> ShellTuck:
 	return _shell_tuck

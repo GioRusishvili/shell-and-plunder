@@ -27,6 +27,7 @@ func _ready() -> void:
 
 ## Shows how many levels are owned, and whether the next one can be bought right now.
 func show_level(level: int, can_buy: bool) -> void:
+	_icon.modulate = Color.WHITE
 	_pips.show_level(level, upgrade.get_max_level())
 	_buy_button.disabled = not can_buy
 	if upgrade.is_maxed(level):
@@ -38,3 +39,12 @@ func show_level(level: int, can_buy: bool) -> void:
 		_bonus.text = upgrade.describe_bonus(1)
 	else:
 		_bonus.text = "%s → %s" % [upgrade.describe_bonus(level), upgrade.describe_bonus(level + 1)]
+
+
+## Shows that it isn't for sale yet, and what for.
+func show_locked(reason: String) -> void:
+	_pips.show_level(0, upgrade.get_max_level())
+	_icon.modulate = Color(Palette.INK, 0.45)
+	_buy_button.disabled = true
+	_buy_button.text = "Locked"
+	_bonus.text = reason

@@ -52,11 +52,11 @@ func get_upgrade_level(upgrade: Upgrade) -> int:
 	return _upgrade_levels.get(upgrade.id, 0)
 
 
-## How many levels the player owns of all upgrades together.
-func get_total_upgrade_levels() -> int:
+## How many levels the player owns of all these upgrades together.
+func get_total_level(upgrades: Array[Upgrade]) -> int:
 	var total: int = 0
-	for level: int in _upgrade_levels.values():
-		total += level
+	for upgrade: Upgrade in upgrades:
+		total += get_upgrade_level(upgrade)
 	return total
 
 
@@ -65,9 +65,14 @@ func get_upgrade_bonus(upgrade: Upgrade) -> float:
 	return upgrade.get_bonus(get_upgrade_level(upgrade))
 
 
+## Whether the shop sells this upgrade already.
+func is_unlocked(upgrade: Upgrade) -> bool:
+	return crowns >= upgrade.crowns_needed
+
+
 func can_buy(upgrade: Upgrade) -> bool:
 	var level: int = get_upgrade_level(upgrade)
-	return not upgrade.is_maxed(level) and gold >= upgrade.get_price(level)
+	return is_unlocked(upgrade) and not upgrade.is_maxed(level) and gold >= upgrade.get_price(level)
 
 
 ## Buys the next level and saves. Returns false, and changes nothing, if the player can't.

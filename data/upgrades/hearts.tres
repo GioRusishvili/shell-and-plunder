@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://gd7qefs3kufp"]
+
+[ext_resource type="Script" uid="uid://d3l8iuunf4btq" path="res://scripts/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dvxmk36ui76tr" path="res://assets/sprites/upgrades/hearts.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"hearts"
+title = "Stout heart"
+description = "A fourth heart for Captain Snap."
+icon = ExtResource("2_icon")
+prices = Array[int]([250])
+bonus_per_level = 1.0
+bonus_format = "+%d heart"
+crowns_needed = 1

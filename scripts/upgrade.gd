@@ -18,6 +18,8 @@ extends Resource
 @export var bonus_per_level: float = 0.0
 ## How to write a bonus. %d is a whole number, %.1f has one decimal.
 @export var bonus_format: String = "+%d"
+## It is only for sale once the Crab Admiral has been beaten this often.
+@export_range(0, 100, 1) var crowns_needed: int = 0
 
 
 func get_max_level() -> int:

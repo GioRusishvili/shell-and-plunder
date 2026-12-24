@@ -13,6 +13,8 @@
 [ext_resource type="Resource" uid="uid://c3w6u3fgra6oi" path="res://data/upgrades/reload.tres" id="11_reload"]
 [ext_resource type="Resource" uid="uid://cpbgr2at7fj8a" path="res://data/upgrades/cannons.tres" id="12_cannons"]
 [ext_resource type="PackedScene" uid="uid://dqgk000gxd2t5" path="res://scenes/ui/chart_view.tscn" id="41_chart"]
+[ext_resource type="Resource" uid="uid://w4syc8n4tea1" path="res://data/upgrades/cutlass.tres" id="46_cutlass"]
+[ext_resource type="Resource" uid="uid://gd7qefs3kufp" path="res://data/upgrades/hearts.tres" id="46_hearts"]
 [ext_resource type="PackedScene" uid="uid://cx7bb1yha0jn8" path="res://scenes/ui/ability_badge.tscn" id="c_badge"]
 [ext_resource type="Script" uid="uid://pjgc5gn3efdx" path="res://scenes/cove/crew_board.gd" id="c_board"]
 [ext_resource type="PackedScene" uid="uid://x7q7obqng28g" path="res://scenes/ui/crew_card.tscn" id="c_card"]
@@ -27,6 +29,7 @@
 [node name="HomeCove" type="Node2D"]
 script = ExtResource("1_cove")
 upgrades = Array[ExtResource("9_upgrade")]([ExtResource("8_hull"), ExtResource("10_sails"), ExtResource("11_reload"), ExtResource("12_cannons")])
+captain_upgrades = Array[ExtResource("9_upgrade")]([ExtResource("46_hearts"), ExtResource("46_cutlass")])
 card_scene = ExtResource("7_card")
 roster = ExtResource("c_roster")
 sea_scene = "res://scenes/world/main.tscn"
@@ -132,6 +135,7 @@ grow_horizontal = 0
 grow_vertical = 2
 
 [node name="Content" type="VBoxContainer" parent="UI/Screen/Shop"]
+custom_minimum_size = Vector2(0, 468)
 layout_mode = 2
 theme_override_constants/separation = 14
 
@@ -140,12 +144,21 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="ShopTab" type="Button" parent="UI/Screen/Shop/Content/Header"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TabButton"
 toggle_mode = true
 button_pressed = true
 button_group = SubResource("ButtonGroup_tabs")
 text = "Shipwright"
+
+[node name="CaptainTab" type="Button" parent="UI/Screen/Shop/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Captain"
 
 [node name="CrewTab" type="Button" parent="UI/Screen/Shop/Content/Header"]
 unique_name_in_owner = true
@@ -166,6 +179,11 @@ custom_minimum_size = Vector2(130, 40)
 layout_mode = 2
 
 [node name="CardList" type="VBoxContainer" parent="UI/Screen/Shop/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CaptainList" type="VBoxContainer" parent="UI/Screen/Shop/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10

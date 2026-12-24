@@ -3,8 +3,10 @@ extends Node2D
 ## Home between runs, and the first thing you see: Old Barnacle naps at the pier while you
 ## spend your treasure on upgrades and choose your crew. "Set sail" starts a run.
 
-## What the shop sells, from top to bottom.
+## What the shop sells for the ship, from top to bottom.
 @export var upgrades: Array[Upgrade] = []
+## What it sells for Captain Snap.
+@export var captain_upgrades: Array[Upgrade] = []
 ## The card shown for each upgrade.
 @export var card_scene: PackedScene
 ## Everyone who can be in the crew.
@@ -15,9 +17,12 @@ extends Node2D
 var _cards: Array[UpgradeCard] = []
 
 @onready var _barnacle: OldBarnacleVisuals = $OldBarnacle
-@onready var _shore: CoveVisuals = $Shore
 @onready var _gold_counter: GoldCounter = %GoldCounter
+@onready var _shore: CoveVisuals = $Shore
+@onready var _shop_tab: Button = %ShopTab
 @onready var _card_list: VBoxContainer = %CardList
+@onready var _captain_tab: Button = %CaptainTab
+@onready var _captain_list: VBoxContainer = %CaptainList
 @onready var _crew_tab: Button = %CrewTab
 @onready var _crew_board: CrewBoard = %CrewBoard
 @onready var _crew_row: HBoxContainer = %CrewRow
@@ -34,21 +39,19 @@ func _ready() -> void:
 	_barnacle.set_sail_level(0, 3, true)
 	_barnacle.local_wind = Vector2(0.35, 0.2)
 	_shore.crowns = GameState.crowns
-	for upgrade: Upgrade in upgrades:
-		var card: UpgradeCard = card_scene.instantiate() as UpgradeCard
-		card.upgrade = upgrade
-		card.buy_requested.connect(_on_buy_requested)
-		_card_list.add_child(card)
-		_cards.append(card)
+	_put_up_for_sale(upgrades, _card_list)
+	_put_up_for_sale(captain_upgrades, _captain_list)
 	_refresh()
 	_show_chart()
 	_crew_board.show_roster(roster)
 	_crew_board.crew_changed.connect(_on_crew_changed)
 	_show_crew()
-	# The two tabs share a ButtonGroup: pressing one lets go of the other. So it is enough to
-	# listen to one of them.
-	_crew_tab.toggled.connect(_show_crew_board)
-	_show_crew_board(_crew_tab.button_pressed)
+	# The tabs share a ButtonGroup: pressing one lets go of the others. So each of them only has to show and hide
+	# its own list.
+	var lists: Dictionary[Button, Control] = {_shop_tab: _card_list, _captain_tab: _captain_list, _crew_tab: _crew_board}
+	for tab: Button in lists:
+		tab.toggled.connect(lists[tab].set_visible)
+		lists[tab].visible = tab.button_pressed
 	_lead_left_to_set_sail()
 	_set_sail_button.pressed.connect(_on_set_sail_pressed)
 	# Keyboards and gamepads need a starting point: the button that has the focus.
@@ -57,17 +60,29 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(_tick_sound.play.unbind(1))
 
 
+func _put_up_for_sale(goods: Array[Upgrade], list: VBoxContainer) -> void:
+	for upgrade: Upgrade in goods:
+		var card: UpgradeCard = card_scene.instantiate() as UpgradeCard
+		card.upgrade = upgrade
+		card.buy_requested.connect(_on_buy_requested)
+		list.add_child(card)
+		_cards.append(card)
+
+
 # Every purchase changes the gold, and with it what else can be bought, so show it all again.
 func _refresh() -> void:
 	_gold_counter.show_gold(GameState.gold)
 	for card: UpgradeCard in _cards:
-		card.show_level(GameState.get_upgrade_level(card.upgrade), GameState.can_buy(card.upgrade))
+		if GameState.is_unlocked(card.upgrade):
+			card.show_level(GameState.get_upgrade_level(card.upgrade), GameState.can_buy(card.upgrade))
+		else:
+			card.show_locked("Beat the Crab Admiral first")
 
 
 # With arrow keys, Godot moves the focus to the nearest button in that direction. Left from a card
 # that would be a tab, but the way out should be the shortest one.
 func _lead_left_to_set_sail() -> void:
-	for list: Control in [_card_list, _crew_board]:
+	for list: Control in [_card_list, _captain_list, _crew_board]:
 		for button: Node in list.find_children("*", "Button", true, false):
 			(button as Button).focus_neighbor_left = button.get_path_to(_set_sail_button)
 
@@ -81,11 +96,6 @@ func _show_chart() -> void:
 		_chart_label.text = "A tougher admiral hides somewhere: %d of %d pieces found" % [GameState.chart_pieces, GameState.CHART_PIECES]
 	else:
 		_chart_label.text = "Sea chart: %d of %d. Big crab camps hide the pieces" % [GameState.chart_pieces, GameState.CHART_PIECES]
-
-
-func _show_crew_board(on: bool) -> void:
-	_crew_board.visible = on
-	_card_list.visible = not on
 
 
 # Who sails on the next run: on deck, and on the badges beside the ship with the key for each.
