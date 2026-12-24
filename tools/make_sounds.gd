@@ -54,7 +54,29 @@ func _initialize() -> void:
 	_save("unlock", _make_unlock(), 0.7)
 	_save("boss_horn", _make_boss_horn(), 0.65)
 	_save("whistle", _make_whistle(), 0.5)
+	_save("ignite", _make_ignite(), 0.6)
+	_save("chain", _make_chain(), 0.6)
 	quit()
+
+
+# Something catches fire: a deep whoosh, and then it crackles.
+func _make_ignite() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.9)
+	_mix(sound, _swell(_noise(0.45, 300.0, 1400.0, 4.0), 0.1), 0.0, 1.0)
+	for i: int in 14:
+		_mix(sound, _noise(0.03, 5000.0, 2500.0, 90.0), 0.2 + _random.randf() * 0.6, _random.randf_range(0.2, 0.6))
+	return sound
+
+
+# A chain wraps around something: small links, closer and closer together.
+func _make_chain() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.6)
+	var at: float = 0.0
+	for i: int in 9:
+		_mix(sound, _bell(_random.randf_range(1500.0, 2600.0), 0.12, 38.0), at, _random.randf_range(0.5, 1.0))
+		_mix(sound, _noise(0.02, 6000.0, 3000.0, 120.0), at, 0.4)
+		at += lerpf(0.075, 0.03, i / 8.0)
+	return sound
 
 
 # Something heavy falling from the sky.

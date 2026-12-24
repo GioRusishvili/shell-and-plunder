@@ -22,7 +22,9 @@ extends Area2D
 ## How long a whole flight takes after a bounce. Off the top of a shell it is shorter.
 @export_range(0.05, 5.0, 0.05, "suffix:s") var bounce_time: float = 0.6
 
-## Damage dealt on a hit.
+## What kind of shot it is. Null for an ordinary cannonball. Set it before adding the ball.
+var shot: Shot
+## Damage an ordinary ball deals on a hit.
 var damage: int = 10
 var velocity: Vector2 = Vector2.ZERO
 var flight_time: float = 1.0
@@ -47,6 +49,8 @@ func _ready() -> void:
 	# on: Godot treats an area without it as static, and two static things never meet.
 	collision_mask |= blocked_by  # `|` adds these layers to the ones already in the mask
 	body_entered.connect(_on_body_entered)
+	if shot != null:
+		_visuals.look = shot.look
 
 
 func _physics_process(delta: float) -> void:
@@ -67,12 +71,17 @@ func _on_area_entered(area: Area2D) -> void:
 	if _stopped or hurtbox == null:
 		return
 	var direction: Vector2 = velocity.normalized()
-	if not hurtbox.take_hit(damage, direction):
+	var hit_damage: int = damage if shot == null else shot.get_damage(damage, _age / flight_time)
+	var push: float = 1.0 if shot == null else shot.push
+	if not hurtbox.take_hit(hit_damage, direction * push):
 		_bounce_off(hurtbox.global_position)
 		return
+	if shot != null:
+		hurtbox.afflict(shot, damage)
 	var burst: HitBurst = _make_effect(hit_effect_scene) as HitBurst
 	if burst != null:
 		burst.direction = direction
+		burst.power = _visuals.get_size()
 	_stop_with(burst)
 
 

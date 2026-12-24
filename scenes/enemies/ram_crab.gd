@@ -113,8 +113,8 @@ func _aim(delta: float) -> void:
 
 func _rush(delta: float) -> void:
 	var way: Vector2 = Vector2.from_angle(rotation)
-	velocity = way * ram_speed
-	_way_done += ram_speed * delta
+	velocity = way * ram_speed * (1.0 - _motor.hold)  # chains hold it back even now
+	_way_done += velocity.length() * delta
 	var victim: Hurtbox = Hurtbox.find_at(self, global_position + way * horn_distance, ram_radius, PLAYER_LAYER)
 	if victim != null:
 		var has_hurt: bool = victim.take_hit(roundi(ram_damage * damage_scale), way)

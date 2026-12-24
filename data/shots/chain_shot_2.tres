@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Shot" format=3 uid="uid://bltrc6amnrmdg"]
+
+[ext_resource type="Script" uid="uid://c7v3behsf5wof" path="res://scripts/shot.gd" id="1_shot"]
+
+[resource]
+script = ExtResource("1_shot")
+look = 1
+near_damage = 1.35
+far_damage = 1.35
+slowdown = 0.65
+slow_time = 4.5

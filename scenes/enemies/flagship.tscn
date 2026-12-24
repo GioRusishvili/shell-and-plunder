@@ -98,3 +98,7 @@ position = Vector2(96, 0)
 script = ExtResource("4_mortar")
 shot_scene = ExtResource("5_shot")
 muzzle_effect_scene = ExtResource("6_smoke")
+
+[node name="StatusEffects" parent="."]
+radii = Vector2(130, 95)
+slow_resistance = 0.5

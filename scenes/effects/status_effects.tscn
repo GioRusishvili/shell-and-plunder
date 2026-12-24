@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://y7i3oureask1"]
+
+[ext_resource type="Script" uid="uid://dmqrt5m5c6rut" path="res://scenes/effects/status_effects.gd" id="1_status"]
+[ext_resource type="Texture2D" uid="uid://crilv3vtyx58e" path="res://assets/sprites/effects/flame.svg" id="2_flame"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="3_effect"]
+[ext_resource type="AudioStream" uid="uid://cqec16mrm5c7n" path="res://assets/audio/ignite.wav" id="4_ignite"]
+[ext_resource type="AudioStream" uid="uid://npbrddjddsdw" path="res://assets/audio/chain.wav" id="5_chain"]
+
+[sub_resource type="Curve" id="Curve_flame"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_flame"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.75, 0.65, 0.9, 0.35, 0.35, 0.4, 0)
+
+[node name="StatusEffects" type="Node2D"]
+script = ExtResource("1_status")
+
+[node name="Flames" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 24
+texture = ExtResource("2_flame")
+lifetime = 0.7
+randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(28, 34)
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 25.0
+initial_velocity_max = 60.0
+scale_amount_min = 0.6
+scale_amount_max = 1.15
+scale_amount_curve = SubResource("Curve_flame")
+color_ramp = SubResource("Gradient_flame")
+
+[node name="FireSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_ignite")
+volume_db = -4.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("3_effect")
+
+[node name="ChainSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_chain")
+volume_db = -4.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("3_effect")

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Shot" format=3 uid="uid://dfvx107n1w0ie"]
+
+[ext_resource type="Script" uid="uid://c7v3behsf5wof" path="res://scripts/shot.gd" id="1_shot"]
+
+[resource]
+script = ExtResource("1_shot")
+look = 3
+burn_share = 0.5
+burn_time = 5.0

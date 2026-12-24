@@ -27,12 +27,17 @@ signal destroyed
 @onready var _wall_shape: CollisionPolygon2D = $Hurtbox/WallShape
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _status_effects: StatusEffects = $StatusEffects
 
 
 func _ready() -> void:
 	_battery.projectile_parent = projectile_parent
 	_battery.fired.connect(_on_battery_fired)
+	_status_effects.health = _health
 	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_hurtbox.afflicted.connect(_status_effects.suffer)
+	_health.damaged.connect(_show_damage.unbind(1))
+	_health.died.connect(_status_effects.stop)
 	_health.died.connect(_on_died)
 	# The chest is a landmark of its own. The fort only keeps it shut away.
 	_chest.player = player
@@ -99,6 +104,10 @@ func _on_battery_fired(_direction: Vector2) -> void:
 func _on_hurtbox_hit(damage: int, _direction: Vector2) -> void:
 	_health.take_damage(damage)
 	_hit_flash.flash()
+
+
+# Flames do damage too, without a hit.
+func _show_damage() -> void:
 	_visuals.damage = 1.0 - _health.get_ratio()
 
 

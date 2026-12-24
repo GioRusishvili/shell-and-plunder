@@ -8,8 +8,10 @@ extends Area2D
 ## does (usually: take damage from its Health and play some feedback).
 
 ## Emitted when something strikes this hurtbox. `direction` is the way the strike was
-## travelling (length 1).
+## travelling. Its length is how hard the shove is: 1 for an ordinary cannonball.
 signal hit(damage: int, direction: Vector2)
+## Emitted after a `hit` by a special shot, for what it does afterwards. `damage` is what an ordinary ball would have done.
+signal afflicted(shot: Shot, damage: int)
 ## Emitted instead of `hit` when a strike glances off, because the hurtbox is armored.
 signal blocked(direction: Vector2)
 
@@ -31,6 +33,11 @@ func take_hit(damage: int, direction: Vector2) -> bool:
 		return false
 	hit.emit(damage, direction)
 	return true
+
+
+## Called after a hit by a special shot that got through.
+func afflict(shot: Shot, damage: int) -> void:
+	afflicted.emit(shot, damage)
 
 
 ## Finds an active hurtbox on the layers in `mask` that touches a circle, or null. `node` can be any node in the scene

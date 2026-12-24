@@ -45,6 +45,8 @@ signal reloaded
 ## What stops the cannonballs without being hurt: islands. Empty for guns that fire over land.
 @export_flags_2d_physics var projectile_blocked_by: int = 16  # world
 
+## What the cannons are loaded with. Null for ordinary cannonballs.
+var shot: Shot
 ## Where fired cannonballs and muzzle smoke are added. The ship hands this over.
 var projectile_parent: Node
 ## The velocity of the ship carrying this battery. Set by the ship every physics frame.
@@ -115,11 +117,16 @@ func _shoot_cannon(index: int) -> void:
 	# The cannon's spot in the row, in the battery's own space, then in the world.
 	var row_offset: float = (index - (cannon_count - 1) * 0.5) * cannon_spacing
 	var muzzle: Vector2 = global_transform * Vector2(muzzle_distance, row_offset)
-	var direction: Vector2 = global_transform.x.normalized().rotated(randf_range(-spread, spread))
-
-	if projectile_scene != null:
+	var direction: Vector2 = Vector2.ZERO
+	var error: float = spread + (shot.extra_spread if shot != null else 0.0)
+	var speed_error: float = shot.speed_error if shot != null else 0.0
+	for i: int in (shot.balls_per_cannon if shot != null else 1):
+		direction = global_transform.x.normalized().rotated(randf_range(-error, error))
+		if projectile_scene == null:
+			continue
 		var ball: Cannonball = projectile_scene.instantiate() as Cannonball
-		ball.launch(direction * projectile_speed + carrier_velocity * inherit_velocity, flight_time, damage)
+		ball.launch(direction * projectile_speed * randf_range(1.0 - speed_error, 1.0 + speed_error) + carrier_velocity * inherit_velocity, flight_time * (shot.flight_share if shot != null else 1.0), damage)
+		ball.shot = shot
 		ball.collision_layer = projectile_layer
 		ball.collision_mask = projectile_mask
 		ball.blocked_by = projectile_blocked_by

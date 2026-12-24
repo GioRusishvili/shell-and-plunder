@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Shot" format=3 uid="uid://c6kwc5v66gk3f"]
+
+[ext_resource type="Script" uid="uid://c7v3behsf5wof" path="res://scripts/shot.gd" id="1_shot"]
+
+[resource]
+script = ExtResource("1_shot")
+look = 2
+balls_per_cannon = 3
+extra_spread = 0.12217305
+flight_share = 0.8
+speed_error = 0.18
+near_damage = 0.6
+far_damage = 0.2
+push = 0.35

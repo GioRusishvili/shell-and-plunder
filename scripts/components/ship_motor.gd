@@ -9,6 +9,9 @@ extends Node
 ##
 ## A ship's nose points along its local +X axis (rotation 0 = facing right).
 
+## What holds a ship back also stops it faster than the water does.
+const HOLD_BRAKE: float = 5.0
+
 @export_group("Speed")
 ## Top speed at full throttle, in pixels per second.
 @export_range(0.0, 1000.0, 1.0, "suffix:px/s") var max_speed: float = 250.0
@@ -45,6 +48,9 @@ var wind: Vector2 = Vector2.ZERO
 ## The current in the water around the ship, in pixels per second. Set every frame; leave at
 ## zero for still water.
 var current: Vector2 = Vector2.ZERO
+## How much something holds the ship back, from 0 (nothing) to 1 (it can't move): a chain, for example. It then sails and
+## turns that much slower.
+var hold: float = 0.0
 ## The current turn rate in radians per second. The owner can read it but should not set it.
 var turn_rate: float = 0.0
 
@@ -66,7 +72,7 @@ func next_heading(heading: float, current_velocity: Vector2, delta: float) -> fl
 	# Water flowing past the hull helps a ship turn, so faster = sharper turning.
 	var speed_ratio: float = clampf(current_velocity.length() / max_speed, 0.0, 1.0)
 	var turn_factor: float = lerpf(stationary_turn_factor, 1.0, speed_ratio)
-	var target_turn_rate: float = steer * max_turn_rate * turn_factor
+	var target_turn_rate: float = steer * max_turn_rate * turn_factor * (1.0 - hold)
 	# Turning inertia: the turn rate eases toward the target instead of jumping there.
 	turn_rate = move_toward(turn_rate, target_turn_rate, turn_acceleration * delta)
 	return heading + turn_rate * delta
@@ -88,8 +94,8 @@ func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> V
 	# +strength with the wind straight behind, -strength sailing straight into it.
 	var wind_factor: float = 1.0 + wind_speed_effect * wind.dot(forward)
 	# Momentum: forward speed eases toward the throttle's target speed.
-	var target_speed: float = throttle * max_speed * wind_factor
-	var rate: float = acceleration if forward_speed < target_speed else deceleration
+	var target_speed: float = throttle * max_speed * wind_factor * (1.0 - hold)
+	var rate: float = acceleration if forward_speed < target_speed else deceleration * (1.0 + HOLD_BRAKE * hold)
 	forward_speed = move_toward(forward_speed, target_speed, rate * delta)
 
 	# The keel bleeds off sideways sliding a little every frame. exp() keeps this

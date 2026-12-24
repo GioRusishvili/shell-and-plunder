@@ -48,6 +48,7 @@ var _is_at_anchor: bool = false
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _health: Health = $Health
 @onready var _hit_flash: HitFlash = $HitFlash
+@onready var _status_effects: StatusEffects = $StatusEffects
 @onready var _loot_drop: LootDrop = $LootDrop
 @onready var _course_finder: CourseFinder = $CourseFinder
 @onready var _hull_shape: CollisionShape2D = $HullShape
@@ -73,7 +74,11 @@ func _ready() -> void:
 	# Signal up: hear what they report.
 	_left_battery.fired.connect(_on_broadside_fired.bind(-1))
 	_right_battery.fired.connect(_on_broadside_fired.bind(1))
+	_status_effects.health = _health
+	_status_effects.motor = _motor
 	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_hurtbox.afflicted.connect(_status_effects.suffer)
+	_health.died.connect(_status_effects.stop)
 	_health.died.connect(_on_died)
 
 
