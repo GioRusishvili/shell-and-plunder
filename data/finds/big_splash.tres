@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TrickFind" format=3 uid="uid://dpwvituead2x2"]
+
+[ext_resource type="Script" uid="uid://bnjcr63ngp7x4" path="res://scripts/trick_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://dwvxg017arldb" path="res://assets/sprites/finds/big_splash.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://c7k0wq1qdmyqd" path="res://scenes/tricks/big_splash.tscn" id="3_trick"]
+
+[resource]
+script = ExtResource("1_find")
+trick_scene = ExtResource("3_trick")
+id = &"big_splash"
+title = "Big splash"
+description = "Coming up from a dive hurts all ships around you and shoves them."
+icon = ExtResource("2_icon")
+most = 1
+note = "Dive more: Whale lungs"

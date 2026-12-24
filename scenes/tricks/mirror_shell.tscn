@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dhq4lckjq56x1"]
+
+[ext_resource type="Script" uid="uid://dcubbfu5qqgda" path="res://scenes/tricks/mirror_shell.gd" id="1"]
+
+[node name="MirrorShell" type="Node"]
+script = ExtResource("1")

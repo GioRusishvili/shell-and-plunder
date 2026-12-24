@@ -17,7 +17,7 @@ signal wave_started(number: int)
 ## The last crab of a wave was sunk.
 signal wave_cleared(number: int)
 ## Any crab was sunk, a guard too.
-signal crab_sunk
+signal crab_sunk(at: Vector2)
 
 enum Phase { BREAK, FIGHT, STOPPED }
 
@@ -303,9 +303,9 @@ func _find_open_side() -> Vector2:
 	return Vector2.from_angle(_spawn_angle)
 
 
-func _on_crab_sunk() -> void:
+func _on_crab_sunk(at: Vector2) -> void:
 	_crabs_afloat -= 1
-	crab_sunk.emit()
+	crab_sunk.emit(at)
 	# A last cannonball can still sink a crab after Old Barnacle has gone down.
 	if phase == Phase.FIGHT and _ships_to_spawn.is_empty() and _crabs_afloat == 0:
 		phase = Phase.BREAK

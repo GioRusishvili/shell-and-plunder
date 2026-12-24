@@ -47,6 +47,8 @@ signal reloaded
 
 ## What the cannons are loaded with. Null for ordinary cannonballs.
 var shot: Shot
+## The next volley hits harder by this share, and only that one.
+var next_volley_bonus: float = 0.0
 ## Where fired cannonballs and muzzle smoke are added. The ship hands this over.
 var projectile_parent: Node
 ## The velocity of the ship carrying this battery. Set by the ship every physics frame.
@@ -55,6 +57,7 @@ var carrier_velocity: Vector2 = Vector2.ZERO
 var _reload_time_left: float = 0.0
 var _queued_cannons: Array[int] = []  # cannons still to fire in the current volley
 var _next_shot_in: float = 0.0
+var _volley_damage: int = 0
 
 
 ## Starts a volley if the battery is loaded. Returns true if it fired.
@@ -62,6 +65,8 @@ func fire() -> bool:
 	if not is_ready():
 		return false
 	_reload_time_left = cooldown
+	_volley_damage = roundi(damage * (1.0 + next_volley_bonus))
+	next_volley_bonus = 0.0
 	var volley: Array[int] = []
 	for i: int in cannon_count:
 		volley.append(i)
@@ -125,8 +130,9 @@ func _shoot_cannon(index: int) -> void:
 		if projectile_scene == null:
 			continue
 		var ball: Cannonball = projectile_scene.instantiate() as Cannonball
-		ball.launch(direction * projectile_speed * randf_range(1.0 - speed_error, 1.0 + speed_error) + carrier_velocity * inherit_velocity, flight_time * (shot.flight_share if shot != null else 1.0), damage)
+		ball.launch(direction * projectile_speed * randf_range(1.0 - speed_error, 1.0 + speed_error) + carrier_velocity * inherit_velocity, flight_time * (shot.flight_share if shot != null else 1.0), _volley_damage)
 		ball.shot = shot
+		ball.fired_by = self
 		ball.collision_layer = projectile_layer
 		ball.collision_mask = projectile_mask
 		ball.blocked_by = projectile_blocked_by

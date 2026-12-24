@@ -7,7 +7,7 @@ extends CharacterBody2D
 ## decides when to fire, instead of the keyboard.
 
 ## Emitted when the crab's health runs out and it starts to sink.
-signal sunk
+signal sunk(at: Vector2)
 
 ## The ship to hunt. Whoever spawns the crab hands this over.
 @export var target: Node2D
@@ -205,7 +205,7 @@ func _on_died() -> void:
 		splash.duration = 1.2
 		_place_effect(splash, global_position)
 	_loot_drop.drop(global_position)
-	sunk.emit()
+	sunk.emit(global_position)
 
 
 # Splinters fly at this spot.

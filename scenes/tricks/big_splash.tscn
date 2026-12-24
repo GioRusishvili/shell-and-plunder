@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://c7k0wq1qdmyqd"]
+
+[ext_resource type="Script" uid="uid://bsryh3jyv84it" path="res://scenes/tricks/big_splash.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://dmjsveew4tnu1" path="res://scenes/effects/blast.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="3"]
+
+[node name="BigSplash" type="Node"]
+script = ExtResource("1")
+blast_scene = ExtResource("2")
+splash_scene = ExtResource("3")

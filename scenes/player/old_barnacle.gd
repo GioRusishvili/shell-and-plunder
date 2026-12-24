@@ -19,6 +19,8 @@ signal health_changed(current: int, maximum: int)
 signal gold_collected(amount: int)
 ## Emitted each time a broadside goes off.
 signal fired
+## Emitted when a crab ship sinks somewhere on this sea.
+signal enemy_sunk(at: Vector2)
 ## Emitted once, when the ship's health runs out and it starts to sink.
 signal died
 
@@ -246,6 +248,21 @@ func scale_cannons(damage: float, reload_time: float, ball_speed: float) -> void
 		battery.projectile_speed *= ball_speed
 
 
+## Learns a trick. From then on, the trick looks after itself.
+func learn(trick: ShipTrick) -> void:
+	trick.ship = self
+	add_child(trick)
+
+
+## Both broadsides, left and right.
+func get_batteries() -> Array[CannonBattery]:
+	return [_left_battery, _right_battery]
+
+
+func get_hurtbox() -> Hurtbox:
+	return _hurtbox
+
+
 ## Loads the cannons with a special shot, instead of what they had before.
 func load_shot(shot: Shot) -> void:
 	_left_battery.shot = shot
@@ -348,6 +365,11 @@ func crown_captain() -> void:
 ## Where Captain Snap stands on deck, in the world.
 func get_captain_spot() -> Vector2:
 	return to_global(OldBarnacleVisuals.CAPTAIN_SPOT)
+
+
+## Tells everybody aboard that a crab ship has gone down.
+func notice_sinking(at: Vector2) -> void:
+	enemy_sunk.emit(at)
 
 
 ## How loaded a broadside is (`side` -1 = left, 1 = right): 0 just fired, 1 ready.

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cmfj1vcknn312"]
+
+[ext_resource type="Script" uid="uid://dh4307pml0x0a" path="res://scenes/tricks/powder_keg.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://2quttv12eqw0" path="res://scenes/tricks/keg_blast.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bhigpenbxll0e" path="res://scenes/effects/wood_burst.tscn" id="3"]
+
+[node name="PowderKeg" type="Node"]
+script = ExtResource("1")
+blast_scene = ExtResource("2")
+burst_scene = ExtResource("3")

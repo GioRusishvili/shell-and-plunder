@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cfn4yjwev3lae"]
+
+[ext_resource type="Script" uid="uid://c1l7aem7lgbvo" path="res://scenes/tricks/ambush.gd" id="1"]
+
+[node name="Ambush" type="Node"]
+script = ExtResource("1")

@@ -165,7 +165,7 @@ func _on_died() -> void:
 	_hurtbox.set_active(false)
 	_burst_apart(global_position)
 	_loot_drop.drop(global_position)
-	sunk.emit()
+	sunk.emit(global_position)
 
 
 func _has_got_away() -> bool:

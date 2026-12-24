@@ -47,6 +47,10 @@
 [ext_resource type="Resource" uid="uid://gamwepy5i3te" path="res://data/finds/chain_shot.tres" id="49_chain_shot"]
 [ext_resource type="Resource" uid="uid://cgwr6s3mjaq5c" path="res://data/finds/fire_shot.tres" id="49_fire_shot"]
 [ext_resource type="Resource" uid="uid://cync5na84frrb" path="res://data/finds/grapeshot.tres" id="49_grapeshot"]
+[ext_resource type="Resource" uid="uid://doi2gky1rbm0v" path="res://data/finds/ambush.tres" id="50_ambush"]
+[ext_resource type="Resource" uid="uid://dpwvituead2x2" path="res://data/finds/big_splash.tres" id="50_big_splash"]
+[ext_resource type="Resource" uid="uid://dlqjws1xt80d8" path="res://data/finds/mirror_shell.tres" id="50_mirror_shell"]
+[ext_resource type="Resource" uid="uid://3q12rklolw61" path="res://data/finds/powder_keg.tres" id="50_powder_keg"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
@@ -139,7 +143,7 @@ archipelago = NodePath("../Archipelago")
 
 [node name="Haul" type="Node" parent="."]
 script = ExtResource("48_haul")
-pool = Array[ExtResource("48_find")]([ExtResource("48_extra_cannon"), ExtResource("48_black_powder"), ExtResource("48_long_barrels"), ExtResource("48_spare_planks"), ExtResource("48_clean_belly"), ExtResource("48_whale_lungs"), ExtResource("48_polished_shell"), ExtResource("49_chain_shot"), ExtResource("49_grapeshot"), ExtResource("49_fire_shot")])
+pool = Array[ExtResource("48_find")]([ExtResource("48_extra_cannon"), ExtResource("48_black_powder"), ExtResource("48_long_barrels"), ExtResource("48_spare_planks"), ExtResource("48_clean_belly"), ExtResource("48_whale_lungs"), ExtResource("48_polished_shell"), ExtResource("49_chain_shot"), ExtResource("49_grapeshot"), ExtResource("49_fire_shot"), ExtResource("50_mirror_shell"), ExtResource("50_big_splash"), ExtResource("50_ambush"), ExtResource("50_powder_keg")])
 
 [node name="FindScreen" parent="." instance=ExtResource("48_screen")]
 

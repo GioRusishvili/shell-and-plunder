@@ -231,7 +231,7 @@ func _post_flagship() -> void:
 	flagship.fight_broken_off.connect(_on_boss_fight_broken_off)
 	flagship.mortar_loaded.connect(_on_mortar_loaded)
 	flagship.escorts_called.connect(_on_escorts_called)
-	flagship.sunk.connect(_on_flagship_beaten)
+	flagship.sunk.connect(_on_flagship_beaten.unbind(1))
 	flagship.ran_aground.connect(_on_flagship_ran_aground)
 	var hideout: AdmiralsIsland = island.landmark as AdmiralsIsland
 	hideout.rematch = _get_rematch()
@@ -340,7 +340,8 @@ func _on_gull_dazed() -> void:
 		_hud.show_shout(_barnacle.get_crew().pick_random().member, "It's dizzy! Shoot it!")
 
 
-func _on_crab_sunk() -> void:
+func _on_crab_sunk(at: Vector2) -> void:
+	_barnacle.notice_sinking(at)
 	ships_sunk += 1
 	_hud.show_ships_sunk(ships_sunk)
 	_camera.add_trauma(crab_sunk_shake)

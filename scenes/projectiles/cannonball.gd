@@ -3,7 +3,8 @@ extends Area2D
 ## A cannonball skimming over the water. It flies in a straight line until it strikes
 ## a Hurtbox or an island, or until its flight time is up and it drops into the sea.
 ##
-## An armored Hurtbox sends it back: it bounces off, hurts nobody any more and drops into the sea.
+## An armored Hurtbox sends it away: it bounces off, hurts nobody any more and drops into the sea. Unless that Hurtbox
+## throws cannonballs back: then it flies home.
 ##
 ## In the end it becomes its own effect: the ball hides, a burst or a splash plays
 ## as its child, and the cannonball removes itself once that effect is gone.
@@ -24,6 +25,8 @@ extends Area2D
 
 ## What kind of shot it is. Null for an ordinary cannonball. Set it before adding the ball.
 var shot: Shot
+## The battery that fired it, which is where it goes when it is thrown back.
+var fired_by: CannonBattery
 ## Damage an ordinary ball deals on a hit.
 var damage: int = 10
 var velocity: Vector2 = Vector2.ZERO
@@ -49,8 +52,7 @@ func _ready() -> void:
 	# on: Godot treats an area without it as static, and two static things never meet.
 	collision_mask |= blocked_by  # `|` adds these layers to the ones already in the mask
 	body_entered.connect(_on_body_entered)
-	if shot != null:
-		_visuals.look = shot.look
+	_show_shot()
 
 
 func _physics_process(delta: float) -> void:
@@ -74,7 +76,10 @@ func _on_area_entered(area: Area2D) -> void:
 	var hit_damage: int = damage if shot == null else shot.get_damage(damage, _age / flight_time)
 	var push: float = 1.0 if shot == null else shot.push
 	if not hurtbox.take_hit(hit_damage, direction * push):
-		_bounce_off(hurtbox.global_position)
+		if hurtbox.thrown_back_by != null and fired_by != null:
+			_fly_back(hurtbox.thrown_back_by)
+		else:
+			_bounce_off(hurtbox.global_position)
 		return
 	if shot != null:
 		hurtbox.afflict(shot, damage)
@@ -109,6 +114,30 @@ func _bounce_off(middle: Vector2) -> void:
 	var progress: float = _age / flight_time
 	flight_time = bounce_time
 	_age = bounce_time * minf(progress, 1.0 - progress)
+
+
+# From now on it belongs to the other side: it hits as hard as that side's cannonballs and carries their special shot.
+func _fly_back(new_owner: CannonBattery) -> void:
+	const OVERSHOOT: float = 80.0
+	var speed: float = maxf(velocity.length(), new_owner.projectile_speed)
+	var way: Vector2 = -velocity
+	if is_instance_valid(fired_by):
+		way = fired_by.global_position - global_position
+		way += fired_by.carrier_velocity * way.length() / speed  # the ship sails on in the meantime
+	velocity = way.normalized() * speed
+	flight_time = (way.length() + OVERSHOOT) / speed
+	_age = 0.0
+	damage = new_owner.damage
+	shot = new_owner.shot
+	fired_by = new_owner
+	_show_shot()
+	# Physics settings can't change mid-hit, so these wait for the end of the frame.
+	set_deferred(&"collision_layer", new_owner.projectile_layer)
+	set_deferred(&"collision_mask", new_owner.projectile_mask | blocked_by)
+
+
+func _show_shot() -> void:
+	_visuals.look = Shot.Look.BALL if shot == null else shot.look
 
 
 func _make_effect(scene: PackedScene) -> Node2D:

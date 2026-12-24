@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TrickFind" format=3 uid="uid://doi2gky1rbm0v"]
+
+[ext_resource type="Script" uid="uid://bnjcr63ngp7x4" path="res://scripts/trick_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://c5pdkd0o6uyf1" path="res://assets/sprites/finds/ambush.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://cfn4yjwev3lae" path="res://scenes/tricks/ambush.tscn" id="3_trick"]
+
+[resource]
+script = ExtResource("1_find")
+trick_scene = ExtResource("3_trick")
+id = &"ambush"
+title = "Ambush"
+description = "After hiding or a dive: a loaded volley that hits 75% harder."
+icon = ExtResource("2_icon")
+most = 1
+note = "Hide more: Polished shell"

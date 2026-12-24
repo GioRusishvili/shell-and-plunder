@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TrickFind" format=3 uid="uid://dlqjws1xt80d8"]
+
+[ext_resource type="Script" uid="uid://bnjcr63ngp7x4" path="res://scripts/trick_find.gd" id="1_find"]
+[ext_resource type="Texture2D" uid="uid://b754ymt1gcieo" path="res://assets/sprites/finds/mirror_shell.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://dhq4lckjq56x1" path="res://scenes/tricks/mirror_shell.tscn" id="3_trick"]
+
+[resource]
+script = ExtResource("1_find")
+trick_scene = ExtResource("3_trick")
+id = &"mirror_shell"
+title = "Mirror shell"
+description = "Cannonballs that hit your shell fly back, as hard as your own."
+icon = ExtResource("2_icon")
+most = 1
+note = "Carries your special shot"

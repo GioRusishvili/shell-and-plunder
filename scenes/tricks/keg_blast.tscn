@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://2quttv12eqw0"]
+
+[ext_resource type="PackedScene" uid="uid://dmjsveew4tnu1" path="res://scenes/effects/blast.tscn" id="1"]
+
+[node name="KegBlast" instance=ExtResource("1")]
+radius = 200.0
+fuse = 0.4
+push = 2.0

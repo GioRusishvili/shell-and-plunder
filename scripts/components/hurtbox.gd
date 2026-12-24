@@ -17,6 +17,8 @@ signal blocked(direction: Vector2)
 
 ## While this is on, nothing gets through. The owner switches it.
 var is_armored: bool = false
+## Cannonballs that glance off fly back to whoever fired them, as if this battery had fired them. Null: they only bounce.
+var thrown_back_by: CannonBattery
 
 
 func _ready() -> void:
@@ -43,6 +45,13 @@ func afflict(shot: Shot, damage: int) -> void:
 ## Finds an active hurtbox on the layers in `mask` that touches a circle, or null. `node` can be any node in the scene
 ## tree; it only tells which world to look in.
 static func find_at(node: Node2D, spot: Vector2, radius: float, mask: int) -> Hurtbox:
+	var all: Array[Hurtbox] = find_all_at(node, spot, radius, mask)
+	return null if all.is_empty() else all[0]
+
+
+## Finds all of them.
+static func find_all_at(node: Node2D, spot: Vector2, radius: float, mask: int) -> Array[Hurtbox]:
+	var all: Array[Hurtbox] = []
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = radius
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
@@ -54,8 +63,8 @@ static func find_at(node: Node2D, spot: Vector2, radius: float, mask: int) -> Hu
 	for found: Dictionary in node.get_world_2d().direct_space_state.intersect_shape(query):
 		var hurtbox: Hurtbox = found.collider as Hurtbox
 		if hurtbox != null and hurtbox.monitorable:
-			return hurtbox
-	return null
+			all.append(hurtbox)
+	return all
 
 
 ## Turns the hurtbox on or off, e.g. off while its owner is sunk. Deferred, because
