@@ -6,7 +6,8 @@ extends CrabOnFoot
 ## count. So every attack is also a chance, for whoever has the right answer:
 ## - SWEEP: blow after blow, straight at Snap. Hide: a blow that glances off a shell makes the admiral dizzy. Or run,
 ##   until the admiral is out of breath.
-## - CHARGE: a mad rush along a red lane. Step aside, and it ends dizzy at the next wall.
+## - CHARGE: a mad rush along a red lane. Step aside, and it ends dizzy at the next wall. It needs a run-up: with the
+##   water or a wall right ahead, the admiral chooses something else.
 ## - BOMBS: they fall on red circles. Keep moving.
 ## - SPIN: round and round with the blade out, and after Snap. It lasts longer than anybody can stay in a shell, so run.
 ##   Nobody can spin like that without getting dizzy.
@@ -56,6 +57,8 @@ enum Attack { SWEEP, CHARGE, BOMBS, SPIN }
 @export_range(0.0, 3000.0, 10.0, "suffix:px/s") var charge_speed: float = 620.0
 @export_range(0.0, 3000.0, 10.0, "suffix:px") var charge_length: float = 520.0
 @export_range(0.0, 200.0, 1.0, "suffix:px") var charge_radius: float = 30.0
+## A run-up shorter than this isn't worth it, and nobody gets dizzy from it.
+@export_range(0.0, 3000.0, 10.0, "suffix:px") var shortest_charge: float = 230.0
 ## Dizzy for this long after the last charge.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var crash_dizzy_time: float = 1.7
 
@@ -176,6 +179,9 @@ func _chase(delta: float) -> void:
 	if _attack == Attack.CHARGE and _is_target_hidden():
 		_run_to(target.global_position, 1.0, delta)
 		return
+	if _attack == Attack.CHARGE and _get_room(way.angle()) < shortest_charge:
+		_choose_next_attack()
+		return
 	_stand(delta)
 	_face(way.angle(), delta)
 	if _rest_left <= 0.0 and absf(angle_difference(rotation, way.angle())) < 0.35:
@@ -288,7 +294,7 @@ func _end_rush() -> void:
 	if _charges_left > 0:
 		_has_hit = false
 		_aim()
-	elif _has_hit:
+	elif _has_hit or _charged < shortest_charge:
 		_choose_next_attack()
 	else:
 		_get_dizzy(crash_dizzy_time)
@@ -385,12 +391,12 @@ func _update_visuals() -> void:
 	var is_aiming: bool = phase == Phase.FIGHTING and _attack == Attack.CHARGE and _charged < 0.0
 	var is_spinning: bool = phase == Phase.FIGHTING and _attack == Attack.SPIN
 	_admiral_visuals.ring = minf(_phase_time / spin_warning, 1.0) if is_spinning else 0.0
-	_admiral_visuals.show_lane(minf(_phase_time / aim_time, 1.0) if is_aiming else 0.0, _get_lane_length() if is_aiming else 0.0)
+	_admiral_visuals.show_lane(minf(_phase_time / aim_time, 1.0) if is_aiming else 0.0, _get_room(rotation) if is_aiming else 0.0)
 
 
-# As far as the next wall.
-func _get_lane_length() -> float:
-	var end: Vector2 = global_position + Vector2.from_angle(rotation) * charge_length
+# How far a charge in this direction can go: as far as the next wall, or its full length.
+func _get_room(angle: float) -> float:
+	var end: Vector2 = global_position + Vector2.from_angle(angle) * charge_length
 	var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, end, BARRIER)
 	var found: Dictionary = get_world_2d().direct_space_state.intersect_ray(ray)
 	return charge_length if found.is_empty() else global_position.distance_to(found["position"])
