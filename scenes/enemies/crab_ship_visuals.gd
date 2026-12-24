@@ -163,7 +163,7 @@ func _draw_eyes() -> void:
 		draw_line(stalk_base, eye, shell_color, 3.0, true)
 		draw_circle(eye, 7.5, Palette.WHITE)
 		draw_circle(eye, 7.5, Palette.CRAB_DARK, false, 2.0, true)
-		if sink_progress > 0.0:
+		if _is_dizzy():
 			# Dizzy spiral eyes while sinking.
 			var spiral: PackedVector2Array = PackedVector2Array()
 			for i: int in 16:
@@ -208,6 +208,10 @@ func _draw_sail() -> void:
 	var flutter: float = sin(_time * 9.0) * 2.0
 	draw_colored_polygon(PackedVector2Array([Vector2(MAST_X, -3.0), Vector2(MAST_X - 18.0, flutter - 1.0), Vector2(MAST_X, 3.0)]), Palette.NAVY_DARK)
 	draw_circle(Vector2(MAST_X, 0.0), 4.0, Palette.GOLD)
+
+
+func _is_dizzy() -> bool:
+	return sink_progress > 0.0
 
 
 func _draw_bubbles() -> void:

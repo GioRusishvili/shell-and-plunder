@@ -286,7 +286,11 @@ func _make_landmark(kind: Kind, farness: float) -> Landmark:
 			crab_camp.raid_ended.connect(raid_ended.emit)
 			landmark = crab_camp
 		Kind.ADMIRAL:
-			landmark = admirals_island_scene.instantiate() as Landmark
+			var hideout: AdmiralsIsland = admirals_island_scene.instantiate() as AdmiralsIsland
+			hideout.waves = waves
+			hideout.raid_began.connect(raid_began.emit)
+			hideout.raid_ended.connect(raid_ended.emit)
+			landmark = hideout
 		_:
 			var chest: TreasureChest = chest_scene.instantiate() as TreasureChest
 			chest.gold = roundi(lerpf(nearest_treasure, farthest_treasure, farness))

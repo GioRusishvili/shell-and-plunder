@@ -55,8 +55,8 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var player_blocked_shake: float = 0.15
 ## Shake added when a crab ship is sunk.
 @export_range(0.0, 1.0, 0.05) var crab_sunk_shake: float = 0.6
-## Shake added when the flagship is sunk.
-@export_range(0.0, 1.0, 0.05) var flagship_sunk_shake: float = 1.0
+## Shake added when the flagship is beaten.
+@export_range(0.0, 1.0, 0.05) var flagship_beaten_shake: float = 1.0
 ## Shake added when a crab fort falls.
 @export_range(0.0, 1.0, 0.05) var fort_destroyed_shake: float = 0.9
 ## Shake added when a target is destroyed.
@@ -171,13 +171,17 @@ func _post_flagship() -> void:
 	if island == null:
 		return
 	var spot: Vector2 = _archipelago.find_anchorage(island, flagship_from_shore, flagship_clearance)
-	var flagship: Flagship = _waves.post_flagship(spot, island.position.angle_to_point(spot) + PI / 2.0)
+	var flagship: Flagship = _waves.post_flagship(spot, island.position.angle_to_point(spot) + PI / 2.0, island.position)
 	flagship.fight_began.connect(_on_boss_fight_began.bind(flagship))
 	flagship.health_changed.connect(_hud.show_boss_health)
 	flagship.fight_broken_off.connect(_on_boss_fight_broken_off)
 	flagship.mortar_loaded.connect(_on_mortar_loaded)
 	flagship.escorts_called.connect(_on_escorts_called)
-	flagship.sunk.connect(_on_flagship_sunk)
+	flagship.sunk.connect(_on_flagship_beaten)
+	flagship.ran_aground.connect(_on_flagship_ran_aground)
+	var hideout: AdmiralsIsland = island.landmark as AdmiralsIsland
+	hideout.duel_began.connect(_on_duel_began)
+	hideout.duel_won.connect(_on_duel_won)
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only
@@ -262,7 +266,7 @@ func _on_crab_sunk() -> void:
 func _on_boss_fight_began(flagship: Flagship) -> void:
 	_waves.is_on_hold = true
 	_flock.call_off()
-	_hud.show_boss(flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
+	_hud.show_boss("The Royal Pincer", flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
 	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
 
 
@@ -283,13 +287,31 @@ func _on_escorts_called(count: int) -> void:
 	_hud.announce("Reinforcements!", "The flagship is burning and calls for help")
 
 
-func _on_flagship_sunk() -> void:
+func _on_flagship_beaten() -> void:
+	_hud.hide_boss()
+	_hud.announce("The flagship is beaten!", "It is burning, and limps to the shore")
+	_camera.add_trauma(flagship_beaten_shake)
+
+
+# A full break before the next wave: enough time to follow the admiral.
+func _on_flagship_ran_aground() -> void:
 	_waves.is_on_hold = false
 	_waves.restart_break()
+	_hud.announce("Aground!", "The Crab Admiral flees ashore. After them!")
+	var hideout: AdmiralsIsland = _archipelago.get_admirals_island().landmark as AdmiralsIsland
+	var admiral: CrabAdmiral = hideout.let_admiral_ashore()
+	admiral.health_changed.connect(_hud.show_boss_health)
+	admiral.crashed.connect(_camera.add_trauma.bind(snap_hit_shake))
+
+
+func _on_duel_began(admiral: CrabAdmiral) -> void:
+	_hud.show_boss("The Crab Admiral", admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
+	_hud.announce("The Crab Admiral!", "That shell is hard. Strike when the admiral is dizzy")
+
+
+func _on_duel_won() -> void:
 	_hud.hide_boss()
-	_hud.announce("The flagship is sunk!", "The Crab Admiral has lost the pride of the navy")
-	_camera.add_trauma(flagship_sunk_shake)
-	(_archipelago.get_admirals_island().landmark as AdmiralsIsland).is_guarded = false
+	_camera.add_trauma(fort_destroyed_shake)
 
 
 func _on_gold_collected(amount: int) -> void:
@@ -364,6 +386,7 @@ func _on_chart_piece_found() -> void:
 
 func _on_raid_ended(was_knocked_out: bool) -> void:
 	_waves.is_on_hold = false
+	_hud.hide_boss()  # in case it was the admiral
 	_barnacle.cast_off()
 	_barnacle.set_captain_aboard(true)
 	if not was_knocked_out:

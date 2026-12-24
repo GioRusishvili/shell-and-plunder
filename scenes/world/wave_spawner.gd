@@ -141,11 +141,13 @@ func post_guards(middle: Vector2, ring_radius: float, count: int) -> void:
 		crab.reset_physics_interpolation()
 
 
-## Puts the Crab Admiral's flagship at anchor at this spot. Like a guard, it belongs to no wave.
-func post_flagship(spot: Vector2, heading: float) -> Flagship:
+## Puts the Crab Admiral's flagship at anchor at this spot, to guard the island around `island_middle`. It belongs to no
+## wave.
+func post_flagship(spot: Vector2, heading: float, island_middle: Vector2) -> Flagship:
 	var flagship: Flagship = _make_crab(flagship_scene) as Flagship
 	flagship.position = spot
 	flagship.rotation = heading
+	flagship.island_middle = island_middle
 	flagship.sunk.connect(crab_sunk.emit)
 	enemy_parent.add_child(flagship)
 	flagship.reset_physics_interpolation()

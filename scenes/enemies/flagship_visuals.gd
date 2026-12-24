@@ -17,6 +17,8 @@ const HOLES: Array[Vector2] = [Vector2(8.0, 30.0), Vector2(-52.0, -28.0), Vector
 
 ## How battered it looks: 0 not at all, 1 smoking, 2 on fire. Set by the ship.
 var damage_shown: int = 0
+## Whether it is beaten, and nobody gives orders on the cabin roof any more. Set by the ship.
+var is_abandoned: bool = false
 
 var _hull: Transform2D = Transform2D.IDENTITY  # bobbing, recoil and sinking, for the whole ship
 
@@ -44,7 +46,8 @@ func _draw() -> void:
 	_place_part(Vector2.ZERO, 1.0)
 	_draw_mortar()
 	_draw_cabin()
-	_draw_admiral(CABIN.get_center())
+	if not is_abandoned:
+		_draw_admiral(CABIN.get_center())
 	if sink_progress <= 0.0:
 		for i: int in damage_shown * 2:
 			_draw_fire(HOLES[i], i)
@@ -57,6 +60,10 @@ func _draw() -> void:
 		MarkArt.draw_mark(self, "?", MARK_HEIGHT, _time)
 	elif _alarm_time_left > 0.0:
 		MarkArt.draw_mark(self, "!", MARK_HEIGHT, _time)
+
+
+func _is_dizzy() -> bool:
+	return is_abandoned or super()
 
 
 # From here on, everything is drawn around this spot on the ship, and this much bigger.

@@ -139,6 +139,14 @@ func head_for(spot: Vector2, position: Vector2, heading: float, turn_rate: float
 	steer = _steer_toward(heading, desired_heading, turn_rate)
 
 
+## Sails straight at a spot, whatever is in the way.
+func steer_straight_for(spot: Vector2, position: Vector2, heading: float, turn_rate: float) -> void:
+	wants_fire_left = false
+	wants_fire_right = false
+	throttle = approach_throttle
+	steer = _steer_toward(heading, position.angle_to_point(spot), turn_rate)
+
+
 # Switches states. Each way in is stricter than the way out (hysteresis), which stops the
 # brain flickering between two states when the target sits right at the edge.
 func _update_state(heading: float, to_target: Vector2, to_aim: Vector2, delta: float) -> void:

@@ -87,7 +87,7 @@ func _physics_process(delta: float) -> void:
 		var from_plank: float = to_local(_snap.global_position).distance_to(_landing)
 		if from_plank > plank_reach * 2.0:
 			_has_left_plank = true
-		elif _has_left_plank and from_plank < plank_reach and _is_snap_heading_aboard():
+		elif _has_left_plank and _can_go_aboard() and from_plank < plank_reach and _is_snap_heading_aboard():
 			_go_aboard()
 
 
@@ -128,6 +128,11 @@ func _get_obstructions() -> Array[PackedVector2Array]:
 # Snap has stepped off the gangplank.
 func _on_ashore() -> void:
 	pass
+
+
+# Whether the gangplank is there to go back over.
+func _can_go_aboard() -> bool:
+	return true
 
 
 # Snap goes back or has been knocked out, so there is nobody to fight any more.
