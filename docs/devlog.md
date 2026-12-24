@@ -2832,3 +2832,63 @@ The duel, eight each:
 - Why the waves start later instead of every crab getting stronger with every upgrade.
 - What `follow_share` does, and why turning at once is the wrong answer to a ram.
 - What `call_deferred()` waits for.
+
+---
+
+## Step 46: victory and Snap's upgrades (2026-12-24)
+
+### What was built
+
+- **The crown.** When the admiral falls, the crown flies in an arc onto Snap's hat, with a fanfare. It is saved in that very moment, so not
+  even a shipwreck on the way home takes it back.
+- **A quiet way home.** The crab navy gives up: no more waves on this voyage (`WaveSpawner.give_up()`).
+- **The ending.** Whoever comes home after a victory sees "Victory!" with fireworks and the crowns won so far.
+- **The trophy** stands in the cove. Every further crown adds a star.
+- **The Captain tab** in the shop: a fourth heart (250 gold) and a sharper cutlass (350 gold). It is there from the start, but locked until the first
+  victory, so that everybody can see what the fight is good for.
+- **The rematch.** The chart is used up, and three new pieces lead to the next admiral, who has 9 more health for every crown and gets furious
+  earlier. The flagship gets 3 % more health and damage. After the third crown, it gets no harder.
+
+### Concepts
+
+- **An ending needs a moment, a reward and a way on.** The moment is the crown in the air. The reward is what you can only get here. The way on is the rematch, for
+  those who don't want to stop.
+- **Save the big things at once.** The gold of a run is only safe at home, and that is exciting. Losing the crown to a stray cannonball would only be
+  sad.
+- **A parabola** is what every throw looks like: `height * 4 * share * (1 - share)` is 0 at the start and at the end, and `height` in the
+  middle. The node itself runs along the ground, and only the drawing goes up.
+- **Data instead of new code.** The two upgrades are only two more `.tres` files. The one new thing about them is a number, `crowns_needed`, and the shop
+  needs no `if` with a name in it.
+- **A dictionary instead of a chain of `if`s.** Each tab belongs to a list, and `toggled` already says "on" or "off", which is just what
+  `set_visible()` wants to hear.
+
+### Measured, not guessed
+
+The first numbers for the rematch (5 more health per crown) looked fine, until the bot got Snap's new upgrades as well: then even the hardest rematch
+was won 7 times out of 8 by a player with normal reactions, while the first duel is won 5 times. An enemy has to be measured against what the
+player has *by then*. Eight duels each, always hiding from the blows:
+
+| Duel | Upgrades for Snap | reacts after 0.25 s | reacts after 0.45 s |
+|---|---|---|---|
+| First admiral | not for sale yet | 7 | 5 |
+| First rematch | none bought | 6 | not measured |
+| First rematch | both | not measured | 7 |
+| Hardest rematch | both | 7 | 5 |
+
+The flagship is the other way round: by then there is nothing left to buy for the ship. With 5 % more per crown, a bot with all upgrades won 0 of 3 against the
+hardest one, with 3 % it is 4 of 6. That bot has no crew and never dives.
+
+### Key files
+
+- `scenes/raid/flying_crown.gd`: the arc
+- `scripts/game_state.gd`: `win_crown()`, `is_unlocked()`
+- `scenes/world/main.gd`: `_on_duel_won()`, the group "The Crab Admiral"
+- `scenes/ui/fireworks.gd`, `scenes/ui/game_over_screen.gd`: `show_victory()`
+- `scenes/cove/home_cove.gd`: the tabs
+- `data/upgrades/hearts.tres`, `data/upgrades/cutlass.tres`
+
+### Before moving on, make sure you understand
+
+- Why the crown is saved in the duel, but the gold only at home.
+- How the crown can fly up although its node never leaves the ground.
+- Why an upgrade that isn't for sale yet is shown all the same.

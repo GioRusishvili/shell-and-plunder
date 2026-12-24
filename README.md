@@ -25,7 +25,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 ## How to play
 
 - The game opens in your **home cove**. Spend gold there on permanent upgrades (health, sailing
-  speed, reload time and cannon damage), then press **Set sail!** to start a run.
+  speed, reload time and cannon damage; once you have beaten the Crab Admiral, also for Captain Snap), then press **Set sail!** to start a run.
 - Raise the sails to pick up speed, and steer. Old Barnacle is big and heavy: it takes time
   to speed up, slow down and turn.
 - Cannons only fire **sideways**. Turn side-on to a target, then fire the left (Q) or right
@@ -99,6 +99,10 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 
   At half health the admiral gets furious: two charges in a row, and more bombs. If you are knocked out, you can land again
   in the same run, but by then the admiral has recovered
+- **Win the duel**, and the admiral's **crown** is yours for good. The crab navy gives up, so no more waves come on this voyage:
+  sail home and celebrate. In the cove, the crown gets a place of honour, and the shop starts selling upgrades for
+  **Captain Snap**: a fourth heart, and a cutlass that counts double
+- The chart is used up then. Three new pieces lead to a rematch against a tougher admiral, up to the third one
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -165,7 +169,9 @@ godot -e --path .     # open the editor
 - **v0.5 (done):** hiding in the shell, diving, and seagulls that dive-bomb you
 - **v0.6 (done):** on-foot island raids: crab camps with palisades and a chained chest, crab sailors and
   coconut throwers, a cutlass, and a shell to hide in
-- **v0.7 (in progress):** harder opponents with new attacks (done), and the Crab Admiral: a sea chart that leads to the hideout, a flagship with tricks of its own and a duel ashore (done), and a proper ending
+- **v0.7 (in progress):** harder opponents with new attacks, and the Crab Admiral: a sea chart that leads to the
+  hideout, a flagship with tricks of its own, a duel ashore, a victory with a crown to keep, and upgrades for Captain
+  Snap (all done). Still to come: a last round of balancing
 
 ## Project layout
 
