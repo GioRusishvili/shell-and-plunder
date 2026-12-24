@@ -175,6 +175,8 @@ func _post_flagship() -> void:
 	flagship.fight_began.connect(_on_boss_fight_began.bind(flagship))
 	flagship.health_changed.connect(_hud.show_boss_health)
 	flagship.fight_broken_off.connect(_on_boss_fight_broken_off)
+	flagship.mortar_loaded.connect(_on_mortar_loaded)
+	flagship.escorts_called.connect(_on_escorts_called)
 	flagship.sunk.connect(_on_flagship_sunk)
 
 
@@ -260,7 +262,7 @@ func _on_crab_sunk() -> void:
 func _on_boss_fight_began(flagship: Flagship) -> void:
 	_waves.is_on_hold = true
 	_flock.call_off()
-	_hud.show_boss(flagship.get_health(), flagship.get_max_health())
+	_hud.show_boss(flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
 	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
 
 
@@ -268,6 +270,17 @@ func _on_boss_fight_broken_off() -> void:
 	_waves.is_on_hold = false
 	_hud.hide_boss()
 	_hud.announce("You got away!", "The flagship turns back, and its crew mends the hull")
+
+
+func _on_mortar_loaded() -> void:
+	_camera.add_trauma(crab_sunk_shake)
+	_hud.announce("Mortar!", "Get out of the red circles before the shots land")
+
+
+func _on_escorts_called(count: int) -> void:
+	_camera.add_trauma(crab_sunk_shake)
+	_waves.send_escorts(count)
+	_hud.announce("Reinforcements!", "The flagship is burning and calls for help")
 
 
 func _on_flagship_sunk() -> void:

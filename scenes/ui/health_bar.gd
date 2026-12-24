@@ -68,7 +68,7 @@ func _draw() -> void:
 	# A short shake on each hit, drawn, not done by moving the node.
 	var shake: Vector2 = Vector2(sin(_time * 70.0), cos(_time * 55.0)) * 3.0 * _flash
 	draw_set_transform(shake)
-	var bar: Rect2 = Rect2(BADGE_RADIUS + 8.0, (size.y - BAR_HEIGHT) * 0.5, size.x - BADGE_RADIUS - 12.0, BAR_HEIGHT)
+	var bar: Rect2 = _get_bar()
 	draw_style_box(_frame_style, bar.grow(4.0))
 	draw_style_box(_back_style, bar)
 	if _chip_ratio > _ratio:
@@ -77,6 +77,10 @@ func _draw() -> void:
 	_draw_part(_fill_style, bar, _ratio)
 	_draw_part(_shine_style, Rect2(bar.position + Vector2(4.0, 4.0), Vector2(bar.size.x - 8.0, 6.0)), _ratio)
 	_draw_badge(Vector2(BADGE_RADIUS + 2.0, size.y * 0.5))
+
+
+func _get_bar() -> Rect2:
+	return Rect2(BADGE_RADIUS + 8.0, (size.y - BAR_HEIGHT) * 0.5, size.x - BADGE_RADIUS - 12.0, BAR_HEIGHT)
 
 
 # Draws the left `ratio` share of `rect` (nothing if it would be too thin to look round).

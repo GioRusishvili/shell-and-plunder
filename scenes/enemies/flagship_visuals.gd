@@ -11,6 +11,12 @@ const BIG_DECK: Rect2 = Rect2(-100.0, -54.0, 186.0, 108.0)
 const BIG_CANNON_XS: Array[float] = [-76.0, -38.0, 0.0, 38.0, 76.0]  # keep in step with the batteries' spacing
 const CABIN: Rect2 = Rect2(-122.0, -40.0, 62.0, 80.0)
 const MARK_HEIGHT: float = 135.0
+const MORTAR: Vector2 = Vector2(96.0, 0.0)  # keep in step with the Mortar node
+## Where the deck burns, most important first.
+const HOLES: Array[Vector2] = [Vector2(8.0, 30.0), Vector2(-52.0, -28.0), Vector2(70.0, -26.0), Vector2(-20.0, 8.0)]
+
+## How battered it looks: 0 not at all, 1 smoking, 2 on fire. Set by the ship.
+var damage_shown: int = 0
 
 var _hull: Transform2D = Transform2D.IDENTITY  # bobbing, recoil and sinking, for the whole ship
 
@@ -36,8 +42,12 @@ func _draw() -> void:
 		_place_part(Vector2(mast_x, 0.0), 1.6)
 		_draw_sail()
 	_place_part(Vector2.ZERO, 1.0)
+	_draw_mortar()
 	_draw_cabin()
 	_draw_admiral(CABIN.get_center())
+	if sink_progress <= 0.0:
+		for i: int in damage_shown * 2:
+			_draw_fire(HOLES[i], i)
 	draw_set_transform(Vector2.ZERO)
 	if sink_progress > 0.0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 2.2)
@@ -79,6 +89,28 @@ func _draw_big_cannons() -> void:
 			draw_line(Vector2(x, 44.0 * side), Vector2(x, muzzle_y), Palette.IRON, 11.0, true)
 			draw_circle(Vector2(x, muzzle_y), 7.0, Palette.IRON, true, -1.0, true)
 			draw_circle(Vector2(x, muzzle_y), 3.6, Palette.INK, true, -1.0, true)
+
+
+# A short, fat barrel pointing at the sky.
+func _draw_mortar() -> void:
+	draw_circle(MORTAR, 19.0, Palette.WOOD_DARK, true, -1.0, true)
+	draw_circle(MORTAR, 15.0, Palette.IRON, true, -1.0, true)
+	draw_circle(MORTAR, 15.0, Palette.GOLD, false, 2.5, true)
+	draw_circle(MORTAR, 8.5, Palette.INK, true, -1.0, true)
+
+
+# A hole in the deck with smoke coming out of it, and flames once it is really bad.
+func _draw_fire(at: Vector2, number: int) -> void:
+	const PUFFS: int = 5
+	draw_circle(at, 9.0, Palette.INK, true, -1.0, true)
+	if damage_shown > 1:
+		for i: int in 3:
+			var flicker: float = 1.0 + 0.2 * sin(_time * 11.0 + i * 2.0 + number)
+			draw_circle(at, (13.0 - 4.0 * i) * flicker, [Palette.PIRATE_RED, Palette.CRAB, Palette.GOLD][i], true, -1.0, true)
+	var up: Vector2 = Vector2.UP.rotated(-get_global_transform().get_rotation())  # up on the screen, however the ship lies
+	for i: int in PUFFS:
+		var age: float = fposmod(_time * 0.45 + float(i) / PUFFS + number * 0.13, 1.0)
+		draw_circle(at + up * 85.0 * age, lerpf(6.0, 18.0, age), Color(Palette.IRON, 0.45 * (1.0 - age)), true, -1.0, true)
 
 
 func _draw_cabin() -> void:

@@ -145,8 +145,10 @@ func show_health(current: int, maximum: int) -> void:
 	_health_bar.show_health(current, maximum)
 
 
-## A boss fight begins: the boss's health takes the place of the wave counter.
-func show_boss(current: int, maximum: int) -> void:
+## A boss fight begins: the boss's health takes the place of the wave counter. `turning_points` are the shares of its health
+## at which it starts something new.
+func show_boss(current: int, maximum: int, turning_points: Array[float]) -> void:
+	_boss_bar.notches = turning_points
 	show_boss_health(current, maximum)
 	_boss_bar.show()
 	_wave_label.hide()

@@ -5,6 +5,16 @@ extends HealthBar
 
 ## Written on the bar instead of the numbers.
 @export var boss_name: String = "The Royal Pincer"
+## Notches in the bar, where the boss starts something new: shares of its health.
+@export var notches: Array[float] = [0.67, 0.34]
+
+
+func _draw() -> void:
+	super()
+	var bar: Rect2 = _get_bar()
+	for notch: float in notches:
+		var x: float = bar.position.x + bar.size.x * notch
+		draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Palette.WOOD_DARK, 4.0)
 
 
 # How much is left doesn't need numbers: the long bar shows it.

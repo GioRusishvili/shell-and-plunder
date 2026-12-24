@@ -152,6 +152,14 @@ func post_flagship(spot: Vector2, heading: float) -> Flagship:
 	return flagship
 
 
+## Sends in crab ships that belong to no wave, from different sides.
+func send_escorts(count: int) -> void:
+	for i: int in count:
+		var crab: CrabShip = _make_crab(crab_scene)
+		crab.sunk.connect(crab_sunk.emit)
+		_let_in(crab)
+
+
 ## A break that is already running starts over.
 func restart_break() -> void:
 	if phase == Phase.BREAK:
@@ -183,11 +191,16 @@ func _spawn_crab() -> void:
 	var tougher_waves: int = maxi(wave - tougher_from_wave + 1, 0)
 	crab.health_scale = 1.0 + health_added_per_wave * tougher_waves
 	crab.reload_scale = maxf(1.0 - reload_cut_per_wave * tougher_waves, min_reload_scale)
+	crab.sunk.connect(_on_crab_sunk)
+	_let_in(crab)
+
+
+# Puts a crab on the water out of sight, sailing toward the target.
+func _let_in(crab: CrabShip) -> void:
 	var from_target: Vector2 = _find_open_side()
 	crab.position = target.global_position + from_target * spawn_distance
 	crab.rotation = (-from_target).angle()  # facing the target
 	crab.velocity = -from_target * 100.0  # already under way
-	crab.sunk.connect(_on_crab_sunk)
 	enemy_parent.add_child(crab)
 	crab.reset_physics_interpolation()
 
