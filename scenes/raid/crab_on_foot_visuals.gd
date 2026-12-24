@@ -18,6 +18,8 @@ var wind_up: float = 0.0
 var is_out: bool = false
 ## How far it has dug itself into the sand, from 0 to 1. Set by the crab.
 var sinking: float = 0.0
+## How big the crab is, compared to a sailor.
+@export_range(0.1, 5.0, 0.05) var bulk: float = 1.0
 
 var _time: float = 0.0
 
@@ -35,7 +37,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_draw_on_ground()
-	var size: Vector2 = Vector2.ONE * (1.0 - sinking)
+	var size: Vector2 = Vector2.ONE * (1.0 - sinking) * bulk
 	if size.x <= 0.01:
 		return
 	draw_set_transform(Vector2(3.0, 6.0).rotated(-global_rotation), 0.0, size)  # always to the lower right
@@ -115,7 +117,7 @@ func _draw_on_its_back() -> void:
 # An exclamation mark over the head: up on the screen, whichever way the crab faces.
 func _draw_alert() -> void:
 	var hop: float = 4.0 * absf(sin(_time * 10.0))
-	draw_set_transform(Vector2(0.0, -36.0 - hop).rotated(-global_rotation), -global_rotation)
+	draw_set_transform(Vector2(0.0, -36.0 * bulk - hop).rotated(-global_rotation), -global_rotation)
 	for part: Array in [[Palette.INK, 9.0], [Palette.GOLD, 5.0]]:
 		draw_line(Vector2(0.0, -14.0), Vector2(0.0, -3.0), part[0], part[1], true)
 		draw_circle(Vector2(0.0, 6.0), part[1] * 0.6, part[0], true, -1.0, true)

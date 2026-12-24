@@ -48,9 +48,13 @@ func hold_fire(seconds: float) -> void:
 func bombard(ship: OldBarnacle, shots: int) -> void:
 	if not is_ready() or global_position.distance_to(ship.global_position) > reach:
 		return
+	bombard_spot(ship.global_position + Foresight.get_way(ship.velocity, ship.get_turn_rate(), fall_time), shots)
+
+
+## Fires a volley at a spot in the world, loaded or not.
+func bombard_spot(middle: Vector2, shots: int) -> void:
 	_reload_time_left = cooldown
 	_next_shot_in = 0.0
-	var middle: Vector2 = ship.global_position + Foresight.get_way(ship.velocity, ship.get_turn_rate(), fall_time)
 	_landing_spots = [middle]
 	var first_angle: float = randf() * TAU
 	for i: int in shots - 1:
