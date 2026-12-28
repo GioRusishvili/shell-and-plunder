@@ -3412,3 +3412,43 @@ The first step of v0.9, "The Kraken".
 - Why the main scene doesn't need to know which part of the fight it is to fill the bar.
 - What would go wrong if the ink came before the arms in the scene tree.
 - Why it is better to look at the health than to remember "the head was out" when the ship comes back.
+
+## Step 57: the pearl (2026-12-29)
+
+### What was built
+
+- **The end of the story**, told at sea in ten short steps (`KrakenFinale`). The kraken isn't wicked: the crabs stole its pearl and put it into the Admiral's crown. That is why the whirlpool only opens to somebody who has won that crown.
+- **The kraken is calmed, not killed.** The head stays up, looks sad, gets its pearl and smiles. The whirlpool closes, and the crab navy gives up for the rest of the voyage.
+- **Inky**, a baby kraken, joins the crew. Its **big hug** holds up to three ships nearby for five seconds. Until then, its card in the cove only shows a dark shape and "???".
+- **Credits** (`Credits`) after the first time, on the way home. Later there is a button for them in the cove.
+- **Rematches**: 15% more health and 7% faster moves each time, up to the third. The story is shorter then, and instead of a new friend there is extra gold.
+
+### Concepts
+
+- **A cutscene is a list.** `play()` reads like a script for a play: every line with `await` waits until that part is over. As a state machine, it would need a phase, a timer and a `match` branch for every line.
+- **Cutting.** While the screen is dark, the ship is put in its place and the camera jumps. Nobody sees it. Films do the same.
+- **Set up and pay off.** An empty hollow on the forehead (step 56), a pearl on the crown: things the player has seen long before they mean something. That is how a story gets by with 40 words.
+- **Save first, then celebrate.** Everything is saved before the story begins. Whoever closes the game in the middle loses nothing.
+- **`Engine.time_scale`** makes the whole game run faster. Holding a key hurries the story, without a second way through it for those who skip. It belongs to the engine and not to the scene, so `_exit_tree()` has to put it back.
+- **`process_mode`** can freeze a part of the game. The coins on the water have only so long to live. In the first version, they faded away during the story, and nobody could collect them.
+- **One effect, two causes.** The big hug is a `Shot`, like chain shot, only that nobody fires it. The ships needed no new code. Even the flagship shrugs off half of it, as it does with chains.
+- **Licenses.** Godot is free, but its license text has to come with every game. `Engine.get_license_text()` returns it, and it is at the end of the credits.
+
+### Measured
+
+- The story takes 31 seconds the first time, and 3 when hurried on a rematch.
+- How strong Inky and the rematches are is not measured yet. That is step 58.
+
+### Key files
+
+- `scenes/kraken/kraken_finale.gd`: `play()`, the whole story on one page
+- `scenes/world/main.gd`: `_on_kraken_beaten()`
+- `scenes/crew/big_hug.gd`, `data/shots/hug.tres`, `data/crew/inky.tres`
+- `scenes/ui/credits.gd`: the texts are in the Inspector, in `lines`
+- `scripts/pearl_art.gd`: the pearl on the crown, in the air and on the forehead
+
+### Before moving on, make sure you understand
+
+- What `await` does, and what the rest of the game does in the meantime.
+- Why the game saves before the story and not after it.
+- Why `Engine.time_scale` has to be put back, and why `_exit_tree()` is a good place for that.

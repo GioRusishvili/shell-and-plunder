@@ -145,6 +145,8 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     in the shell
   - at the notch in its bar it gets **furious**: everything comes faster, and two lost arms grow back
 - Sail out of the whirlpool to flee. Then the kraken falls asleep, and in half a minute everything has healed. Come back sooner, and the fight goes on where it stopped
+- What happens when the kraken has had enough? Find out yourself. Only so much: it isn't as wicked as it looks, somebody may want to come along, and after that no crab
+  dares to come near you for the rest of the voyage. On later voyages the whirlpool is back, and the kraken is a bit tougher every time, up to the third rematch
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
@@ -158,6 +160,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   - **Gale**, the navigator, brings a strong wind from behind, whichever way you sail
   - **Misty**, the smoke maker, hides the ship in smoke: crabs and forts lose sight of you until it
     clears or you fire
+  - somebody else, whom no crab has ever stranded anywhere
 - Three floating **practice barrels** near the start are there to try your aim on.
 
 ## Controls
