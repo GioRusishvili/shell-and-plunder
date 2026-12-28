@@ -47,6 +47,11 @@ func _draw() -> void:
 	var share: float = clampf(_age / fly_time, 0.0, 1.0)
 	var up: float = height * 4.0 * share * (1.0 - share)  # a parabola: 0 at both ends, `height` in the middle
 	draw_circle(Vector2.ZERO, 9.0, Palette.SHADOW, true, -1.0, true)
+	_draw_prize(up)
+
+
+# Whatever is flying, `up` pixels above the ground. Other prizes override this.
+func _draw_prize(up: float) -> void:
 	draw_set_transform(Vector2(0.0, -up), 0.5 * sin(_age * 9.0), Vector2.ONE * (1.0 + up / height))
 	CrownArt.draw_crown(self, Vector2.ZERO, 9.0)
 	draw_set_transform(Vector2.ZERO)

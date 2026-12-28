@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://wx858bm02ayt"]
+
+[ext_resource type="Script" uid="uid://ckhuhn67j24la" path="res://scenes/kraken/kraken_finale.gd" id="1_finale"]
+[ext_resource type="Script" uid="uid://brhai2dn3uviw" path="res://scenes/kraken/flying_pearl.gd" id="2_pearl"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="3_theme"]
+[ext_resource type="AudioStream" uid="uid://dqgnxbjdwutt7" path="res://assets/audio/squelch.wav" id="s_blub"]
+[ext_resource type="AudioStream" uid="uid://kjpllyfahine" path="res://assets/audio/treasure.wav" id="s_chime"]
+[ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="s_tune"]
+
+[node name="KrakenFinale" type="Node2D"]
+z_index = 4
+physics_interpolation_mode = 2
+script = ExtResource("1_finale")
+
+[node name="Focus" type="Marker2D" parent="."]
+
+[node name="Hollow" type="Marker2D" parent="."]
+
+[node name="Pearl" type="Node2D" parent="."]
+script = ExtResource("2_pearl")
+
+[node name="Film" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Screen" type="Control" parent="Film"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="Shade" type="ColorRect" parent="Film/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.1, 0)
+
+[node name="TopBar" type="ColorRect" parent="Film/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -84.0
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="BottomBar" type="ColorRect" parent="Film/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 84.0
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="Words" type="Label" parent="Film/Screen/BottomBar"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Film/Screen/TopBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_right = -24.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_chime")
+volume_db = -3.0
+bus = &"Effects"
+
+[node name="Blub" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_blub")
+volume_db = -3.0
+pitch_scale = 1.6
+bus = &"Effects"
+
+[node name="Tune" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_tune")
+volume_db = -4.0
+bus = &"Effects"

@@ -240,6 +240,12 @@ func mend(delta: float) -> void:
 	_health.heal(whole)
 
 
+## Makes it tougher: 1.15 is 15% more health.
+func scale_health(share: float) -> void:
+	_health.max_health = roundi(_health.max_health * share)
+	_health.restore()
+
+
 ## A lost arm is as good as new at once.
 func grow_back() -> void:
 	_mended = 0.0

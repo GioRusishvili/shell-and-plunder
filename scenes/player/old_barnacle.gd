@@ -361,6 +361,14 @@ func cast_off() -> void:
 	_pickup_magnet.set_active(true)
 
 
+## Puts the ship somewhere else at once, e.g. for a scene. It lies still there.
+func put_at(at: Vector2, heading: float) -> void:
+	global_position = at
+	rotation = heading
+	velocity = Vector2.ZERO
+	reset_physics_interpolation()
+
+
 ## Shows Captain Snap at the helm, or an empty helm while the captain is ashore.
 func set_captain_aboard(is_aboard: bool) -> void:
 	_visuals.is_captain_aboard = is_aboard

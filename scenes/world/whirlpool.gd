@@ -40,6 +40,7 @@ var _has_caught: bool = false
 
 @onready var _visuals: WhirlpoolVisuals = $Visuals
 @onready var _kraken: Kraken = $Kraken
+@onready var _rushing: AudioStreamPlayer2D = $RushingSound
 @onready var _growl: AudioStreamPlayer2D = $GrowlSound
 
 
@@ -83,6 +84,17 @@ func calm_down() -> void:
 	is_stirred_up = false
 	_kraken.fall_asleep()
 	_visuals.is_stirred_up = false
+
+
+## The water comes to rest and the hole closes. It takes a few seconds.
+func settle(seconds: float) -> void:
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(self, ^"pull_speed", 0.0, seconds)
+	tween.tween_property(self, ^"swirl_speed", 0.0, seconds)
+	tween.tween_property(_visuals, ^"modulate:a", 0.0, seconds)
+	tween.tween_property(_rushing, ^"volume_db", -60.0, seconds)
+	tween.chain().tween_callback(_rushing.stop)
+	tween.tween_callback(_visuals.hide)
 
 
 func _ready() -> void:

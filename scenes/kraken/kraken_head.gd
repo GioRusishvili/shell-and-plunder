@@ -3,6 +3,8 @@ extends Node2D
 ## The head of the kraken, in the eye of the whirlpool. Like an arm, it only does what the Kraken tells it:
 ## rise(), spit_ink(), make_wave() and go_under(). It stays where it is, so the ship can circle around it.
 ##
+## It is never killed. Without any health left, it is CALM, until somebody sends it home with go_under().
+##
 ## Below `furious_below` of its health it gets furious: faster, and red in the face.
 
 ## Its health has changed.
@@ -14,7 +16,7 @@ signal waved
 ## It has lost all its health.
 signal beaten
 
-enum Phase { UNDER, RISING, WATCHING, SPITTING, BREATHING, BLOWING, SINKING }
+enum Phase { UNDER, RISING, WATCHING, SPITTING, BREATHING, BLOWING, SINKING, CALM }
 
 @export_range(0.1, 10.0, 0.1, "suffix:s") var rise_time: float = 1.8
 @export_range(0.1, 10.0, 0.1, "suffix:s") var sink_time: float = 1.2
@@ -159,6 +161,24 @@ func get_max_health() -> int:
 	return _health.max_health
 
 
+## Makes it tougher: 1.15 is 15% more health.
+func scale_health(share: float) -> void:
+	_health.max_health = roundi(_health.max_health * share)
+	_health.restore()
+
+
+## The pearl is back in its place.
+func take_pearl() -> void:
+	_visuals.has_pearl = true
+
+
+## Throws gold to the ship, and some more on top if there is an `extra`.
+func give_gift(extra: int) -> void:
+	_loot_drop.pickup_parent = pickup_parent
+	_loot_drop.gold += extra
+	_loot_drop.throw(global_position, prey.global_position)
+
+
 ## Heals for a moment.
 func mend(delta: float) -> void:
 	_mended += _health.max_health * mending * delta
@@ -176,7 +196,8 @@ func _enter(new_phase: Phase, time: float) -> void:
 		_visuals.puff = 0.0
 	if not is_up() and is_instance_valid(_wave):
 		_wave.call_off()
-	_hurtbox.set_active(is_up())
+	_hurtbox.set_active(is_up() and phase != Phase.CALM)
+	_visuals.is_calm = _health.is_dead()
 	# It can go under in the middle of a hit, and physics settings can't change then.
 	_body_shape.set_deferred(&"disabled", not is_up())
 
@@ -231,10 +252,7 @@ func _on_health_changed(_current: int, _maximum: int) -> void:
 
 func _on_died() -> void:
 	_status_effects.stop()
-	_enter(Phase.SINKING, sink_time * 1.6)
-	_splash(220.0)
-	_loot_drop.pickup_parent = pickup_parent
-	_loot_drop.drop(global_position)
+	_enter(Phase.CALM, 0.0)
 	beaten.emit()
 
 

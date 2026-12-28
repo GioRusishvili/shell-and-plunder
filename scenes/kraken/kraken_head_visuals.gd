@@ -19,12 +19,17 @@ const BLINK_TIME: float = 0.2
 ## How much air it has in its cheeks, from 0 to 1.
 @export_range(0.0, 1.0, 0.01) var puff: float = 0.0
 @export var is_furious: bool = false
+## It has had enough, and is only sad.
+@export var is_calm: bool = false
+## And with its pearl, it is happy.
+@export var has_pearl: bool = false
 
 ## Where the ship is, seen from the head.
 var prey_at: Vector2 = Vector2(0.0, 300.0)
 
 var _time: float = 0.0
 var _anger: float = 0.0  # follows is_furious, so that it doesn't turn red from one frame to the next
+var _joy: float = 0.0  # the same for has_pearl
 var _shape: PackedVector2Array = PackedVector2Array()
 
 
@@ -36,7 +41,8 @@ func _process(delta: float) -> void:
 	if emerged <= 0.0:
 		return
 	_time += delta
-	_anger = move_toward(_anger, 1.0 if is_furious else 0.0, delta)
+	_anger = move_toward(_anger, 1.0 if is_furious and not is_calm else 0.0, delta)
+	_joy = move_toward(_joy, 1.0 if has_pearl else 0.0, delta * 2.0)
 	queue_redraw()
 
 
@@ -83,6 +89,8 @@ func _draw_marks(skin: Color) -> void:
 	draw_circle(Vector2(0.0, -146.0), 17.0, Palette.KRAKEN_LIGHT)
 	draw_circle(Vector2(0.0, -146.0), 13.0, Palette.KRAKEN_OUTLINE)
 	draw_circle(Vector2(0.0, -143.0), 9.0, Palette.KRAKEN_DARK)
+	if has_pearl:
+		PearlArt.draw_pearl(self, Vector2(0.0, -146.0), 13.0, 0.6 + 0.4 * sin(_time * 2.5))
 
 
 func _draw_eye(at: Vector2, side: int, skin: Color) -> void:
@@ -93,6 +101,9 @@ func _draw_eye(at: Vector2, side: int, skin: Color) -> void:
 	# The lid is a piece of a circle that hangs down over the eye, lower on the inside: a frown.
 	var frown: float = 0.28 + 0.3 * _anger
 	var low: float = 0.38 + 0.1 * _anger
+	if is_calm:  # lower on the outside, and wide open once it is happy
+		frown = lerpf(-0.42, -0.1, _joy)
+		low = lerpf(0.42, 0.08, _joy)
 	if fmod(_time, BLINK_EVERY) < BLINK_TIME:
 		low = 1.0
 		frown = 0.0
@@ -110,5 +121,8 @@ func _draw_mouth() -> void:
 	if puff > 0.05:  # a round hole that air goes in and out of
 		draw_circle(at, 8.0 + 12.0 * puff, Palette.KRAKEN_DARK)
 		draw_arc(at, 8.0 + 12.0 * puff, 0.0, TAU, 24, Palette.KRAKEN_OUTLINE, 3.0, true)
+		return
+	if has_pearl:
+		draw_arc(at + Vector2(0.0, -12.0), 22.0, PI * 0.18, PI * 0.82, 16, Palette.KRAKEN_OUTLINE, 4.5, true)
 		return
 	draw_arc(at + Vector2(0.0, 14.0), 20.0, PI * 1.2, PI * 1.8, 14, Palette.KRAKEN_OUTLINE, 4.5, true)

@@ -65,6 +65,12 @@ extends Node2D
 @export var whirlpool_scene: PackedScene
 ## Nobody sees the whirlpool before winning this many crowns.
 @export_range(0, 20, 1) var whirlpool_from_crowns: int = 1
+## What happens when the kraken has had enough.
+@export var finale_scene: PackedScene
+## Who comes along after that, the first time.
+@export var kraken_child: CrewMember
+## Shown on the way home after the first time.
+@export_file("*.tscn") var credits_scene: String = ""
 
 @export_group("Finds")
 ## The player chooses one of this many.
@@ -143,6 +149,9 @@ var _has_met_rival: bool = false
 var _rival_in: float = 0.0  # 0 while the captain isn't coming
 # The whirlpool on this map, or null.
 var _whirlpool: Whirlpool
+# Whether the kraken got its pearl back on this run, and whether that was the first time.
+var _has_calmed: bool = false
+var _is_first_peace: bool = false
 # What the captain has lost and the player hasn't taken aboard yet.
 var _prize: Find
 # The castaway who was picked up on this run, or null.
@@ -226,7 +235,7 @@ func _ready() -> void:
 	elif castaway != null:
 		_hud.announce("Smoke on the horizon!", "Crabs guard a stranded turtle: look for the ! on your map")
 	elif _whirlpool != null:
-		_hud.announce("Dark water!", "There is a whirlpool on your map. Nobody knows what made it")
+		_hud.announce("Dark water!", "There is a whirlpool on your map. Nobody knows what made it" if GameState.krakens_calmed == 0 else "The whirlpool is back. Have the crabs stolen the pearl again?")
 
 
 # Every run, someone who isn't in the crew yet is stranded on an island. Null when nobody is
@@ -255,6 +264,7 @@ func _open_whirlpool() -> void:
 	_whirlpool.ship_caught.connect(_on_ship_caught)
 	# A parent's _ready() runs after its children's, so the kraken needs these before it enters the tree.
 	var kraken: Kraken = _whirlpool.get_node(^"Kraken") as Kraken
+	kraken.rematch = mini(GameState.krakens_calmed, hardest_rematch)
 	kraken.effect_parent = $Projectiles
 	kraken.pickup_parent = $Pickups
 	kraken.health_changed.connect(_on_kraken_health_changed)
@@ -275,8 +285,8 @@ func _get_rematch() -> int:
 
 
 # "The Crab Admiral", and from the second time on "The Crab Admiral No. 2".
-func _number(title: String) -> String:
-	return title if GameState.crowns == 0 else "%s No. %d" % [title, GameState.crowns + 1]
+func _number(title: String, times_beaten: int) -> String:
+	return title if times_beaten == 0 else "%s No. %d" % [title, times_beaten + 1]
 
 
 # The flagship guards the Crab Admiral's island.
@@ -355,7 +365,7 @@ func _leave_kraken() -> void:
 
 func _show_kraken_bar() -> void:
 	var kraken: Kraken = _whirlpool.get_kraken()
-	_hud.show_boss("The Kraken", kraken.get_health(), kraken.get_max_health(), kraken.get_turning_points())
+	_hud.show_boss(_number("The Kraken", GameState.krakens_calmed), kraken.get_health(), kraken.get_max_health(), kraken.get_turning_points())
 	_hud.show_boss_parts(kraken.get_arms_left(), kraken.arm_count)
 
 
@@ -392,10 +402,30 @@ func _on_ship_grabbed() -> void:
 
 func _on_kraken_beaten() -> void:
 	_leave_kraken()
-	_waves.restart_break()
 	_camera.add_trauma(fort_destroyed_shake)
+	# Everything is won right now. The story that follows is only for show, so nobody loses anything by closing the game.
+	_has_calmed = true
+	_is_first_peace = not GameState.is_rescued(kraken_child.id)
+	GameState.calm_kraken()
+	GameState.rescue(kraken_child.id)
+	_waves.give_up()  # nobody picks a fight with a friend of the kraken
+	_rival_in = 0.0
+	_barnacle.moor()
+	_hud.hide()
+	$Pickups.process_mode = Node.PROCESS_MODE_DISABLED  # or the gold on the water would be gone before the story is over
+	var finale: KrakenFinale = finale_scene.instantiate() as KrakenFinale
+	finale.position = _whirlpool.position
+	add_child(finale)
+	finale.play(_whirlpool.get_kraken(), _whirlpool, _barnacle, _camera, kraken_child if _is_first_peace else null)
+	await finale.finished
+	finale.queue_free()
+	$Pickups.process_mode = Node.PROCESS_MODE_INHERIT
+	_whirlpool.get_kraken().say_goodbye()
+	_hud.show()
+	_hud.show_whirlpool(Vector2.INF)
+	_barnacle.cast_off()
 	_barnacle.cheer()
-	_hud.announce("The Kraken has had enough!", "It sinks back into the dark, and the sea is quiet")
+	_hud.announce("Friends!", "The sea is yours now. Sail home whenever you like")
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along
@@ -416,7 +446,7 @@ func _go_home() -> void:
 	# Pausing belongs to the whole scene tree, not to this scene, so the cove would start
 	# frozen: unpause first.
 	get_tree().paused = false
-	get_tree().change_scene_to_file(home_scene)
+	get_tree().change_scene_to_file(credits_scene if _is_first_peace else home_scene)
 
 
 func _on_player_damaged(amount: int) -> void:
@@ -569,7 +599,7 @@ func _on_boss_fight_began(flagship: Flagship) -> void:
 		_end_duel_at_sea()
 	_waves.is_on_hold = true
 	_flock.call_off()
-	_hud.show_boss(_number("The Royal Pincer"), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
+	_hud.show_boss(_number("The Royal Pincer", GameState.crowns), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
 	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
 
 
@@ -608,7 +638,7 @@ func _on_flagship_ran_aground() -> void:
 
 
 func _on_duel_began(admiral: CrabAdmiral) -> void:
-	_hud.show_boss(_number("The Crab Admiral"), admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
+	_hud.show_boss(_number("The Crab Admiral", GameState.crowns), admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
 	_hud.announce("The Crab Admiral!", "That shell is hard. Strike when the admiral is dizzy")
 
 
@@ -723,6 +753,10 @@ func _show_game_over() -> void:
 		_game_over_screen.show_crew_news(_passenger, _came_home)
 	if _has_won:
 		_game_over_screen.show_victory(GameState.crowns)
+	if _has_calmed:
+		_game_over_screen.show_peace()
+	if _is_first_peace and _passenger == null:
+		_game_over_screen.show_crew_news(kraken_child, true)
 	_game_over_screen.open(_came_home, _waves.get_wave_reached(), ships_sunk, time_afloat, gold, gold - _gold_banked, GameState.gold)
 
 

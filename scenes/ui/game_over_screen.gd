@@ -36,6 +36,7 @@ signal go_home_requested
 @onready var _victory_sound: AudioStreamPlayer = $VictorySound
 
 var _is_victory: bool = false
+var _is_peace: bool = false
 
 
 func _ready() -> void:
@@ -46,7 +47,12 @@ func _ready() -> void:
 ## Fades in with the run's results. `gold_lost` is the part of `gold` that went down with the
 ## ship. `treasure` is all the player's gold, with what is left of this run's already in it.
 func open(came_home: bool, wave: int, ships_sunk: int, seconds_afloat: float, gold: int, gold_lost: int, treasure: int) -> void:
-	if came_home and _is_victory:
+	if came_home and _is_peace:
+		_title.text = "Peace at sea!"
+		_subtitle.text = "The kraken has its pearl back, and the whirlpool is gone."
+		_fireworks.start()
+		_victory_sound.play()
+	elif came_home and _is_victory:
 		_title.text = "Victory!"
 		_subtitle.text = "The Crab Admiral is beaten, and the crown is yours."
 		_fireworks.start()
@@ -92,6 +98,11 @@ func show_victory(crowns: int) -> void:
 	_crown_row.crowns = crowns
 	_crown_label.text = "Your first crown!" if crowns == 1 else "%d crowns won" % crowns
 	_crown_news.show()
+
+
+## The kraken has its pearl back: the end of the whole story. Call it before open().
+func show_peace() -> void:
+	_is_peace = true
 
 
 func _unhandled_input(event: InputEvent) -> void:

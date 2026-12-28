@@ -54,11 +54,16 @@
 [ext_resource type="PackedScene" uid="uid://v1jwefvnc2e" path="res://scenes/enemies/frog_raider.tscn" id="51_frog"]
 [ext_resource type="PackedScene" uid="uid://0aw0shg3kyi5" path="res://scenes/enemies/frog_captain.tscn" id="52_captain"]
 [ext_resource type="PackedScene" uid="uid://imskye1keekn" path="res://scenes/world/whirlpool.tscn" id="54_whirlpool"]
+[ext_resource type="PackedScene" uid="uid://wx858bm02ayt" path="res://scenes/kraken/kraken_finale.tscn" id="57_finale"]
+[ext_resource type="Resource" uid="uid://dj1flkb7c10tr" path="res://data/crew/inky.tres" id="57_inky"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("6_main")
 rival_finds = Array[ExtResource("48_find")]([ExtResource("49_fire_shot"), ExtResource("49_chain_shot"), ExtResource("49_grapeshot"), ExtResource("50_big_splash"), ExtResource("48_extra_cannon")])
 whirlpool_scene = ExtResource("54_whirlpool")
+finale_scene = ExtResource("57_finale")
+kraken_child = ExtResource("57_inky")
+credits_scene = "res://scenes/ui/credits.tscn"
 home_scene = "res://scenes/cove/home_cove.tscn"
 hull_upgrade = ExtResource("12_hull")
 sails_upgrade = ExtResource("13_sails")

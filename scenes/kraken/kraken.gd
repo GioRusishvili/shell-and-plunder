@@ -65,6 +65,16 @@ signal beaten
 ## So many lost arms grow back when it gets furious.
 @export_range(0, 20, 1) var arms_growing_back: int = 2
 
+@export_group("Rematch")
+## For every time it has been calmed before, it has this much more health, as a share...
+@export_range(0.0, 1.0, 0.01) var health_per_rematch: float = 0.15
+## ...and strikes this much faster.
+@export_range(0.0, 0.3, 0.01) var haste_per_rematch: float = 0.07
+## The extra gold it gives as a thank you when nobody comes along any more.
+@export_range(0, 10000, 5) var gift: int = 140
+
+## How often it has been calmed before. Set it before adding the kraken.
+var rematch: int = 0
 ## Where splashes go, and where the gold goes. Set these before adding it.
 var effect_parent: Node
 var pickup_parent: Node
@@ -105,6 +115,11 @@ func _ready() -> void:
 	_head.enraged.connect(_on_head_enraged)
 	_head.waved.connect(slammed.emit)
 	_head.beaten.connect(_on_head_beaten)
+	_head.scale_health(1.0 + health_per_rematch * rematch)
+	for arm: Tentacle in _arms:
+		arm.scale_health(1.0 + health_per_rematch * rematch)
+	for pause: StringName in [&"slowest_attacks", &"fastest_attacks", &"slowest_head_moves", &"fastest_head_moves"]:
+		set(pause, get(pause) * (1.0 - haste_per_rematch * rematch))
 
 
 func _physics_process(delta: float) -> void:
@@ -149,14 +164,26 @@ func wake_up(prey: OldBarnacle) -> void:
 	_next_attack_in = slowest_attacks
 
 
-## Pulls in the head and all arms. They heal while it sleeps.
+## Pulls in the head and all arms. They heal while it sleeps. A calm head stays: see say_goodbye().
 func fall_asleep() -> void:
 	_prey = null
-	_head.go_under()
+	if not is_beaten:
+		_head.go_under()
 	for arm: Tentacle in _arms:
 		arm.go_under()
 	for cloud: InkCloud in _ink.get_children():
 		cloud.fade()
+
+
+## The pearl is back where it belongs.
+func take_pearl() -> void:
+	_head.take_pearl()
+
+
+## The calm head throws gold to the ship and sinks back into the deep, for the rest of the voyage.
+func say_goodbye() -> void:
+	_head.give_gift(gift if rematch > 0 else 0)
+	_head.go_under()
 
 
 ## Whether the head is above the water.
