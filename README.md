@@ -132,7 +132,13 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
   their chests hold more gold as well
 - Once you have won a crown, there is a **whirlpool** on every map, far from the start. The water pulls ships in and carries
   them around, yours and those of the crabs. Full sails always take you out again, and a **dive** passes below the current.
-  Close to the middle, something wakes up: as long as you are there, no new wave comes. Crabs that are already after you follow you in, though
+  Close to the middle, the **kraken** wakes up. As long as it is after you, no new wave comes, but finish the crabs that follow you first
+- The kraken's six **arms** come up beside you, up to three at a time. Shoot them off for their gold. They have three attacks:
+  - a **slam** onto a round mark: it follows you while it is white. When it turns red, change course. Afterwards the arm lies on the water,
+    an easy target. If it hits your closed shell, it even gets dizzy
+  - a **sweep** over a red fan: get out of the fan, dive or hide
+  - a **grab**, on a smaller mark: the arm holds you and squeezes. Dive, hide in the shell or shoot it, and it lets go
+- Sail out of the whirlpool to flee. Then the kraken falls asleep, and in half a minute its arms have grown back
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the

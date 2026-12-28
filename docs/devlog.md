@@ -3328,3 +3328,45 @@ The first step of v0.9, "The Kraken".
 - What `far` and `angle` are in the shader, and which of them makes rings.
 - Why no ship had to be changed to be pulled in (only diving is new).
 - Why it matters that the eyes open and close at different distances.
+
+## Step 55: the arms of the kraken (2026-12-29)
+
+### What was built
+
+- **Six arms** (`Tentacle`), each with its own health and some gold. They come out of the water close to the ship, at most three at a time.
+- **Three attacks**: a slam onto a mark, a sweep over a red fan, and a grab that holds the ship and squeezes. Each has its answer, and a missed or blocked slam leaves the arm lying on the water.
+- **One brain** (`Kraken`): it says which arm comes up where and whose turn it is. The fewer arms are left, the faster they strike. Nobody strikes while another arm holds the ship.
+- **Movement from code** (`ArmChain`): no drawn animation at all. The tip goes somewhere, and the rest of the arm follows.
+- Fleeing lets the kraken sleep, and its arms grow back. When all six are gone, it stays down for the rest of the voyage. Its head comes in step 56.
+
+### Concepts
+
+- **Inverse kinematics.** Usually you turn the shoulder, then the elbow, and see where the hand ends up. Here it is the other way round: you say where the hand should be, and the computer finds the elbow.
+- **FABRIK**, a very simple way to do that. Put the tip on the goal and pull every link after it. Now the base is in the wrong place, so put it back and pull all links after *it*. After a few rounds both ends fit. There
+  isn't a single angle in it.
+- **`Line2D`**: a ribbon through a row of points. Its **Width Curve** makes it thick at the start and thin at the end.
+- **The `draw` signal.** A node draws itself first and its children on top. The suckers have to be on top of the ribbons, so the last child, an empty node, says when it is its turn, and the script draws on it.
+- **Brain and body.** An arm knows *how* to slam, the kraken knows *when*. Six arms that each decided for themselves would sometimes all strike at once.
+- **Logic and picture have to agree.** The hit of a sweep is measured along a straight line. While the picture showed a bow, the ship was hit by an arm that didn't touch it. So a sweeping arm stretches out.
+- **Two ways to be slowed down.** Chains set `hold` on the ship's motor, and an arm sets `grip`. With one variable for both, chains falling off would have freed the ship from the arm.
+
+### Measured
+
+- **The den was too small.** At first, the ship had to stay within 600 px. A fast ship slipped out by accident twelve times in two minutes, and every time all arms healed. Now the kraken wakes at 500 px and lets go only at 900.
+- **Drawing.** The first arms were made of hundreds of circles, and four of them took 10 ms per frame. At 60 frames per second there are only 16.7 ms for everything. As ribbons, they take 1 ms.
+- **Bots with all upgrades and no finds** (six fights each): a careless one loses 71 to 163 of its 200 health and needs 39 to 72 seconds. One that dodges everything it can loses 15 to 58, and needs longer.
+- Sailing straight out took 4 to 10 seconds without any upgrades, and cost at most 43 health.
+
+### Key files
+
+- `scripts/arm_chain.gd`: `reach_for()`, ten lines that move the whole arm
+- `scenes/kraken/tentacle.gd`: the phases, `_strike()`, `_land()`, `_grab()`
+- `scenes/kraken/tentacle_visuals.gd`: from the chain to the ribbons
+- `scenes/kraken/kraken.gd`: `_send_up_arm()`, `_send_attack()`
+- `scripts/components/ship_motor.gd`: `grip`
+
+### Before moving on, make sure you understand
+
+- Why the chain is pulled twice, once from each end.
+- What the kraken decides, and what an arm decides.
+- Why it is a problem when a picture and a hitbox disagree, even if both look fine alone.
