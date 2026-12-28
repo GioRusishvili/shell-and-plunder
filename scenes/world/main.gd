@@ -61,6 +61,11 @@ extends Node2D
 ## After this many crowns, it doesn't get any harder.
 @export_range(0, 20, 1) var hardest_rematch: int = 3
 
+@export_group("Whirlpool")
+@export var whirlpool_scene: PackedScene
+## Nobody sees the whirlpool before winning this many crowns.
+@export_range(0, 20, 1) var whirlpool_from_crowns: int = 1
+
 @export_group("Finds")
 ## The player chooses one of this many.
 @export_range(1, 5, 1) var cards_to_choose_from: int = 3
@@ -103,6 +108,8 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var flagship_beaten_shake: float = 1.0
 ## Shake added when a crab fort falls.
 @export_range(0.0, 1.0, 0.05) var fort_destroyed_shake: float = 0.9
+## Shake added when something in the whirlpool wakes up.
+@export_range(0.0, 1.0, 0.05) var den_shake: float = 0.7
 ## Shake added when a target is destroyed.
 @export_range(0.0, 1.0, 0.05) var target_destroyed_shake: float = 0.55
 
@@ -132,6 +139,8 @@ var _next_find_in: float = 0.0
 var _rival: FrogCaptain
 var _has_met_rival: bool = false
 var _rival_in: float = 0.0  # 0 while the captain isn't coming
+# The whirlpool on this map, or null.
+var _whirlpool: Whirlpool
 # What the captain has lost and the player hasn't taken aboard yet.
 var _prize: Find
 # The castaway who was picked up on this run, or null.
@@ -159,10 +168,14 @@ func _ready() -> void:
 	# The size of the map is set in one place. Everyone who needs it gets it from here.
 	var castaway: CrewMember = _pick_castaway()
 	_archipelago.extra_camp_sailors = mini(sailors_per_crown * GameState.crowns, most_extra_sailors)
-	_archipelago.generate(map_radius, castaway, GameState.is_chart_complete())
+	if GameState.crowns >= whirlpool_from_crowns:
+		_whirlpool = whirlpool_scene.instantiate() as Whirlpool
+	_archipelago.generate(map_radius, castaway, GameState.is_chart_complete(), _whirlpool.den_radius if _whirlpool != null else 0.0)
 	_sea_current.radius = map_radius
 	_ocean.show_edge(map_radius, _sea_current.width)
 	_hud.show_map(map_radius, _archipelago.get_islands())
+	if _whirlpool != null:
+		_open_whirlpool()
 	_apply_upgrades()
 	_take_crew_aboard()
 	_hud.show_crew(_barnacle.get_crew())
@@ -210,6 +223,8 @@ func _ready() -> void:
 		_hud.announce("The chart is complete!", "The crown on your map is the Crab Admiral's island")
 	elif castaway != null:
 		_hud.announce("Smoke on the horizon!", "Crabs guard a stranded turtle: look for the ! on your map")
+	elif _whirlpool != null:
+		_hud.announce("Dark water!", "There is a whirlpool on your map. Nobody knows what made it")
 
 
 # Every run, someone who isn't in the crew yet is stranded on an island. Null when nobody is
@@ -228,6 +243,16 @@ func _post_guards() -> void:
 	if island != null:
 		var count: int = first_guards + guards_added_per_rescue * GameState.get_rescued_count()
 		_waves.post_guards(island.position, island.get_reach() + guards_from_shore, count)
+
+
+# The archipelago has kept a spot free for it.
+func _open_whirlpool() -> void:
+	_whirlpool.position = _archipelago.get_whirlpool_spot()
+	_whirlpool.explorer = _barnacle
+	_whirlpool.ship_caught.connect(_on_ship_caught)
+	add_child(_whirlpool)
+	_sea_current.whirlpool = _whirlpool
+	_hud.show_whirlpool(_whirlpool.position)
 
 
 # How much tougher than the first time the admiral is.
@@ -280,6 +305,8 @@ func _physics_process(delta: float) -> void:
 	if _game_over:
 		return
 	time_afloat += delta
+	if _whirlpool != null:
+		_watch_whirlpool()
 	if _finds_waiting > 0 and not _barnacle.is_moored:  # not in the middle of a raid
 		_next_find_in -= delta
 		if _next_find_in <= 0.0:
@@ -288,6 +315,21 @@ func _physics_process(delta: float) -> void:
 		_rival_in -= delta
 		if _rival_in <= 0.0:
 			_send_rival()
+
+
+# While Old Barnacle is in the den, the waves wait. Whoever brings a fight along has to finish it first: otherwise the
+# den would be a place to rest in the middle of a wave.
+func _watch_whirlpool() -> void:
+	var is_in_den: bool = _whirlpool.is_in_den(_barnacle.global_position)
+	if is_in_den and not _whirlpool.is_stirred_up and _waves.is_calm():
+		_whirlpool.stir_up()
+		_waves.is_on_hold = true
+		_camera.add_trauma(den_shake)
+		_hud.announce("Something is down there...", "The waves stop. Even the crabs hold their breath")
+	elif not is_in_den and _whirlpool.is_stirred_up:
+		_whirlpool.calm_down()
+		_waves.is_on_hold = false
+		_hud.announce("The deep falls asleep", "Out here, the crabs dare to come back")
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along
@@ -420,6 +462,10 @@ func _send_rival() -> void:
 	_waves.is_on_hold = true
 	_hud.show_boss("Captain Longleap", _rival.get_health(), _rival.get_max_health(), [], find.icon)
 	_hud.announce("Captain Longleap!", "A rival with a find: %s. Win, and it is yours" % find.title)
+
+
+func _on_ship_caught() -> void:
+	_hud.announce("Caught in the whirlpool!", "Full sails take you out, and a dive passes below it")
 
 
 func _on_rival_health_changed(current: int, maximum: int) -> void:

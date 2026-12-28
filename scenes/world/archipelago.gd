@@ -87,6 +87,12 @@ var extra_camp_sailors: int = 0
 ## Where cannonballs and smoke go. Pick it in the Inspector.
 @export var projectile_parent: Node
 
+@export_group("Whirlpool")
+## The middle of the whirlpool is at least this far from the start...
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var nearest_whirlpool: float = 2400.0
+## ...and at least this far from the edge of the map.
+@export_range(0.0, 20000.0, 50.0, "suffix:px") var whirlpool_edge_clearance: float = 1000.0
+
 @export_group("Home harbour")
 @export var harbour_scene: PackedScene
 ## Beside the start, the point (0, 0), with the pier pointing at the ship.
@@ -109,18 +115,25 @@ var _islands: Array[Island] = []
 var _castaway: CrewMember
 var _is_chart_complete: bool = false
 var _camps_made: int = 0
+var _whirlpool_spot: Vector2 = Vector2.ZERO
+var _whirlpool_radius: float = 0.0  # 0 while there is none
 
 
 ## Makes the islands of a round map with its middle at (0, 0). `castaway` is stranded on one of
 ## them; null means nobody is. With a complete sea chart, the Crab Admiral's island is on the map. Until then,
-## the biggest crab camp hides a piece of the chart.
-func generate(map_radius: float, castaway: CrewMember = null, is_chart_complete: bool = false) -> void:
+## the biggest crab camp hides a piece of the chart. With a `whirlpool_radius` above 0, the islands leave a round patch of
+## this size free: see get_whirlpool_spot().
+func generate(map_radius: float, castaway: CrewMember = null, is_chart_complete: bool = false, whirlpool_radius: float = 0.0) -> void:
 	_castaway = castaway
 	_is_chart_complete = is_chart_complete
 	_camps_made = 0
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = map_seed if map_seed != 0 else randi()
 	_add_harbour()
+	_whirlpool_radius = whirlpool_radius
+	if whirlpool_radius > 0.0:
+		var farthest: float = maxf(map_radius - whirlpool_edge_clearance, nearest_whirlpool)
+		_whirlpool_spot = Vector2.from_angle(random.randf() * TAU) * random.randf_range(nearest_whirlpool, farthest)
 	var kinds: Array[Kind] = _list_kinds()
 	for i: int in kinds.size():
 		var kind: Kind = kinds[i]
@@ -137,6 +150,11 @@ func generate(map_radius: float, castaway: CrewMember = null, is_chart_complete:
 ## All islands of this map.
 func get_islands() -> Array[Island]:
 	return _islands
+
+
+## The patch of open water that was left free for a whirlpool.
+func get_whirlpool_spot() -> Vector2:
+	return _whirlpool_spot
 
 
 ## The island with the castaway, or null when nobody is stranded.
@@ -165,7 +183,7 @@ func find_anchorage(island: Island, from_shore: float, clearance: float) -> Vect
 		# 0, 1, -1, 2, -2, ... steps away from the best side
 		var turn: float = STEP * ceili(i / 2.0) * (1.0 if i % 2 == 1 else -1.0)
 		var spot: Vector2 = island.position + Vector2.from_angle(to_start + turn) * distance
-		var is_free: bool = true
+		var is_free: bool = _whirlpool_radius == 0.0 or spot.distance_to(_whirlpool_spot) > _whirlpool_radius + min_channel
 		for other: Island in _islands:
 			is_free = is_free and spot.distance_to(other.position) > other.get_reach() + clearance
 		if is_free:
@@ -335,9 +353,11 @@ func _find_spot(random: RandomNumberGenerator, island: Island, nearest: float, m
 	return best_spot
 
 
-# The distance from the shore of an island at `spot` to the nearest other shore.
+# The distance from the shore of an island at `spot` to the nearest other shore. The whirlpool counts as another island.
 func _open_water_around(spot: Vector2, reach: float) -> float:
 	var nearest: float = INF
 	for other: Island in _islands:
 		nearest = minf(nearest, spot.distance_to(other.position) - reach - other.get_reach())
+	if _whirlpool_radius > 0.0:
+		nearest = minf(nearest, spot.distance_to(_whirlpool_spot) - reach - _whirlpool_radius)
 	return nearest

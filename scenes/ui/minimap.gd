@@ -28,6 +28,7 @@ var _ship_heading: float = -PI / 2.0
 var _crab_positions: PackedVector2Array = PackedVector2Array()
 var _gull_positions: PackedVector2Array = PackedVector2Array()
 var _frog_positions: PackedVector2Array = PackedVector2Array()
+var _whirlpool_position: Vector2 = Vector2.INF  # INF = there is none
 
 
 ## Starts a new chart for a round map with its middle at (0, 0).
@@ -35,6 +36,12 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_map_radius = map_radius
 	_islands = islands
 	_outlines.clear()
+	queue_redraw()
+
+
+## Marks a whirlpool, which everybody can see from the start.
+func show_whirlpool(at: Vector2) -> void:
+	_whirlpool_position = at
 	queue_redraw()
 
 
@@ -63,6 +70,8 @@ func _draw() -> void:
 	draw_circle(middle + Vector2(0.0, 3.0), CHART_RADIUS + RIM, Color(0.0, 0.0, 0.0, 0.18))  # soft shadow
 	draw_circle(middle, CHART_RADIUS + RIM, Palette.SAIL)
 	draw_circle(middle, CHART_RADIUS + RIM, Palette.WOOD_DARK, false, 4.0, true)
+	if _whirlpool_position.is_finite():
+		_draw_whirlpool(_to_chart(_whirlpool_position))
 	for island: Island in _islands:
 		if island.is_discovered:
 			_draw_island(island)
@@ -153,6 +162,19 @@ func _draw_home(at: Vector2) -> void:
 	draw_colored_polygon(PackedVector2Array([top, top + Vector2(11.0, 4.0), top + Vector2(0.0, 8.0)]), Palette.PIRATE_RED)
 	draw_line(at, top, Palette.WOOD_DARK, 2.0, true)
 	draw_circle(at, 2.5, Palette.WOOD_DARK, true, -1.0, true)
+
+
+# A dark hole with two arms winding into it.
+func _draw_whirlpool(at: Vector2) -> void:
+	const POINTS: int = 14
+	draw_circle(at, 11.0, Palette.WHIRLPOOL, true, -1.0, true)
+	draw_circle(at, 4.0, Palette.WHIRLPOOL_DEEP, true, -1.0, true)
+	for start: float in [0.0, PI]:
+		var arm: PackedVector2Array = PackedVector2Array()
+		for i: int in POINTS:
+			var share: float = float(i) / (POINTS - 1)
+			arm.append(at + Vector2.from_angle(start + share * PI * 1.3) * lerpf(10.0, 2.5, share))
+		draw_polyline(arm, Palette.WHITE, 1.8, true)
 
 
 # Two raised wings, the way everybody draws a gull far away.

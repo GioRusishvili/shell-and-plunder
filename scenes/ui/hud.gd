@@ -97,6 +97,11 @@ func show_map(map_radius: float, islands: Array[Island]) -> void:
 	_minimap.show_map(map_radius, islands)
 
 
+## Marks the whirlpool on the map.
+func show_whirlpool(at: Vector2) -> void:
+	_minimap.show_whirlpool(at)
+
+
 ## Shows the pieces of the sea chart, once there are any.
 func show_chart(pieces: int) -> void:
 	_chart_view.pieces = pieces
