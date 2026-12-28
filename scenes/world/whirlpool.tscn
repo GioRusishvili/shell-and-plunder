@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://imskye1keekn"]
+
+[ext_resource type="Script" uid="uid://njsvekct0mn8" path="res://scenes/world/whirlpool.gd" id="1_whirlpool"]
+[ext_resource type="Script" uid="uid://e1ybc64ivmk1" path="res://scenes/world/whirlpool_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" uid="uid://dfvucsow3h3j8" path="res://scenes/world/whirlpool.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" uid="uid://b6p4abrqhpgo3" path="res://assets/sprites/effects/bubble.svg" id="4_bubble"]
+[ext_resource type="AudioStream" uid="uid://ctasp3qhitgef" path="res://assets/audio/growl.wav" id="s_growl"]
+[ext_resource type="AudioStream" uid="uid://fbgyignrydom" path="res://assets/audio/whirlpool.wav" id="s_whirlpool"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+
+[sub_resource type="Gradient" id="Gradient_bubbles"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.8, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[node name="Whirlpool" type="Node2D"]
+z_index = -90
+script = ExtResource("1_whirlpool")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="Water" type="Polygon2D" parent="Visuals"]
+show_behind_parent = true
+material = SubResource("ShaderMaterial_water")
+polygon = PackedVector2Array(-800, -800, 800, -800, 800, 800, -800, 800)
+
+[node name="Bubbles" type="CPUParticles2D" parent="Visuals"]
+texture = ExtResource("4_bubble")
+amount = 40
+lifetime = 3.0
+preprocess = 3.0
+randomness = 0.6
+local_coords = true
+emission_shape = 1
+emission_sphere_radius = 330.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 14.0
+orbit_velocity_min = 0.05
+orbit_velocity_max = 0.1
+radial_accel_min = -16.0
+radial_accel_max = -6.0
+scale_amount_min = 0.3
+scale_amount_max = 0.9
+color_ramp = SubResource("Gradient_bubbles")
+
+[node name="OnScreen" type="VisibleOnScreenEnabler2D" parent="Visuals"]
+rect = Rect2(-800, -800, 1600, 1600)
+
+[node name="RushingSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_whirlpool")
+volume_db = -2.0
+autoplay = true
+max_distance = 1300.0
+bus = &"Ambience"
+
+[node name="GrowlSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_growl")
+max_distance = 2000.0
+bus = &"Effects"

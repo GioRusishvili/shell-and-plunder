@@ -152,7 +152,7 @@ func _physics_process(delta: float) -> void:
 		_make_room(delta)
 	# The anchor holds against the wind and the current.
 	_motor.wind = Vector2.ZERO if is_moored else _wind_vector()
-	_motor.current = sea_current.get_current(global_position) if is_instance_valid(sea_current) and not is_moored else Vector2.ZERO
+	_motor.current = sea_current.get_current(global_position, _dive.is_under()) if is_instance_valid(sea_current) and not is_moored else Vector2.ZERO
 	rotation = _motor.next_heading(rotation, velocity, delta)
 	velocity = _motor.next_velocity(velocity, rotation, delta)
 	move_and_slide()

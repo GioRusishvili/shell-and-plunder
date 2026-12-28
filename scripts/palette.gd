@@ -32,6 +32,12 @@ const FROG_CAPTAIN := Color("f5b93a")
 const FROG_CAPTAIN_SPOT := Color("3b56b5")
 const FROG_CAPTAIN_DARK := Color("7c4a14")
 
+# The whirlpool, and who lives in it
+const WHIRLPOOL := Color("1c74b0")
+const WHIRLPOOL_DEEP := Color("081e42")
+const KRAKEN_DARK := Color("2b1140")
+const KRAKEN_EYE := Color("ffd84a")
+
 # The seagull air force
 const GULL := Color("f7fafc")
 const GULL_WING := Color("b9c9d8")

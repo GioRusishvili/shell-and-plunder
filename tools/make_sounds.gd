@@ -12,6 +12,8 @@ extends SceneTree
 
 const RATE: int = 44100
 const FOLDER: String = "res://assets/audio/"
+## These play in a loop, so they must not fade out at the end.
+const LOOPS: Array[String] = ["sea", "whirlpool"]
 
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -57,6 +59,8 @@ func _initialize() -> void:
 	_save("ignite", _make_ignite(), 0.6)
 	_save("chain", _make_chain(), 0.6)
 	_save("croak", _make_croak(), 0.6)
+	_save("whirlpool", _make_whirlpool(), 0.6)
+	_save("growl", _make_growl(), 0.8)
 	quit()
 
 
@@ -88,6 +92,39 @@ func _make_croak() -> PackedFloat32Array:
 	for i: int in 11:
 		_mix(sound, _tone(480.0 + 14.0 * i, 380.0, 0.03, 50.0), 0.2 + i * 0.014, 1.0 - 0.05 * i)
 	return sound
+
+
+# Eight seconds of rushing water that goes around twice. A loop, made like the sea: a bit more is made than needed
+# and faded over the beginning.
+func _make_whirlpool() -> PackedFloat32Array:
+	const SECONDS: int = 8
+	var deep: PackedFloat32Array = _noise(SECONDS + 1.0, 170.0, 170.0, 0.0)
+	var rush: PackedFloat32Array = _noise(SECONDS + 1.0, 900.0, 900.0, 0.0)
+	var sound: PackedFloat32Array = _silence(SECONDS)
+	for i: int in sound.size():
+		var deep_now: float = deep[i]
+		var rush_now: float = rush[i]
+		if i < RATE:
+			var share: float = float(i) / RATE
+			deep_now = deep_now * sqrt(share) + deep[i + sound.size()] * sqrt(1.0 - share)
+			rush_now = rush_now * sqrt(share) + rush[i + sound.size()] * sqrt(1.0 - share)
+		var turn: float = 0.5 + 0.5 * sin(TAU * i / RATE / 4.0)  # once around every 4 seconds
+		sound[i] = deep_now * 1.7 + rush_now * (0.25 + 0.5 * turn)
+	return sound
+
+
+# Something very big, very far down: a low, rough note that sinks, with bubbles after it.
+func _make_growl() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(2.8)
+	_mix(sound, _swell(_tone(74.0, 41.0, 2.4, 0.8), 0.35), 0.0, 1.0)
+	_mix(sound, _swell(_tone(112.0, 60.0, 2.4, 1.0), 0.35), 0.0, 0.6)
+	_mix(sound, _swell(_noise(2.4, 260.0, 120.0, 0.9), 0.4), 0.0, 1.1)
+	for i: int in sound.size():
+		sound[i] *= 0.7 + 0.3 * sin(TAU * 17.0 * i / RATE)  # the rattle in its throat
+	for i: int in 12:
+		var pitch: float = _random.randf_range(160.0, 420.0)
+		_mix(sound, _tone(pitch, pitch * 1.9, 0.08, 22.0), 1.3 + 0.11 * i + _random.randf() * 0.06, 0.25)
+	return _overdrive(sound, 1.6)
 
 
 # Something heavy falling from the sky.
@@ -530,7 +567,7 @@ func _save(title: String, sound: PackedFloat32Array, peak: float) -> void:
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(sound.size() * 2)
 	for i: int in sound.size():
-		var ending: float = minf((sound.size() - i) / float(FADE_OUT), 1.0) if title != "sea" else 1.0
+		var ending: float = minf((sound.size() - i) / float(FADE_OUT), 1.0) if not title in LOOPS else 1.0
 		data.encode_s16(i * 2, roundi(sound[i] / loudest * peak * ending * 32767.0))
 	var wav: AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
