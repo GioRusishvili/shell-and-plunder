@@ -77,7 +77,7 @@ func _on_area_entered(area: Area2D) -> void:
 	var push: float = 1.0 if shot == null else shot.push
 	if not hurtbox.take_hit(hit_damage, direction * push):
 		if hurtbox.thrown_back_by != null and fired_by != null:
-			_fly_back(hurtbox.thrown_back_by)
+			throw_back(hurtbox.thrown_back_by)
 		else:
 			_bounce_off(hurtbox.global_position)
 		return
@@ -116,9 +116,12 @@ func _bounce_off(middle: Vector2) -> void:
 	_age = bounce_time * minf(progress, 1.0 - progress)
 
 
-# From now on it belongs to the other side: it hits as hard as that side's cannonballs and carries their special shot.
-func _fly_back(new_owner: CannonBattery) -> void:
+## Sends it back to whoever fired it. From now on it belongs to the other side: it hits as hard as that side's cannonballs
+## and carries their special shot.
+func throw_back(new_owner: CannonBattery) -> void:
 	const OVERSHOOT: float = 80.0
+	if _stopped:
+		return
 	var speed: float = maxf(velocity.length(), new_owner.projectile_speed)
 	var way: Vector2 = -velocity
 	if is_instance_valid(fired_by):

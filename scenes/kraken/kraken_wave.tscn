@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dn4tbcrvrj7hi"]
+
+[ext_resource type="Script" uid="uid://d1xv3qco7hv3" path="res://scenes/kraken/kraken_wave.gd" id="1"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://bsevc60qb7dsi" path="res://assets/audio/splash.wav" id="s_sound"]
+
+[node name="KrakenWave" type="Node2D"]
+z_index = -1
+z_as_relative = false
+script = ExtResource("1")
+
+[node name="RushSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_sound")
+volume_db = -3.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")

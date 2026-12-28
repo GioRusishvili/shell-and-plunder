@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://bee2l3rwrh00f"]
+
+[ext_resource type="Script" uid="uid://cfk8ku5iddgtm" path="res://scenes/kraken/kraken_head.gd" id="1_head"]
+[ext_resource type="Script" uid="uid://d1cy7gk277xau" path="res://scenes/kraken/kraken_head_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="4_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="5_flash"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="6_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="7_coin"]
+[ext_resource type="PackedScene" uid="uid://y7i3oureask1" path="res://scenes/effects/status_effects.tscn" id="8_status"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="9_splash"]
+[ext_resource type="PackedScene" uid="uid://cg14koqj8ekcp" path="res://scenes/kraken/ink_cloud.tscn" id="10_ink"]
+[ext_resource type="PackedScene" uid="uid://dn4tbcrvrj7hi" path="res://scenes/kraken/kraken_wave.tscn" id="11_wave"]
+[ext_resource type="Script" uid="uid://xms40ks8axtd" path="res://scripts/components/cannon_battery.gd" id="12_battery"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://ctasp3qhitgef" path="res://assets/audio/growl.wav" id="s_growl"]
+[ext_resource type="AudioStream" uid="uid://dqgnxbjdwutt7" path="res://assets/audio/squelch.wav" id="s_squelch"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 88.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 78.0
+
+[node name="KrakenHead" type="Node2D"]
+script = ExtResource("1_head")
+ink_scene = ExtResource("10_ink")
+wave_scene = ExtResource("11_wave")
+splash_scene = ExtResource("9_splash")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("3_hurtbox")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="BodyShape" type="CollisionShape2D" parent="Body"]
+shape = SubResource("CircleShape2D_body")
+disabled = true
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 900
+
+[node name="StatusEffects" parent="." instance=ExtResource("8_status")]
+radii = Vector2(80, 60)
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("6_loot")
+coin_scene = ExtResource("7_coin")
+gold = 60
+coin_count = 12
+min_scatter = 100.0
+max_scatter = 190.0
+
+[node name="Thrower" type="Node2D" parent="."]
+script = ExtResource("12_battery")
+projectile_speed = 420.0
+damage = 8
+projectile_layer = 8
+projectile_mask = 1
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("5_flash")
+target = NodePath("../Visuals")
+
+[node name="RoarSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_growl")
+max_distance = 2000.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+
+[node name="SquelchSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_squelch")
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
