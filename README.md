@@ -138,7 +138,13 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
     an easy target. If it hits your closed shell, it even gets dizzy
   - a **sweep** over a red fan: get out of the fan, dive or hide
   - a **grab**, on a smaller mark: the arm holds you and squeezes. Dive, hide in the shell or shoot it, and it lets go
-- Sail out of the whirlpool to flee. Then the kraken falls asleep, and in half a minute its arms have grown back
+- Once the arms have lost half of their health, the **head** comes up in the middle, with a health bar of its own. The dots below the bar are the
+  arms that are left. You win when the head has had enough, with or without its arms:
+  - it spits **ink** that hides the marks of the arms for a few seconds. Sail out of it, or watch the arms themselves
+  - it draws a deep breath and sends a **wave** as far as the red circle. The wave throws your cannonballs back at you, so hold your fire. Dive below it or hide
+    in the shell
+  - at the notch in its bar it gets **furious**: everything comes faster, and two lost arms grow back
+- Sail out of the whirlpool to flee. Then the kraken falls asleep, and in half a minute everything has healed. Come back sooner, and the fight goes on where it stopped
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the

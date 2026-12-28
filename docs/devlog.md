@@ -3370,3 +3370,45 @@ The first step of v0.9, "The Kraken".
 - Why the chain is pulled twice, once from each end.
 - What the kraken decides, and what an arm decides.
 - Why it is a problem when a picture and a hitbox disagree, even if both look fine alone.
+
+## Step 56: the head of the kraken (2026-12-29)
+
+### What was built
+
+- **The head** (`KrakenHead`) comes up in the eye of the whirlpool when the arms have lost half of their health. All arms pull back for a moment to make room.
+- **Two health bars, one after the other.** The first is for all arms together, with a notch at half. Then the bar fills up again for the head. Six dots below it show the arms that are left.
+- **Ink** (`InkCloud`): three blobs burst around the ship and hide the marks of the arms. They hurt nobody, and the current carries them along.
+- **A wave** (`KrakenWave`): first a deep breath and a red circle that shows how far it gets, then a wall of water. It throws cannonballs back and shoves the ship. A dive or the shell is the answer.
+- **Fury** below 40% of its health: a red face, faster attacks, three arms at once again, and two lost arms grow back.
+- When the head has had enough, everything sinks and stays down for the rest of the voyage. The proper ending comes in step 57. There is an empty hollow on its forehead: something is missing there.
+
+### Concepts
+
+- **A fight in parts.** `_is_head_out` says which part it is. `get_health()` and `get_turning_points()` answer for the part that counts, so the main scene and the bar don't need to know that there are two.
+- **Working out the state instead of remembering it.** When the ship comes back, `_is_head_due()` looks at the health of arms and head and knows where the fight has to go on. No extra variable has to be reset after fleeing, so none can be forgotten.
+- **One director, two kinds of actors.** The brain has one clock for the arms and one for the head. They are connected in two places: no wave while an arm is busy, and no arm strikes for 2.4 seconds after a deep breath.
+- **Reusing a part for something else.** The head has a `CannonBattery` that never fires. It only says what a cannonball is like that has been thrown back. The mirror shell already needed the same: `Cannonball.throw_back()` is now public and serves both.
+- **Handing over a function.** Ink drifts with the current, but the kraken doesn't know the whirlpool. It gets a **`Callable`**, a variable that holds a function, and simply calls it.
+- **Drawing order as a rule of the game.** Ink only hides a mark because it is drawn later. Same `z_index`, further down in the tree. So the node for the ink is moved behind the arms with `move_child(_ink, -1)`.
+- **A ring that can't be missed.** A wave moves 7 px per frame and a cannonball 8 px toward it. If the wave only checked a thin line, balls could jump over it. So its wall is 44 px thick.
+
+### Measured
+
+- With 600 health for the head, a careless ship with all upgrades and four finds won in 34 to 52 seconds: short for the biggest boss of the game. With 900 it takes 31 to 70 seconds and wins 6 of 8 fights, three of them with less than a fifth of its health.
+- A bot that dodges very well is still hardly hurt, and a ship without any upgrades has no chance. Both are for step 58.
+- Whoever keeps firing into waves notices it: one careless bot was hit by 15 of its own cannonballs.
+- Head, three arms, ink and a wave together cost about 1 ms per frame.
+
+### Key files
+
+- `scenes/kraken/kraken.gd`: `_is_head_due()`, `_send_up_head()`, `_send_head_move()`
+- `scenes/kraken/kraken_head.gd`: the phases of the head, `_throw_ink()`
+- `scenes/kraken/kraken_wave.gd`: `_throw_back_balls()`, `_wash_over_prey()`
+- `scenes/kraken/ink_cloud.gd`, `scenes/kraken/kraken_head_visuals.gd`
+- `scenes/ui/boss_bar.gd`: the dots
+
+### Before moving on, make sure you understand
+
+- Why the main scene doesn't need to know which part of the fight it is to fill the bar.
+- What would go wrong if the ink came before the arms in the scene tree.
+- Why it is better to look at the health than to remember "the head was out" when the ship comes back.
