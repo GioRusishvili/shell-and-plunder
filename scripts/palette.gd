@@ -39,6 +39,8 @@ const KRAKEN := Color("d9508c")
 const KRAKEN_LIGHT := Color("ffb3d1")
 const KRAKEN_OUTLINE := Color("7a1f52")
 const KRAKEN_DARK := Color("2b1140")
+const PEARL := Color("fff4f8")
+const PEARL_SHADE := Color("e3c4dc")
 const KRAKEN_INK := Color("170b26")
 const KRAKEN_EYE := Color("ffd84a")
 

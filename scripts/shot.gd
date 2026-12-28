@@ -6,6 +6,8 @@ extends Resource
 ## whoever is hit what happens afterwards.
 
 enum Look { BALL, CHAIN, GRAPE, FIRE }
+## What holds a slowed ship.
+enum Bond { CHAIN, ARMS }
 
 @export var look: Look = Look.BALL
 
@@ -31,6 +33,7 @@ enum Look { BALL, CHAIN, GRAPE, FIRE }
 ## How much of its speed a ship loses: 0.5 is half.
 @export_range(0.0, 0.95, 0.05) var slowdown: float = 0.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slow_time: float = 0.0
+@export var bond: Bond = Bond.CHAIN
 ## Burning costs this share of a cannonball's damage every second.
 @export_range(0.0, 5.0, 0.01) var burn_share: float = 0.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var burn_time: float = 0.0

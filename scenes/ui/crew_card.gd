@@ -25,12 +25,17 @@ func _ready() -> void:
 	_button.pressed.connect(chosen.emit.bind(member))
 
 
-## Shows that this one still has to be found and brought home.
+## Shows that this one isn't in the crew yet: most of them have to be found and brought home.
 func show_stranded() -> void:
 	_portrait.modulate = Color(Palette.INK, 0.6)  # only a dark shape
 	_description.text = "Stranded! Find %s and sail home." % member.name
 	_key.hide()
 	_button.text = "Stranded"
+	if not member.is_castaway:  # a surprise
+		_name.text = "???"
+		_description.text = member.before_joining
+		_ability.text = ""
+		_button.text = "Not yet"
 	_button.disabled = true
 
 

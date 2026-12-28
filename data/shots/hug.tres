@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Shot" format=3 uid="uid://bd3xj6tbtyslc"]
+
+[ext_resource type="Script" uid="uid://c7v3behsf5wof" path="res://scripts/shot.gd" id="1_shot"]
+
+[resource]
+script = ExtResource("1_shot")
+slowdown = 0.9
+slow_time = 5.0
+bond = 1

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CrewMember" format=3 uid="uid://dj1flkb7c10tr"]
+
+[ext_resource type="Script" uid="uid://c3luygrtn7687" path="res://scripts/crew_member.gd" id="1_member"]
+[ext_resource type="Texture2D" uid="uid://d3i5tl5ufiv0" path="res://assets/sprites/crew/inky.svg" id="2_portrait"]
+[ext_resource type="PackedScene" uid="uid://gk863wwd5vkl" path="res://scenes/crew/big_hug.tscn" id="3_ability"]
+
+[resource]
+script = ExtResource("1_member")
+id = &"inky"
+name = "Inky"
+job = "Baby kraken"
+portrait = ExtResource("2_portrait")
+kind = 1
+is_castaway = false
+hat_color = Color(0.8509804, 0.3137255, 0.54901963, 1)
+cheer = "Blub! Blub blub!"
+before_joining = "Something small lives in dark water..."
+ability_name = "Big hug"
+description = "Holds up to three ships nearby."
+shout = "Blub!"
+ability_scene = ExtResource("3_ability")

@@ -38,8 +38,9 @@ const DECK_CORNER_RADIUS: float = 18.0
 const MAST_X: float = 8.0
 ## Where Captain Snap stands: behind the helm.
 const CAPTAIN_SPOT: Vector2 = Vector2(-38.0, 0.0)
-## Where the crew stands: two between the helm and the mast, and a guest beside the captain.
-const HAND_SPOTS: Array[Vector2] = [Vector2(-9.0, -15.0), Vector2(-9.0, 15.0), Vector2(-39.0, 22.0)]
+## Where the crew stands: two between the helm and the mast, two guests beside the captain, and a
+## place at the bow for when everybody comes along.
+const HAND_SPOTS: Array[Vector2] = [Vector2(-9.0, -15.0), Vector2(-9.0, 15.0), Vector2(-39.0, 22.0), Vector2(-39.0, -22.0), Vector2(35.0, 12.0)]
 const YARD_HALF_LENGTH: float = 50.0
 const SAIL_HALF_WIDTH: float = 45.0
 ## How fast the sail animates between levels (full range per second).

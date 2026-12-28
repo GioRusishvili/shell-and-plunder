@@ -6,7 +6,8 @@
 [ext_resource type="Resource" uid="uid://dxlmisab00tbc" path="res://data/crew/patch.tres" id="4_patch"]
 [ext_resource type="Resource" uid="uid://bi8y4vwgolfjr" path="res://data/crew/gale.tres" id="5_gale"]
 [ext_resource type="Resource" uid="uid://c5kjnj6snugix" path="res://data/crew/misty.tres" id="6_misty"]
+[ext_resource type="Resource" uid="uid://dj1flkb7c10tr" path="res://data/crew/inky.tres" id="7_inky"]
 
 [resource]
 script = ExtResource("1_roster")
-members = Array[ExtResource("2_member")]([ExtResource("3_boomer"), ExtResource("4_patch"), ExtResource("5_gale"), ExtResource("6_misty")])
+members = Array[ExtResource("2_member")]([ExtResource("3_boomer"), ExtResource("4_patch"), ExtResource("5_gale"), ExtResource("6_misty"), ExtResource("7_inky")])

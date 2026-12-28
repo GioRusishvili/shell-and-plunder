@@ -1,7 +1,7 @@
 @tool
 class_name DeckHand
 extends RefCounted
-## One little turtle on deck, seen from above. It knows its spot and its mood, and draws itself.
+## Somebody small on deck, seen from above: a turtle or a baby kraken. It knows its spot and its mood, and draws itself.
 ##
 ## This is no node, only an object: whoever draws the ship keeps a list of these, calls update()
 ## every frame, and draw() when it is their turn. That way the sail can still be drawn over them.
@@ -63,12 +63,40 @@ func draw(canvas: CanvasItem, ship: Transform2D) -> void:
 			hands = Vector2(9.0 + 3.0 * sin(_time * 24.0), 6.0)
 	canvas.draw_set_transform_matrix(ship * Transform2D(turn, Vector2.ONE * size * SCALE, 0.0, _spot))
 	canvas.draw_circle(Vector2(1.0, 2.0), 11.0, Palette.SHADOW)
+	if member.kind == CrewMember.Kind.KRAKEN:
+		_draw_kraken(canvas, hands)
+	else:
+		_draw_turtle(canvas, hands)
+	canvas.draw_set_transform_matrix(ship)
+
+
+func _draw_turtle(canvas: CanvasItem, hands: Vector2) -> void:
 	_draw_disc(canvas, Vector2(-2.0, 0.0), 8.5, Palette.SHELL)
 	_draw_disc(canvas, Vector2(5.0, 0.0), 6.5, Palette.TURTLE_SKIN)
 	_draw_disc(canvas, Vector2(3.0, 0.0), 6.0, member.hat_color)
 	for side: float in [-1.0, 1.0]:
 		_draw_disc(canvas, hands * Vector2(1.0, side), 3.0, Palette.TURTLE_SKIN)
-	canvas.draw_set_transform_matrix(ship)
+
+
+# A round head with arms all around it. The two in front do whatever a turtle does with its hands.
+func _draw_kraken(canvas: CanvasItem, hands: Vector2) -> void:
+	for i: int in 4:
+		var angle: float = PI + (i - 1.5) * 0.75 + 0.15 * sin(_time * 4.0 + i * 2.0)
+		_draw_arm(canvas, Vector2.from_angle(angle) * 12.0)
+	for side: float in [-1.0, 1.0]:
+		_draw_arm(canvas, hands * Vector2(1.2, 1.2 * side))
+	canvas.draw_circle(Vector2.ZERO, 8.5, Palette.KRAKEN)
+	canvas.draw_circle(Vector2.ZERO, 8.5, Palette.KRAKEN_OUTLINE, false, 1.5, true)
+	for side: float in [-1.0, 1.0]:
+		canvas.draw_circle(Vector2(4.0, 3.5 * side), 3.0, Palette.KRAKEN_EYE)
+		canvas.draw_circle(Vector2(5.0, 3.5 * side), 1.6, Palette.INK)
+
+
+func _draw_arm(canvas: CanvasItem, to: Vector2) -> void:
+	canvas.draw_line(Vector2.ZERO, to, Palette.KRAKEN_OUTLINE, 5.5, true)
+	canvas.draw_circle(to, 2.75, Palette.KRAKEN_OUTLINE)
+	canvas.draw_line(Vector2.ZERO, to, Palette.KRAKEN, 3.0, true)
+	canvas.draw_circle(to, 1.5, Palette.KRAKEN)
 
 
 func _draw_disc(canvas: CanvasItem, center: Vector2, radius: float, fill: Color) -> void:

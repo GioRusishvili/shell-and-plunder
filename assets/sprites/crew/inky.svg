@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- arms: two that wave, four to stand on -->
+  <g fill="none" stroke="#7a1f52" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 84 C8 84 4 66 14 54"/><path d="M98 84 C120 84 124 66 114 54"/>
+    <path d="M40 92 C36 112 24 116 16 112"/><path d="M88 92 C92 112 104 116 112 112"/>
+    <path d="M54 96 C54 112 48 118 42 118"/><path d="M74 96 C74 112 80 118 86 118"/>
+  </g>
+  <g fill="none" stroke="#d9508c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 84 C8 84 4 66 14 54"/><path d="M98 84 C120 84 124 66 114 54"/>
+    <path d="M40 92 C36 112 24 116 16 112"/><path d="M88 92 C92 112 104 116 112 112"/>
+    <path d="M54 96 C54 112 48 118 42 118"/><path d="M74 96 C74 112 80 118 86 118"/>
+  </g>
+  <g fill="#ffb3d1"><circle cx="12" cy="68" r="3"/><circle cx="116" cy="68" r="3"/><circle cx="18" cy="79" r="3"/><circle cx="110" cy="79" r="3"/></g>
+  <!-- head -->
+  <path d="M26 88 C10 58 24 10 64 10 C104 10 118 58 102 88 C94 104 34 104 26 88 Z" fill="#d9508c" stroke="#7a1f52" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#c03f78"><circle cx="42" cy="28" r="6"/><circle cx="88" cy="32" r="7"/><circle cx="66" cy="20" r="4"/></g>
+  <!-- huge eyes -->
+  <circle cx="45" cy="60" r="18" fill="#ffd84a" stroke="#7a1f52" stroke-width="4"/>
+  <circle cx="83" cy="60" r="18" fill="#ffd84a" stroke="#7a1f52" stroke-width="4"/>
+  <circle cx="48" cy="61" r="10.500" fill="#1d2b36"/><circle cx="80" cy="61" r="10.500" fill="#1d2b36"/>
+  <g fill="#ffffff"><circle cx="44" cy="56" r="4"/><circle cx="76" cy="56" r="4"/><circle cx="51" cy="66" r="2"/><circle cx="83" cy="66" r="2"/></g>
+  <circle cx="29" cy="80" r="6" fill="#ffb3d1" opacity="0.8"/><circle cx="99" cy="80" r="6" fill="#ffb3d1" opacity="0.8"/>
+  <path d="M55 81 Q64 94 73 81 Z" fill="#2b1140" stroke="#7a1f52" stroke-width="4" stroke-linejoin="round"/>
+</svg>

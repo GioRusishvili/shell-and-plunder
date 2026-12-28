@@ -19,6 +19,8 @@ var health: Health
 var motor: ShipMotor
 
 var _slow_left: float = 0.0
+var _bond: Shot.Bond = Shot.Bond.CHAIN
+var _time: float = 0.0
 var _burn_left: float = 0.0
 var _burn_rate: float = 0.0  # health per second
 var _burn_owed: float = 0.0  # health is a whole number, so this collects the fractions
@@ -38,8 +40,9 @@ func suffer(shot: Shot, damage: int) -> void:
 	if health.is_dead():
 		return
 	if shot.slowdown > 0.0 and motor != null:
-		if not is_slowed():
+		if not is_slowed() and shot.bond == Shot.Bond.CHAIN:
 			_chain_sound.play_varied()
+		_bond = shot.bond
 		motor.hold = maxf(motor.hold, shot.slowdown * (1.0 - slow_resistance))
 		_slow_left = maxf(_slow_left, shot.slow_time)
 		queue_redraw()
@@ -72,6 +75,9 @@ func is_burning() -> bool:
 func _physics_process(delta: float) -> void:
 	if is_slowed():
 		_slow_left -= delta
+		_time += delta
+		if _bond == Shot.Bond.ARMS:
+			queue_redraw()  # chains lie still, but arms don't
 		if not is_slowed():
 			_end_slowdown()
 	if is_burning():
@@ -99,11 +105,32 @@ func _end_slowdown() -> void:
 	queue_redraw()
 
 
-# A chain lies around the hull, with a ball at each end.
 func _draw() -> void:
+	if is_slowed():
+		if _bond == Shot.Bond.ARMS:
+			_draw_arms()
+		else:
+			_draw_chain()
+
+
+# Two small arms of a kraken, wound across the hull and squeezing.
+func _draw_arms() -> void:
+	const POINTS: int = 14
+	for side: float in [-1.0, 1.0]:
+		var squeeze: float = 1.0 + 0.05 * sin(_time * 8.0 + side)
+		var arm: PackedVector2Array = PackedVector2Array()
+		for i: int in POINTS + 1:
+			var share: float = lerpf(-1.0, 1.0, float(i) / POINTS)
+			arm.append(Vector2(side * 0.36 * radii.x + 9.0 * sin(share * 5.0 + _time * 3.0), share * radii.y * 1.05 * squeeze))
+		draw_polyline(arm, Palette.KRAKEN_OUTLINE, 15.0, true)
+		draw_polyline(arm, Palette.KRAKEN, 10.0, true)
+		for i: int in range(1, POINTS, 2):
+			draw_circle(arm[i], 2.5, Palette.KRAKEN_LIGHT)
+
+
+# A chain lies around the hull, with a ball at each end.
+func _draw_chain() -> void:
 	const LINK_LENGTH: float = 11.0
-	if not is_slowed():
-		return
 	var links: int = roundi(PI * (radii.x + radii.y) / LINK_LENGTH)
 	for i: int in links:
 		var angle: float = TAU * i / links

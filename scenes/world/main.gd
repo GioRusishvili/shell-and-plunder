@@ -234,7 +234,7 @@ func _ready() -> void:
 func _pick_castaway() -> CrewMember:
 	var missing: Array[CrewMember] = []
 	for member: CrewMember in roster.members:
-		if not GameState.is_rescued(member.id):
+		if member.is_castaway and not GameState.is_rescued(member.id):
 			missing.append(member)
 	return null if missing.is_empty() else missing.pick_random()
 
@@ -243,7 +243,8 @@ func _pick_castaway() -> CrewMember:
 func _post_guards() -> void:
 	var island: Island = _archipelago.get_castaway_island()
 	if island != null:
-		var count: int = first_guards + guards_added_per_rescue * GameState.get_rescued_count()
+		var rescued: Array[CrewMember] = roster.members.filter(func(member: CrewMember) -> bool: return member.is_castaway and GameState.is_rescued(member.id))
+		var count: int = first_guards + guards_added_per_rescue * rescued.size()
 		_waves.post_guards(island.position, island.get_reach() + guards_from_shore, count)
 
 
