@@ -35,6 +35,9 @@ const FROG_CAPTAIN_DARK := Color("7c4a14")
 # The whirlpool, and who lives in it
 const WHIRLPOOL := Color("1c74b0")
 const WHIRLPOOL_DEEP := Color("081e42")
+const KRAKEN := Color("d9508c")
+const KRAKEN_LIGHT := Color("ffb3d1")
+const KRAKEN_OUTLINE := Color("7a1f52")
 const KRAKEN_DARK := Color("2b1140")
 const KRAKEN_EYE := Color("ffd84a")
 

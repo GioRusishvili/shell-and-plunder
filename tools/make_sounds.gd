@@ -61,6 +61,7 @@ func _initialize() -> void:
 	_save("croak", _make_croak(), 0.6)
 	_save("whirlpool", _make_whirlpool(), 0.6)
 	_save("growl", _make_growl(), 0.8)
+	_save("squelch", _make_squelch(), 0.7)
 	quit()
 
 
@@ -125,6 +126,16 @@ func _make_growl() -> PackedFloat32Array:
 		var pitch: float = _random.randf_range(160.0, 420.0)
 		_mix(sound, _tone(pitch, pitch * 1.9, 0.08, 22.0), 1.3 + 0.11 * i + _random.randf() * 0.06, 0.25)
 	return _overdrive(sound, 1.6)
+
+
+# Something wet and slippery with suckers on it: a slurp upward, then three pops.
+func _make_squelch() -> PackedFloat32Array:
+	var sound: PackedFloat32Array = _silence(0.8)
+	_mix(sound, _swell(_noise(0.4, 250.0, 1100.0, 3.0), 0.12), 0.0, 1.0)
+	_mix(sound, _swell(_tone(95.0, 230.0, 0.35, 4.0), 0.08), 0.0, 0.7)
+	for i: int in 3:
+		_mix(sound, _tone(240.0 + 70.0 * i, 620.0 + 90.0 * i, 0.06, 30.0), 0.36 + 0.1 * i, 0.8)
+	return sound
 
 
 # Something heavy falling from the sky.

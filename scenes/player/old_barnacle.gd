@@ -317,6 +317,11 @@ func get_turn_rate() -> float:
 	return _motor.turn_rate
 
 
+## Somebody holds the ship: 0 = nobody, 1 = it can't move at all.
+func set_grip(amount: float) -> void:
+	_motor.grip = amount
+
+
 ## The shell-tuck, e.g. for a display of when it is ready.
 func get_shell_tuck() -> ShellTuck:
 	return _shell_tuck

@@ -1,0 +1,135 @@
+[gd_scene format=3 uid="uid://c78efyhs0e7a1"]
+
+[ext_resource type="Script" uid="uid://dp4cpgb5p3xyv" path="res://scenes/kraken/tentacle.gd" id="1_tentacle"]
+[ext_resource type="Script" uid="uid://bu873nfa2cdjk" path="res://scenes/kraken/tentacle_visuals.gd" id="2_visuals"]
+[ext_resource type="Script" uid="uid://dq5iigj5wflcc" path="res://scenes/enemies/strike_mark.gd" id="3_mark"]
+[ext_resource type="Script" uid="uid://dmoeuxayt2nse" path="res://scenes/kraken/sweep_mark.gd" id="4_sweep"]
+[ext_resource type="Script" uid="uid://bqfvudjudyqk0" path="res://scripts/components/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="Script" uid="uid://wx1iq6ry5u7k" path="res://scripts/components/health.gd" id="6_health"]
+[ext_resource type="Script" uid="uid://drasevsladl7a" path="res://scripts/components/hit_flash.gd" id="7_flash"]
+[ext_resource type="Script" uid="uid://cypjfyct6hdau" path="res://scripts/components/loot_drop.gd" id="8_loot"]
+[ext_resource type="PackedScene" uid="uid://b81wcaf6fo8fr" path="res://scenes/pickups/gold_coin.tscn" id="9_coin"]
+[ext_resource type="PackedScene" uid="uid://y7i3oureask1" path="res://scenes/effects/status_effects.tscn" id="10_status"]
+[ext_resource type="PackedScene" uid="uid://bea57v86yraxm" path="res://scenes/effects/splash.tscn" id="11_splash"]
+[ext_resource type="PackedScene" uid="uid://ds2tlvdbq3xgf" path="res://scenes/effects/hit_burst.tscn" id="12_burst"]
+[ext_resource type="Script" uid="uid://clyq3rmq5cn1o" path="res://scripts/components/effect_sound.gd" id="s_effect"]
+[ext_resource type="AudioStream" uid="uid://dqgnxbjdwutt7" path="res://assets/audio/squelch.wav" id="s_squelch"]
+[ext_resource type="AudioStream" uid="uid://b2t7r3p65oxui" path="res://assets/audio/swoop.wav" id="s_swoop"]
+
+[sub_resource type="Curve" id="Curve_width"]
+_data = [Vector2(0, 1), 0.0, -0.4, 0, 0, Vector2(1, 0.3), -1.1, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_base"]
+radius = 44.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lying"]
+resource_local_to_scene = true
+radius = 24.0
+height = 300.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 24.0
+
+[node name="Tentacle" type="Node2D"]
+script = ExtResource("1_tentacle")
+splash_scene = ExtResource("11_splash")
+hit_effect_scene = ExtResource("12_burst")
+
+[node name="StrikeMark" type="Node2D" parent="."]
+visible = false
+z_index = -1
+z_as_relative = false
+script = ExtResource("3_mark")
+
+[node name="SweepMark" type="Node2D" parent="."]
+visible = false
+z_index = -1
+z_as_relative = false
+script = ExtResource("4_sweep")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="Shadow" type="Line2D" parent="Visuals"]
+use_parent_material = true
+points = PackedVector2Array(0, 0, 60, -190)
+width = 54.0
+width_curve = SubResource("Curve_width")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Outline" type="Line2D" parent="Visuals"]
+use_parent_material = true
+points = PackedVector2Array(0, 0, 60, -190)
+width = 61.0
+width_curve = SubResource("Curve_width")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Skin" type="Line2D" parent="Visuals"]
+use_parent_material = true
+points = PackedVector2Array(0, 0, 60, -190)
+width = 54.0
+width_curve = SubResource("Curve_width")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Details" type="Node2D" parent="Visuals"]
+use_parent_material = true
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("5_hurtbox")
+
+[node name="BaseShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_base")
+
+[node name="LyingShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape2D_lying")
+disabled = true
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="BodyShape" type="CollisionShape2D" parent="Body"]
+shape = SubResource("CircleShape2D_body")
+disabled = true
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6_health")
+max_health = 150
+
+[node name="StatusEffects" parent="." instance=ExtResource("10_status")]
+radii = Vector2(36, 30)
+
+[node name="LootDrop" type="Node" parent="."]
+script = ExtResource("8_loot")
+coin_scene = ExtResource("9_coin")
+gold = 10
+coin_count = 4
+
+[node name="HitFlash" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("7_flash")
+target = NodePath("../Visuals")
+
+[node name="SwoopSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_swoop")
+volume_db = -5.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")
+
+[node name="SquelchSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("s_squelch")
+volume_db = -3.0
+max_distance = 1500.0
+bus = &"Effects"
+script = ExtResource("s_effect")

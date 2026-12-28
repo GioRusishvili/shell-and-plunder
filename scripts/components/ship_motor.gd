@@ -51,6 +51,8 @@ var current: Vector2 = Vector2.ZERO
 ## How much something holds the ship back, from 0 (nothing) to 1 (it can't move): a chain, for example. It then sails and
 ## turns that much slower.
 var hold: float = 0.0
+## The same for somebody who holds the ship by force, and holds it against the current as well. The stronger of the two counts.
+var grip: float = 0.0
 ## The current turn rate in radians per second. The owner can read it but should not set it.
 var turn_rate: float = 0.0
 
@@ -72,7 +74,7 @@ func next_heading(heading: float, current_velocity: Vector2, delta: float) -> fl
 	# Water flowing past the hull helps a ship turn, so faster = sharper turning.
 	var speed_ratio: float = clampf(current_velocity.length() / max_speed, 0.0, 1.0)
 	var turn_factor: float = lerpf(stationary_turn_factor, 1.0, speed_ratio)
-	var target_turn_rate: float = steer * max_turn_rate * turn_factor * (1.0 - hold)
+	var target_turn_rate: float = steer * max_turn_rate * turn_factor * (1.0 - maxf(hold, grip))
 	# Turning inertia: the turn rate eases toward the target instead of jumping there.
 	turn_rate = move_toward(turn_rate, target_turn_rate, turn_acceleration * delta)
 	return heading + turn_rate * delta
@@ -84,7 +86,8 @@ func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> V
 	var forward: Vector2 = Vector2.from_angle(heading)
 	# The current carries the ship along, and so does the wind, a little. Work out the
 	# motion through the water first, then add the drift back on at the end.
-	var drift: Vector2 = current + wind * wind_drift_speed
+	var held_back: float = maxf(hold, grip)
+	var drift: Vector2 = (current + wind * wind_drift_speed) * (1.0 - grip)
 	var through_water: Vector2 = current_velocity - drift
 	# Split the motion into "along the nose" and "sliding sideways".
 	var forward_speed: float = through_water.dot(forward)
@@ -94,8 +97,8 @@ func next_velocity(current_velocity: Vector2, heading: float, delta: float) -> V
 	# +strength with the wind straight behind, -strength sailing straight into it.
 	var wind_factor: float = 1.0 + wind_speed_effect * wind.dot(forward)
 	# Momentum: forward speed eases toward the throttle's target speed.
-	var target_speed: float = throttle * max_speed * wind_factor * (1.0 - hold)
-	var rate: float = acceleration if forward_speed < target_speed else deceleration * (1.0 + HOLD_BRAKE * hold)
+	var target_speed: float = throttle * max_speed * wind_factor * (1.0 - held_back)
+	var rate: float = acceleration if forward_speed < target_speed else deceleration * (1.0 + HOLD_BRAKE * held_back)
 	forward_speed = move_toward(forward_speed, target_speed, rate * delta)
 
 	# The keel bleeds off sideways sliding a little every frame. exp() keeps this
