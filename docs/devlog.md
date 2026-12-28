@@ -3277,3 +3277,54 @@ Bots with all upgrades, a crown and two crew members that hide, dive and dodge. 
 - Why ships with three random finds had to be measured at all.
 - Why making the weakest find stronger would have been the wrong answer.
 - Which question about your own game you would let a bot answer, and which one never.
+
+## Step 54: the whirlpool (2026-12-28)
+
+The first step of v0.9, "The Kraken".
+
+### What was built
+
+- **A whirlpool on the map**, on every voyage of a captain with at least one crown. It lies 2400 to 3400 px from the start, has a mark on the
+  minimap from the beginning, and all islands stay outside of its pull.
+- **A current that catches ships.** It runs inward (up to 95 px/s) and around the middle (up to 120 px/s), and is at its worst 260 px from the middle.
+  Without sails, the ship ends up in the eye. Crabs, frogs and rams are carried along just the same. Whoever dives passes below it.
+- **A shader of its own**: rings of darker and darker water, with arms of foam winding into the middle.
+- **Something in the deep.** Closer than 500 px, two eyes open and follow the ship, and the waves wait. Farther out than 600 px, they close, and the waves go on.
+  Whoever brings a wave along has to finish it first.
+- Two sounds: rushing water that gets louder as you come closer, and a growl.
+
+### Concepts
+
+- **Polar coordinates.** Usually a pixel has an x and a y. For everything round, another pair is handier: how *far* from the middle, and in which *direction* (`length()` and
+  `atan()`). With the distance alone, you get rings; with the direction alone, spokes.
+- **A spiral is a wheel with bent spokes.** The shader counts spokes around the circle and shifts the count the farther out a pixel is. That is one line of code. Taking away the time turns the
+  wheel, and because the spokes are bent, the foam seems to run inward.
+- **`fract()`** throws away everything before the decimal point. So a number that grows forever becomes one that runs from 0 to 1 again and again: a pattern that repeats.
+- **`smoothstep(a, b, x)`** goes from 0 to 1 while x goes from a to b. With a and b close together, it draws an edge that is sharp but not jagged; far apart, a soft fade.
+- **A field of forces.** `get_current(at)` answers for any spot in the world: which way does the water run here? The whirlpool doesn't know any ships, and no ship knows the whirlpool. They already
+  asked the `SeaCurrent` every frame, so adding one more current there moved every ship in the game.
+- **Two arrows, one current.** One points to the middle, the other a quarter turn beside it (`orthogonal()`). Added up, they make a path that winds inward.
+- **Two limits instead of one** (hysteresis). The eyes open at 500 px but close only at 600. With a single line, a ship right on it would wake them and lull them many times a second. A thermostat works the same way.
+
+### Measured
+
+- The first numbers looked safe, because the *inward* pull was weaker than any ship. But both arrows together reached 178 px/s, more than a crab makes against a storm (136). A crab stood
+  still in there for 90 seconds, sails up, with its nose toward its target. In a real wave, the next wave would have had to wait for it.
+- Now the two together are at most 153 px/s, less than Old Barnacle makes against a storm without upgrades (157). In shifting wind, 20 fleets of five ships all got out: most in 3 to 10 seconds, the slowest in 27.
+- Straight out against a storm with full sails takes 5 seconds without upgrades and 4 with all of them.
+- On 120 maps, the nearest shore was 1034 px from the middle, and nobody important was left out. Sometimes there is one treasure island less than before.
+
+### Key files
+
+- `scenes/world/whirlpool.gdshader`: the drawing, in four numbered parts
+- `scenes/world/whirlpool.gd`: `get_current()`, `is_in_den()`
+- `scenes/world/whirlpool_visuals.gd`: the eyes
+- `scenes/world/sea_current.gd`: adds up all currents
+- `scenes/world/archipelago.gd`: keeps a spot free
+- `scenes/world/main.gd`: `_open_whirlpool()`, `_watch_whirlpool()`
+
+### Before moving on, make sure you understand
+
+- What `far` and `angle` are in the shader, and which of them makes rings.
+- Why no ship had to be changed to be pulled in (only diving is new).
+- Why it matters that the eyes open and close at different distances.

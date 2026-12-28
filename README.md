@@ -130,6 +130,9 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 - The chart is used up then. Three new pieces lead to a rematch against a tougher admiral, up to the third one. And word gets
   around: with every crown, the waves start one wave later, and two more sailors guard every camp (at most four), so
   their chests hold more gold as well
+- Once you have won a crown, there is a **whirlpool** on every map, far from the start. The water pulls ships in and carries
+  them around, yours and those of the crabs. Full sails always take you out again, and a **dive** passes below the current.
+  Close to the middle, something wakes up: as long as you are there, no new wave comes. Crabs that are already after you follow you in, though
 - The **map** (bottom right) shows an island as a question mark until you have been close to it.
   Islands stop ships and cannonballs, so they also make good cover.
 - **Sail home** to the harbour where you started, marked with a flag on the map, and lower the
