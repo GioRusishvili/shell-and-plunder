@@ -14,6 +14,9 @@ extends Node2D
 ## The scene to sail out to.
 @export_file("*.tscn") var sea_scene: String = ""
 
+## The end of the story, for those who want to see it again.
+@export_file("*.tscn") var credits_scene: String = ""
+
 var _cards: Array[UpgradeCard] = []
 
 @onready var _barnacle: OldBarnacleVisuals = $OldBarnacle
@@ -29,6 +32,7 @@ var _cards: Array[UpgradeCard] = []
 @onready var _chart_view: ChartView = %ChartView
 @onready var _chart_label: Label = %ChartLabel
 @onready var _set_sail_button: Button = %SetSailButton
+@onready var _credits_button: Button = %CreditsButton
 @onready var _tick_sound: AudioStreamPlayer = $TickSound
 @onready var _buy_sound: AudioStreamPlayer = $BuySound
 @onready var _aboard_sound: AudioStreamPlayer = $AboardSound
@@ -54,6 +58,8 @@ func _ready() -> void:
 		lists[tab].visible = tab.button_pressed
 	_lead_left_to_set_sail()
 	_set_sail_button.pressed.connect(_on_set_sail_pressed)
+	_credits_button.visible = GameState.krakens_calmed > 0
+	_credits_button.pressed.connect(_on_credits_pressed)
 	# Keyboards and gamepads need a starting point: the button that has the focus.
 	_set_sail_button.grab_focus()
 	# From here on, a tick for every move from button to button.
@@ -120,6 +126,10 @@ func _on_buy_requested(upgrade: Upgrade) -> void:
 	if GameState.buy_upgrade(upgrade):
 		_buy_sound.play()
 		_refresh()
+
+
+func _on_credits_pressed() -> void:
+	get_tree().change_scene_to_file(credits_scene)
 
 
 func _on_set_sail_pressed() -> void:

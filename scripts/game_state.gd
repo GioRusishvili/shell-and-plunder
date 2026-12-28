@@ -25,6 +25,9 @@ var chart_pieces: int = 0
 ## How often the player has beaten the Crab Admiral, and taken the crown. Change it with win_crown(), which saves it.
 var crowns: int = 0
 
+## How often the player has given the kraken its pearl back. Change it with calm_kraken(), which saves it.
+var krakens_calmed: int = 0
+
 # How many levels of each upgrade the player owns, by Upgrade.id. Not listed means 0.
 var _upgrade_levels: Dictionary[StringName, int] = {}
 # Who has which place on the ship, by CrewMember.id. An empty id is an empty place.
@@ -145,6 +148,12 @@ func win_crown() -> void:
 	_save()
 
 
+## The kraken has its pearl back.
+func calm_kraken() -> void:
+	krakens_calmed += 1
+	_save()
+
+
 ## Turns all sound on or off, and remembers it for the next launch.
 func set_sound_on(on: bool) -> void:
 	is_sound_on = on
@@ -169,6 +178,8 @@ func _load() -> void:
 	chart_pieces = clampi(saved_pieces, 0, CHART_PIECES) if saved_pieces is int else 0
 	var saved_crowns: Variant = file.get_value("chart", "crowns", 0)
 	crowns = maxi(saved_crowns, 0) if saved_crowns is int else 0
+	var saved_krakens: Variant = file.get_value("kraken", "calmed", 0)
+	krakens_calmed = maxi(saved_krakens, 0) if saved_krakens is int else 0
 	if file.has_section("upgrades"):
 		for id: String in file.get_section_keys("upgrades"):
 			var level: Variant = file.get_value("upgrades", id)
@@ -200,6 +211,7 @@ func _save() -> void:
 		file.set_value("crew", _crew_key(place), String(_crew_ids[place]))
 	file.set_value("chart", "pieces", chart_pieces)
 	file.set_value("chart", "crowns", crowns)
+	file.set_value("kraken", "calmed", krakens_calmed)
 	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)
 

@@ -33,6 +33,7 @@ captain_upgrades = Array[ExtResource("9_upgrade")]([ExtResource("46_hearts"), Ex
 card_scene = ExtResource("7_card")
 roster = ExtResource("c_roster")
 sea_scene = "res://scenes/world/main.tscn"
+credits_scene = "res://scenes/ui/credits.tscn"
 
 [node name="Ocean" parent="." instance=ExtResource("2_ocean")]
 
@@ -242,6 +243,19 @@ theme_type_variation = &"Sign"
 
 [node name="SoundToggle" parent="UI/Screen/SoundSign" instance=ExtResource("s_toggle")]
 layout_mode = 2
+
+[node name="CreditsButton" type="Button" parent="UI/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -140.0
+offset_right = 140.0
+offset_bottom = -88.0
+grow_vertical = 0
+text = "Credits"
 
 [node name="AboardSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("s_aboard")

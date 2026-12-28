@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://bv7l4nu2nrvs0"]
+
+[ext_resource type="Script" uid="uid://13ql6bi7ihet" path="res://scenes/ui/credits.gd" id="1_credits"]
+[ext_resource type="PackedScene" uid="uid://ca4hqgo5nfada" path="res://scenes/world/ocean.tscn" id="2_ocean"]
+[ext_resource type="Script" uid="uid://b8twew84ur5mw" path="res://scenes/player/old_barnacle_visuals.gd" id="3_barnacle"]
+[ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="4_theme"]
+[ext_resource type="Resource" uid="uid://cbwhqhg186nq3" path="res://data/crew/roster.tres" id="5_roster"]
+[ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="s_tune"]
+
+[node name="Credits" type="Node2D"]
+script = ExtResource("1_credits")
+home_scene = "res://scenes/cove/home_cove.tscn"
+roster = ExtResource("5_roster")
+lines = "# Shell & Plunder
+
+A game by GioRusishvili
+
+
+# On board
+
+Captain Snap
+Old Barnacle, who slept through most of it
+@crew
+
+
+# On the other side
+
+The crab navy and its Admiral
+The seagull air force
+Captain Longleap and the frog pirates
+
+
+# In the deep
+
+The kraken, who only wanted its pearl back
+
+
+# Made with
+
+Godot Engine
+godotengine.org
+
+All pictures and sounds were made for this game
+
+
+
+# Thank you for playing!
+
+The sea is calm. But crabs never learn...
+
+
+
+
+
+
+@license"
+
+[node name="Ocean" parent="." instance=ExtResource("2_ocean")]
+
+[node name="Sailing" type="Node2D" parent="."]
+
+[node name="OldBarnacle" type="Node2D" parent="Sailing"]
+position = Vector2(-330, 20)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_barnacle")
+
+[node name="Camera2D" type="Camera2D" parent="Sailing"]
+process_callback = 0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Screen" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4_theme")
+
+[node name="Strip" type="ColorRect" parent="UI/Screen"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.47
+anchor_right = 0.95
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.09, 0.2, 0.6)
+
+[node name="Roll" type="VBoxContainer" parent="UI/Screen/Strip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_right = -24.0
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="UI/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -52.0
+offset_right = 420.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 17
+
+[node name="Tune" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_tune")
+volume_db = -4.0
+autoplay = true
+bus = &"Effects"
