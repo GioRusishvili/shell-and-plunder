@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://e1ybc64ivmk1" path="res://scenes/world/whirlpool_visuals.gd" id="2_visuals"]
 [ext_resource type="Shader" uid="uid://dfvucsow3h3j8" path="res://scenes/world/whirlpool.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" uid="uid://b6p4abrqhpgo3" path="res://assets/sprites/effects/bubble.svg" id="4_bubble"]
+[ext_resource type="PackedScene" uid="uid://de7g3xjcno1au" path="res://scenes/kraken/kraken.tscn" id="55_kraken"]
 [ext_resource type="AudioStream" uid="uid://ctasp3qhitgef" path="res://assets/audio/growl.wav" id="s_growl"]
 [ext_resource type="AudioStream" uid="uid://fbgyignrydom" path="res://assets/audio/whirlpool.wav" id="s_whirlpool"]
 
@@ -63,3 +64,5 @@ bus = &"Ambience"
 stream = ExtResource("s_growl")
 max_distance = 2000.0
 bus = &"Effects"
+
+[node name="Kraken" parent="." instance=ExtResource("55_kraken")]

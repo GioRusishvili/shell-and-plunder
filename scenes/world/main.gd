@@ -110,6 +110,8 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var fort_destroyed_shake: float = 0.9
 ## Shake added when something in the whirlpool wakes up.
 @export_range(0.0, 1.0, 0.05) var den_shake: float = 0.7
+## Shake added when an arm of the kraken comes down.
+@export_range(0.0, 1.0, 0.05) var tentacle_shake: float = 0.3
 ## Shake added when a target is destroyed.
 @export_range(0.0, 1.0, 0.05) var target_destroyed_shake: float = 0.55
 
@@ -250,6 +252,15 @@ func _open_whirlpool() -> void:
 	_whirlpool.position = _archipelago.get_whirlpool_spot()
 	_whirlpool.explorer = _barnacle
 	_whirlpool.ship_caught.connect(_on_ship_caught)
+	# A parent's _ready() runs after its children's, so the kraken needs these before it enters the tree.
+	var kraken: Kraken = _whirlpool.get_node(^"Kraken") as Kraken
+	kraken.effect_parent = $Projectiles
+	kraken.pickup_parent = $Pickups
+	kraken.health_changed.connect(_on_kraken_health_changed)
+	kraken.arm_lost.connect(_on_arm_lost)
+	kraken.slammed.connect(_camera.add_trauma.bind(tentacle_shake))
+	kraken.caught.connect(_on_ship_grabbed)
+	kraken.beaten.connect(_on_kraken_beaten)
 	add_child(_whirlpool)
 	_sea_current.whirlpool = _whirlpool
 	_hud.show_whirlpool(_whirlpool.position)
@@ -321,15 +332,46 @@ func _physics_process(delta: float) -> void:
 # den would be a place to rest in the middle of a wave.
 func _watch_whirlpool() -> void:
 	var is_in_den: bool = _whirlpool.is_in_den(_barnacle.global_position)
-	if is_in_den and not _whirlpool.is_stirred_up and _waves.is_calm():
+	var kraken: Kraken = _whirlpool.get_kraken()
+	if is_in_den and not _whirlpool.is_stirred_up and not kraken.is_beaten and _waves.is_calm():
 		_whirlpool.stir_up()
 		_waves.is_on_hold = true
 		_camera.add_trauma(den_shake)
-		_hud.announce("Something is down there...", "The waves stop. Even the crabs hold their breath")
+		_hud.show_boss("The Kraken", kraken.get_health(), kraken.get_max_health(), [])
+		_hud.announce("The Kraken!", "Its arms strike where you are heading. Shoot them off")
 	elif not is_in_den and _whirlpool.is_stirred_up:
-		_whirlpool.calm_down()
-		_waves.is_on_hold = false
-		_hud.announce("The deep falls asleep", "Out here, the crabs dare to come back")
+		_leave_kraken()
+		_hud.announce("You got away!", "The kraken sleeps again, and its arms grow back")
+
+
+func _leave_kraken() -> void:
+	_whirlpool.calm_down()
+	_waves.is_on_hold = false
+	_hud.hide_boss()
+
+
+# The bar is only there during the fight. The arms also heal while nobody is looking.
+func _on_kraken_health_changed(current: int, maximum: int) -> void:
+	if _whirlpool.is_stirred_up:
+		_hud.show_boss_health(current, maximum)
+
+
+func _on_arm_lost(arms_left: int) -> void:
+	_camera.add_trauma(crab_sunk_shake)
+	_barnacle.cheer()
+	if arms_left > 0:
+		_hud.announce("An arm less!", "%d to go" % arms_left)
+
+
+func _on_ship_grabbed() -> void:
+	_hud.announce("It has got you!", "Dive, hide in the shell, or shoot the arm")
+
+
+func _on_kraken_beaten() -> void:
+	_leave_kraken()
+	_waves.restart_break()
+	_camera.add_trauma(fort_destroyed_shake)
+	_hud.announce("All arms are gone!", "It sinks back into the dark... for now")
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along

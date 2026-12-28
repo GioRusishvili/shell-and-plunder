@@ -2,7 +2,7 @@ class_name Whirlpool
 extends Node2D
 ## A hole in the sea. The water runs around it and into it, and carries ships along.
 ##
-## It has two rings. Inside `reach` the water pulls. Inside `den_radius` lives whatever made the hole: the
+## It has two rings. Inside `reach` the water pulls. Inside `den_radius` lives the Kraken, who made the hole: the
 ## main scene wakes it with stir_up() and lets it sleep again with calm_down().
 ##
 ## Nobody is ever caught for good. Inward and around together, the water never runs faster than Old Barnacle sails into a
@@ -29,8 +29,9 @@ signal ship_caught
 @export_group("Den")
 ## Whoever comes this close is noticed from below.
 @export_range(50.0, 2000.0, 10.0, "suffix:px") var den_radius: float = 500.0
-## Whoever wants to get away has to go this much farther out again.
-@export_range(0.0, 1000.0, 10.0, "suffix:px") var den_margin: float = 100.0
+## Whoever wants to get away has to go this much farther out again. A fast ship needs a lot of room to fight, and shouldn't
+## get away by accident.
+@export_range(0.0, 1000.0, 10.0, "suffix:px") var den_margin: float = 400.0
 
 ## Whether something down there is awake.
 var is_stirred_up: bool = false
@@ -38,6 +39,7 @@ var is_stirred_up: bool = false
 var _has_caught: bool = false
 
 @onready var _visuals: WhirlpoolVisuals = $Visuals
+@onready var _kraken: Kraken = $Kraken
 @onready var _growl: AudioStreamPlayer2D = $GrowlSound
 
 
@@ -63,9 +65,15 @@ func is_in_den(at: Vector2) -> bool:
 	return at.distance_to(global_position) < den_radius + (den_margin if is_stirred_up else 0.0)
 
 
-## Something wakes up in the deep.
+## Who lives in here.
+func get_kraken() -> Kraken:
+	return _kraken
+
+
+## The kraken wakes up and is after the ship.
 func stir_up() -> void:
 	is_stirred_up = true
+	_kraken.wake_up(explorer)
 	_visuals.is_stirred_up = true
 	_growl.play()
 
@@ -73,6 +81,7 @@ func stir_up() -> void:
 ## It goes back to sleep.
 func calm_down() -> void:
 	is_stirred_up = false
+	_kraken.fall_asleep()
 	_visuals.is_stirred_up = false
 
 
