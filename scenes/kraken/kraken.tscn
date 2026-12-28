@@ -2,9 +2,14 @@
 
 [ext_resource type="Script" uid="uid://b4m4xrpat8xar" path="res://scenes/kraken/kraken.gd" id="1_kraken"]
 [ext_resource type="PackedScene" uid="uid://c78efyhs0e7a1" path="res://scenes/kraken/tentacle.tscn" id="2_tentacle"]
+[ext_resource type="PackedScene" uid="uid://bee2l3rwrh00f" path="res://scenes/kraken/kraken_head.tscn" id="3_head"]
 
 [node name="Kraken" type="Node2D"]
 z_index = 1
 z_as_relative = false
 script = ExtResource("1_kraken")
 tentacle_scene = ExtResource("2_tentacle")
+
+[node name="Head" parent="." instance=ExtResource("3_head")]
+
+[node name="Ink" type="Node2D" parent="."]

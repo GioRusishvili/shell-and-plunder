@@ -240,6 +240,12 @@ func mend(delta: float) -> void:
 	_health.heal(whole)
 
 
+## A lost arm is as good as new at once.
+func grow_back() -> void:
+	_mended = 0.0
+	_health.restore()
+
+
 func _enter(new_phase: Phase, time: float) -> void:
 	if _is_holding and new_phase != Phase.HOLDING:
 		_let_go()

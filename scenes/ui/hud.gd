@@ -168,6 +168,7 @@ func show_boss(boss_name: String, current: int, maximum: int, turning_points: Ar
 	_boss_bar.boss_name = boss_name
 	_boss_bar.notches = turning_points
 	_boss_bar.badge = badge
+	_boss_bar.parts = 0
 	show_boss_health(current, maximum)
 	_boss_bar.show()
 	_wave_label.hide()
@@ -177,6 +178,12 @@ func show_boss(boss_name: String, current: int, maximum: int, turning_points: Ar
 ## Shows the boss's health. Called by the main scene whenever it changes.
 func show_boss_health(current: int, maximum: int) -> void:
 	_boss_bar.show_health(current, maximum)
+
+
+## Shows dots below the bar: so many parts of the boss are left. Call it after show_boss().
+func show_boss_parts(left: int, all: int) -> void:
+	_boss_bar.parts_left = left
+	_boss_bar.parts = all
 
 
 ## The boss is beaten or has turned back.

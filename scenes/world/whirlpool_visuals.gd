@@ -17,10 +17,13 @@ const BLINK_TIME: float = 0.22
 ## Seconds it takes the eyes to open.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var waking_time: float = 1.4
 
+## The head has come up, so nothing is left to see in the deep.
+var is_head_up: bool = false
 ## Where the ship is, seen from the middle. The eyes look there.
 var prey_at: Vector2 = Vector2(0.0, 300.0)
 
 var _stir: float = 0.0  # 0 = fast asleep, 1 = wide awake
+var _depth: float = 0.0  # 0 = the eyes are in the deep, 1 = they are gone
 var _time: float = 0.0
 
 @onready var _water: Polygon2D = $Water
@@ -32,24 +35,26 @@ func _process(delta: float) -> void:
 	if _stir == 0.0 and goal == 0.0:
 		return  # nothing to see down there
 	_stir = move_toward(_stir, goal, delta / waking_time)
+	_depth = move_toward(_depth, 1.0 if is_head_up else 0.0, delta * 2.0)
 	(_water.material as ShaderMaterial).set_shader_parameter(&"stir", _stir)
 	queue_redraw()
 
 
 func _draw() -> void:
-	if _stir <= 0.0:
+	var seen: float = _stir * (1.0 - _depth)
+	if seen <= 0.0:
 		return
 	# The eyes drift a little, like everything under water.
 	var sway: Vector2 = Vector2(sin(_time * 0.8) * 5.0, sin(_time * 1.3) * 4.0)
 	var body: Color = Palette.KRAKEN_DARK
-	body.a = 0.55 * _stir
+	body.a = 0.55 * seen
 	draw_circle(sway + Vector2(0.0, -26.0), 158.0, body, true, -1.0, true)
 	for side: int in [-1, 1]:
-		_draw_eye(sway + Vector2(side * EYE_APART, 0.0), side)
+		_draw_eye(sway + Vector2(side * EYE_APART, 0.0), side, seen)
 
 
-func _draw_eye(at: Vector2, side: int) -> void:
-	var lid: float = smoothstep(0.35, 1.0, _stir)
+func _draw_eye(at: Vector2, side: int, seen: float) -> void:
+	var lid: float = smoothstep(0.35, 1.0, seen)
 	var blink: float = fmod(_time, BLINK_EVERY)
 	if blink < BLINK_TIME:
 		lid *= absf(blink / BLINK_TIME * 2.0 - 1.0)

@@ -258,6 +258,8 @@ func _open_whirlpool() -> void:
 	kraken.pickup_parent = $Pickups
 	kraken.health_changed.connect(_on_kraken_health_changed)
 	kraken.arm_lost.connect(_on_arm_lost)
+	kraken.head_rose.connect(_on_kraken_head_rose)
+	kraken.enraged.connect(_on_kraken_enraged)
 	kraken.slammed.connect(_camera.add_trauma.bind(tentacle_shake))
 	kraken.caught.connect(_on_ship_grabbed)
 	kraken.beaten.connect(_on_kraken_beaten)
@@ -337,11 +339,11 @@ func _watch_whirlpool() -> void:
 		_whirlpool.stir_up()
 		_waves.is_on_hold = true
 		_camera.add_trauma(den_shake)
-		_hud.show_boss("The Kraken", kraken.get_health(), kraken.get_max_health(), [])
-		_hud.announce("The Kraken!", "Its arms strike where you are heading. Shoot them off")
+		_show_kraken_bar()
+		_hud.announce("The Kraken!", "It is up already, and hasn't healed yet" if kraken.is_head_up() else "Its arms strike where you are heading. Shoot them off")
 	elif not is_in_den and _whirlpool.is_stirred_up:
 		_leave_kraken()
-		_hud.announce("You got away!", "The kraken sleeps again, and its arms grow back")
+		_hud.announce("You got away!", "The kraken sleeps again, and everything heals and grows back")
 
 
 func _leave_kraken() -> void:
@@ -350,7 +352,13 @@ func _leave_kraken() -> void:
 	_hud.hide_boss()
 
 
-# The bar is only there during the fight. The arms also heal while nobody is looking.
+func _show_kraken_bar() -> void:
+	var kraken: Kraken = _whirlpool.get_kraken()
+	_hud.show_boss("The Kraken", kraken.get_health(), kraken.get_max_health(), kraken.get_turning_points())
+	_hud.show_boss_parts(kraken.get_arms_left(), kraken.arm_count)
+
+
+# The bar is only there during the fight. The kraken also heals while nobody is looking.
 func _on_kraken_health_changed(current: int, maximum: int) -> void:
 	if _whirlpool.is_stirred_up:
 		_hud.show_boss_health(current, maximum)
@@ -359,8 +367,22 @@ func _on_kraken_health_changed(current: int, maximum: int) -> void:
 func _on_arm_lost(arms_left: int) -> void:
 	_camera.add_trauma(crab_sunk_shake)
 	_barnacle.cheer()
-	if arms_left > 0:
-		_hud.announce("An arm less!", "%d to go" % arms_left)
+	_hud.show_boss_parts(arms_left, _whirlpool.get_kraken().arm_count)
+	_hud.announce("An arm less!", "%d left" % arms_left if arms_left > 0 else "That was the last one")
+
+
+# The second part of the fight, with a new bar.
+func _on_kraken_head_rose() -> void:
+	_show_kraken_bar()
+	_camera.add_trauma(den_shake)
+	_hud.announce("The head comes up!", "It takes a deep breath before a wave. Hold your fire then, and dive")
+
+
+func _on_kraken_enraged(arms_back: int) -> void:
+	var kraken: Kraken = _whirlpool.get_kraken()
+	_hud.show_boss_parts(kraken.get_arms_left(), kraken.arm_count)
+	_camera.add_trauma(den_shake)
+	_hud.announce("It is furious!", "Everything comes faster now" + (", and lost arms grow back" if arms_back > 0 else ""))
 
 
 func _on_ship_grabbed() -> void:
@@ -371,7 +393,8 @@ func _on_kraken_beaten() -> void:
 	_leave_kraken()
 	_waves.restart_break()
 	_camera.add_trauma(fort_destroyed_shake)
-	_hud.announce("All arms are gone!", "It sinks back into the dark... for now")
+	_barnacle.cheer()
+	_hud.announce("The Kraken has had enough!", "It sinks back into the dark, and the sea is quiet")
 
 
 # Opening the pause menu. Closing it is the menu's job: this script is paused along

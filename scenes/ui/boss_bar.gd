@@ -9,6 +9,9 @@ extends HealthBar
 var badge: Texture2D
 ## Notches in the bar, where the boss starts something new: shares of its health.
 @export var notches: Array[float] = [0.67, 0.34]
+## Dots below the bar for what else the boss has, such as arms: how many are left, out of how many. None if there are 0.
+var parts_left: int = 0
+var parts: int = 0
 
 
 func _draw() -> void:
@@ -17,6 +20,10 @@ func _draw() -> void:
 	for notch: float in notches:
 		var x: float = bar.position.x + bar.size.x * notch
 		draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Palette.WOOD_DARK, 4.0)
+	for i: int in parts:
+		var at: Vector2 = Vector2(bar.position.x + 16.0 + i * 20.0, bar.end.y + 11.0)
+		draw_circle(at, 8.0, Palette.WOOD_DARK)
+		draw_circle(at, 5.5, Palette.KRAKEN_LIGHT if i < parts_left else Palette.INK)
 
 
 # How much is left doesn't need numbers: the long bar shows it.

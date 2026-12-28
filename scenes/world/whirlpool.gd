@@ -85,7 +85,12 @@ func calm_down() -> void:
 	_visuals.is_stirred_up = false
 
 
+func _ready() -> void:
+	_kraken.flow = get_current
+
+
 func _physics_process(_delta: float) -> void:
+	_visuals.is_head_up = _kraken.is_head_up()
 	if not is_instance_valid(explorer):
 		return
 	_visuals.prey_at = explorer.global_position - global_position
