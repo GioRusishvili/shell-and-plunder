@@ -3452,3 +3452,58 @@ The first step of v0.9, "The Kraken".
 - What `await` does, and what the rest of the game does in the meantime.
 - Why the game saves before the story and not after it.
 - Why `Engine.time_scale` has to be put back, and why `_exit_tree()` is a good place for that.
+
+## Step 58: balance and version 0.9.0 (2026-12-29)
+
+### What was built
+
+- **The kraken's strength follows the ship's upgrades**, like the flagship's. Its health and damage start at 0.8 of the numbers in the Inspector, and every upgrade level adds 0.04. For a ship with everything, that makes 1.6.
+- **Softer rematches**: 8% more health and 4% faster moves each time, instead of 15% and 7%.
+- **Inky** holds ships for 6 seconds instead of 5, and is ready again after 25 seconds instead of 30.
+- **Version 0.9.0**: in the project settings and the README.
+
+### Measured
+
+The goal: all upgrades and four or five finds should win about half of the time. A new bot reacts like a person. It is half a second late and misses a third of the attacks. Every fight starts with full health.
+
+Before, this bot won 11 of 12 fights with all upgrades and four finds, but only 4 of 12 with every upgrade at level 3 and three finds. So one number for everybody couldn't work.
+
+| Ship | Player | Wins |
+|---|---|---|
+| All upgrades, no finds | like a person | 0 of 12 |
+| All upgrades, 3 finds | like a person | 11 of 24 |
+| **All upgrades, 4 finds** | like a person | **26 of 48** |
+| All upgrades, 5 finds | like a person | 19 of 24 |
+| All upgrades, 4 finds | never dodges | 1 of 12 |
+| All upgrades, 4 finds | dodges very well | 10 of 12 |
+| First rematch, 4 finds | like a person | 6 of 12 |
+| Third rematch, 4 finds | like a person | 5 of 12 |
+
+Do upgrades help at all if they make the kraken stronger, too? With three finds, at different starting points:
+
+| Upgrades | 0.5 + 0.055 per level | 0.6 + 0.05 per level | **0.8 + 0.04 per level** |
+|---|---|---|---|
+| None | 7 of 12 | 10 of 24 | **3 of 24** |
+| All at level 2 | 7 of 12 | 13 of 24 | **4 of 24** |
+| All at level 3 | 6 of 12 | 13 of 24 | **8 of 24** |
+| All at level 5 | | 11 of 24 | **11 of 24** (same strength, measured once) |
+
+- **Whole voyages** with Patch and a second crew member, ten each: Gale reaches wave 8.1, Inky 8.4, Boomer 8.6, Misty 8.7. Before the change, Inky was at 8.2. All of these are too close together to call anybody the best.
+
+### Concepts
+
+- **Scaling and its trap.** When opponents grow with the player, upgrades can become worthless without anybody noticing. The cure: opponents may grow, but more slowly than the player. The last table is the test for that.
+- **A bot for every kind of player.** One that never dodges and one that always does only show the two ends. Most people are in between, so that is what the game is tuned for.
+- **Check the measuring tool.** At first, the bots drifted out of the whirlpool while dodging. The kraken healed, and fights ended in a draw after four minutes. It looked like a problem of the game, but it was one of the bots.
+- **Chance is bigger than it looks.** The same ship won 12 of 12 fights in one round and 20 of 24 in the next. Differences of two or three wins mean nothing with so few fights.
+
+### Key files
+
+- `scenes/world/main.gd`: `kraken_at_first`, `kraken_added_per_level` (group Fame)
+- `scenes/kraken/kraken.gd`: `toughness`, `health_per_rematch`, `haste_per_rematch`
+- `scenes/crew/big_hug.tscn`, `data/shots/hug.tres`
+
+### Before moving on, make sure you understand
+
+- Why the kraken may grow with the upgrades, but not as fast as they help.
+- Why one table says more than one playtest, and what a playtest tells you that no table can.
