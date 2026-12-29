@@ -84,6 +84,11 @@ func get_room() -> int:
 	return maxi(purse_size - purse, 0)
 
 
+## How full its purse is, from 0 to 1. The last coin may be worth more than the room that was left: it is squeezed in.
+func get_load() -> float:
+	return minf(float(purse) / purse_size, 1.0)
+
+
 ## Takes this much gold from the ship: it flies over as a coin. Nothing is fine, too.
 func snatch(amount: int, from: Vector2) -> void:
 	_has_snatched = true
@@ -111,7 +116,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_frog_visuals.leap_progress = _leap_age / leap_time if phase == Phase.LEAPING else 0.0
-	_frog_visuals.load_share = float(purse) / purse_size
+	_frog_visuals.load_share = get_load()
 
 
 func _give_orders(delta: float) -> void:
@@ -132,7 +137,7 @@ func _give_orders(delta: float) -> void:
 		_flee()
 	else:
 		_follow_plan(delta)
-	_ai.throttle *= 1.0 - load_slowdown * purse / purse_size
+	_ai.throttle *= 1.0 - load_slowdown * get_load()
 
 
 # What it does as long as it isn't fleeing.
