@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_shot")
 slowdown = 0.9
-slow_time = 5.0
+slow_time = 6.0
 bond = 1
