@@ -12,6 +12,8 @@ extends Node
 const CREW_PLACES: int = 2
 ## How many pieces the chart to the Crab Admiral has.
 const CHART_PIECES: int = 3
+## Whoever starts from the beginning finds the old game here.
+const OTHER_PATH: String = "user://save_other.cfg"
 
 ## All the gold the player owns. Change it with add_gold() and buy_upgrade(), which save it.
 var gold: int = 0
@@ -34,7 +36,6 @@ var _rescued_ids: Array[StringName] = []
 
 
 func _ready() -> void:
-	_crew_ids.resize(CREW_PLACES)
 	_load()
 
 
@@ -150,23 +151,89 @@ func calm_kraken() -> void:
 	_save()
 
 
-func _load() -> void:
-	var file: ConfigFile = SaveData.read()
-	# The save is a text file anyone can edit, so check what comes out of it.
-	var saved_gold: Variant = file.get_value("treasure", "gold", 0)
-	gold = maxi(saved_gold, 0) if saved_gold is int else 0
-	# Saves from before there was a chart don't have this value: then no piece is found yet.
-	var saved_pieces: Variant = file.get_value("chart", "pieces", 0)
-	chart_pieces = clampi(saved_pieces, 0, CHART_PIECES) if saved_pieces is int else 0
-	var saved_crowns: Variant = file.get_value("chart", "crowns", 0)
-	crowns = maxi(saved_crowns, 0) if saved_crowns is int else 0
-	var saved_krakens: Variant = file.get_value("kraken", "calmed", 0)
-	krakens_calmed = maxi(saved_krakens, 0) if saved_krakens is int else 0
+## Whether there is a second game that has been set aside.
+func has_other_game() -> bool:
+	return FileAccess.file_exists(OTHER_PATH)
+
+
+## Whether start_over() would set this game aside. If not, the other one has come further, and stays there instead.
+func would_be_kept() -> bool:
+	return not has_other_game() or _get_progress(_to_file()) >= _get_progress(SaveData.read(OTHER_PATH))
+
+
+## Begins a new game. The game that has come further is kept, and switch_game() brings it back. Returns false, and changes
+## nothing, if it can't be put in a safe place.
+func start_over() -> bool:
+	if would_be_kept() and SaveData.write(_to_file(), OTHER_PATH) != OK:
+		return false
+	_take_from(ConfigFile.new())
+	_save()
+	return true
+
+
+## Changes places with the other game. Nothing is lost.
+func switch_game() -> bool:
+	var other: ConfigFile = SaveData.read(OTHER_PATH)
+	if not has_other_game() or SaveData.write(_to_file(), OTHER_PATH) != OK:
+		return false
+	_take_from(other)
+	_save()
+	return true
+
+
+## In a few words, what is in this game or in the other one: "637 gold, 1 crown".
+func describe(is_other: bool) -> String:
+	var file: ConfigFile = SaveData.read(OTHER_PATH) if is_other else _to_file()
+	var words: PackedStringArray = ["%d gold" % _read_count(file, "treasure", "gold")]
+	var levels: int = _count_levels(file)
+	if levels > 0:
+		words.append("%d upgrade%s" % [levels, "" if levels == 1 else "s"])
+	var crowns_won: int = _read_count(file, "chart", "crowns")
+	if crowns_won > 0:
+		words.append("%d crown%s" % [crowns_won, "" if crowns_won == 1 else "s"])
+	return ", ".join(words)
+
+
+# How far a game has come. Only good for comparing two of them.
+func _get_progress(file: ConfigFile) -> int:
+	const BIG_STEP: int = 20
+	var rescued: Variant = file.get_value("crew", "rescued", [])
+	var friends: int = (rescued as Array).size() if rescued is Array else 0
+	return _count_levels(file) + friends + BIG_STEP * (_read_count(file, "chart", "crowns") + _read_count(file, "kraken", "calmed"))
+
+
+func _count_levels(file: ConfigFile) -> int:
+	var levels: int = 0
 	if file.has_section("upgrades"):
 		for id: String in file.get_section_keys("upgrades"):
-			var level: Variant = file.get_value("upgrades", id)
-			if level is int:
-				_upgrade_levels[StringName(id)] = maxi(level, 0)
+			levels += _read_count(file, "upgrades", id)
+	return levels
+
+
+# The save is a text file anyone can edit, so check what comes out of it.
+func _read_count(file: ConfigFile, section: String, key: String) -> int:
+	var value: Variant = file.get_value(section, key, 0)
+	return maxi(value, 0) if value is int else 0
+
+
+func _load() -> void:
+	_take_from(SaveData.read())
+
+
+# Everything that isn't in the file is as in a new game.
+func _take_from(file: ConfigFile) -> void:
+	gold = _read_count(file, "treasure", "gold")
+	# Older saves don't have all of these values: then nothing is found or won yet.
+	chart_pieces = mini(_read_count(file, "chart", "pieces"), CHART_PIECES)
+	crowns = _read_count(file, "chart", "crowns")
+	krakens_calmed = _read_count(file, "kraken", "calmed")
+	_upgrade_levels.clear()
+	if file.has_section("upgrades"):
+		for id: String in file.get_section_keys("upgrades"):
+			_upgrade_levels[StringName(id)] = _read_count(file, "upgrades", id)
+	_rescued_ids.clear()
+	_crew_ids.clear()
+	_crew_ids.resize(CREW_PLACES)
 	# Saves from before there was a crew have no such section: then nobody is rescued yet.
 	var rescued: Variant = file.get_value("crew", "rescued", [])
 	if rescued is Array:
@@ -181,6 +248,10 @@ func _load() -> void:
 
 
 func _save() -> void:
+	SaveData.write(_to_file())
+
+
+func _to_file() -> ConfigFile:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("treasure", "gold", gold)
 	for id: StringName in _upgrade_levels:
@@ -194,7 +265,7 @@ func _save() -> void:
 	file.set_value("chart", "pieces", chart_pieces)
 	file.set_value("chart", "crowns", crowns)
 	file.set_value("kraken", "calmed", krakens_calmed)
-	SaveData.write(file)
+	return file
 
 
 # What a place is called in the save file: place_1, place_2.
