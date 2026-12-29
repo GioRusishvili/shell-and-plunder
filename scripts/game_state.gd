@@ -16,9 +16,6 @@ const CHART_PIECES: int = 3
 ## All the gold the player owns. Change it with add_gold() and buy_upgrade(), which save it.
 var gold: int = 0
 
-## Whether the game makes any sound. Change it with set_sound_on(), which saves it.
-var is_sound_on: bool = true
-
 ## How many pieces of the chart the player has found. Change it with add_chart_piece(), which saves it.
 var chart_pieces: int = 0
 
@@ -39,7 +36,6 @@ var _rescued_ids: Array[StringName] = []
 func _ready() -> void:
 	_crew_ids.resize(CREW_PLACES)
 	_load()
-	_apply_sound()
 
 
 ## Adds gold to the treasure and saves it right away. From then on nothing can take it away.
@@ -154,25 +150,11 @@ func calm_kraken() -> void:
 	_save()
 
 
-## Turns all sound on or off, and remembers it for the next launch.
-func set_sound_on(on: bool) -> void:
-	is_sound_on = on
-	_apply_sound()
-	_save()
-
-
-# Every sound runs through the Master bus in the end, so muting that one is enough.
-func _apply_sound() -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), not is_sound_on)
-
-
 func _load() -> void:
 	var file: ConfigFile = SaveData.read()
 	# The save is a text file anyone can edit, so check what comes out of it.
 	var saved_gold: Variant = file.get_value("treasure", "gold", 0)
 	gold = maxi(saved_gold, 0) if saved_gold is int else 0
-	var saved_sound: Variant = file.get_value("settings", "sound", true)
-	is_sound_on = saved_sound if saved_sound is bool else true
 	# Saves from before there was a chart don't have this value: then no piece is found yet.
 	var saved_pieces: Variant = file.get_value("chart", "pieces", 0)
 	chart_pieces = clampi(saved_pieces, 0, CHART_PIECES) if saved_pieces is int else 0
@@ -212,7 +194,6 @@ func _save() -> void:
 	file.set_value("chart", "pieces", chart_pieces)
 	file.set_value("chart", "crowns", crowns)
 	file.set_value("kraken", "calmed", krakens_calmed)
-	file.set_value("settings", "sound", is_sound_on)
 	SaveData.write(file)
 
 

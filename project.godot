@@ -23,6 +23,7 @@ general/2d_panning_strength=1.5
 
 [autoload]
 
+Settings="*res://scripts/settings.gd"
 GameState="*res://scripts/game_state.gd"
 Music="*res://scenes/music/music.tscn"
 

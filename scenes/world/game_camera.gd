@@ -34,6 +34,9 @@ extends Camera2D
 ## How quickly the view wobbles back and forth while shaking.
 @export_range(1.0, 100.0, 1.0) var shake_speed: float = 22.0
 
+## How much of every shake is left, from 0 to 1. Some people get sick from it.
+var shake_scale: float = 1.0
+
 var _is_ashore: bool = false
 var _zoom_at_sea: float = 1.0  # filled in by _ready()
 var _trauma: float = 0.0  # 0 = calm, 1 = the strongest shake
@@ -94,6 +97,6 @@ func _update_shake(delta: float) -> void:
 	_trauma = maxf(_trauma - shake_decay * delta, 0.0)
 	_shake_time += shake_speed * delta
 	# Squared, so small knocks stay gentle while hits that add up shake hard.
-	var strength: float = _trauma * _trauma * max_shake_offset
+	var strength: float = _trauma * _trauma * max_shake_offset * shake_scale
 	# `offset` shifts the view without moving the camera node, so following isn't disturbed.
 	offset = Vector2(_noise.get_noise_2d(_shake_time, 0.0), _noise.get_noise_2d(_shake_time, 100.0)) * strength

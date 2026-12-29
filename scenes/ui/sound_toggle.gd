@@ -9,15 +9,15 @@ extends HBoxContainer
 
 func _ready() -> void:
 	_key.text = InputHints.key_name(&"toggle_sound")
+	Settings.changed.connect(_refresh)
 	_refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_sound"):
 		get_viewport().set_input_as_handled()
-		GameState.set_sound_on(not GameState.is_sound_on)
-		_refresh()
+		Settings.is_sound_on = not Settings.is_sound_on
 
 
 func _refresh() -> void:
-	_text.text = "Sound: on" if GameState.is_sound_on else "Sound: off"
+	_text.text = "Sound: on" if Settings.is_sound_on else "Sound: off"

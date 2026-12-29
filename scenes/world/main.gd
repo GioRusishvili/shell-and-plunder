@@ -202,6 +202,8 @@ func _ready() -> void:
 	_apply_upgrades()
 	_take_crew_aboard()
 	_hud.show_crew(_barnacle.get_crew())
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
 	_barnacle.damaged.connect(_on_player_damaged)
 	_barnacle.died.connect(_on_player_died)
 	_pause_menu.resume_requested.connect(_resume)
@@ -351,6 +353,10 @@ func _post_flagship() -> void:
 	hideout.rematch = _get_rematch()
 	hideout.duel_began.connect(_on_duel_began)
 	hideout.duel_won.connect(_on_duel_won)
+
+
+func _apply_settings() -> void:
+	_camera.shake_scale = Settings.shake
 
 
 # Upgrades are bought between runs, so once at the start of a run is enough. The ship only
