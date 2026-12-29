@@ -180,7 +180,7 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Walk (ashore) | W A S D or arrow keys | Left stick, D-pad |
 | Swing the cutlass (ashore) | Q or E | LB / LT / RB / RT |
 | Pause | Esc | Start |
-| Sound on / off | M | |
+| Sound and music on / off | M | |
 | In the cove, and for finds: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
 Letter keys are bound by physical position, so they stay in the same place on any keyboard
@@ -226,10 +226,10 @@ godot -e --path .     # open the editor
 ## Project layout
 
 ```
-scenes/    one folder per feature: cove, player, raid, crew, enemies, landmarks, projectiles, pickups, ui, world, effects
+scenes/    one folder per feature: cove, player, raid, crew, enemies, landmarks, projectiles, pickups, ui, world, effects, music
 scripts/   shared scripts that don't belong to a single scene (components/ = reusable nodes)
 data/      what things cost and do, as resource files (upgrades/, crew/)
-assets/    sprites, audio, fonts (the sounds are made by tools/make_sounds.gd)
+assets/    sprites, audio, music, fonts (sounds and music are made by tools/make_sounds.gd and tools/make_music.gd)
 tools/     editor/dev helpers, not part of the game
 docs/      devlog.md, the learning log for each development step
 ```

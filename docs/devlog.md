@@ -3507,3 +3507,46 @@ Do upgrades help at all if they make the kraken stronger, too? With three finds,
 
 - Why the kraken may grow with the upgrades, but not as fast as they help.
 - Why one table says more than one playtest, and what a playtest tells you that no table can.
+
+## Step 59: music (2026-12-29)
+
+### What was built
+
+- **Five pieces, one tune** (`tools/make_music.gd`): a music box in the cove, a concertina at sea, horns in minor for the bosses, everybody together for the credits. The fifth is only the drums for the sea.
+- **`Music`**, the second autoload: it plays one piece at a time and fades to the next. It is quieter while the game is paused, and silent when a voyage ends, because the end has a tune of its own.
+- **The drums at sea** come in when a fight begins and go again slowly afterwards. The tune never breaks off. Ashore they play at half strength.
+- **`main.gd`** chooses the piece (`_choose_music()`): the boss piece whenever a boss has a bar on the screen, the cove's piece while the kraken's story is told, and the sea for everything else.
+- A `Music` bus with a little reverb.
+
+### Concepts
+
+- **When an autoload is right.** Until now `GameState` was the only one. Music is the second good reason: a scene change throws away the whole old scene, and the music has to survive that.
+- **Crossfading** takes two players. While one gets quieter, the other gets louder.
+- **Adaptive music.** `AudioStreamSynchronized` plays several tracks exactly in step. The game only changes how loud each of them is.
+- **Decibels.** Ears don't hear in steps of equal size, so loudspeakers count differently: 6 less is half as much. `linear_to_db()` translates.
+- **A tune is text.** `"D5:2 E5:1"` is a D for two eighths and an E for one. A chord is three notes that sound good together, and the tune mostly uses notes of the chord below it.
+- **A motif.** The same tune in different dress ties the game together. In minor, three changed notes are enough to make it sound like trouble.
+- **Keys must match.** The jingles were in C and the new music in D, so "wave cleared" would have sounded wrong. Now all of it is in C, except for the boss piece, which matches the boss horn in D.
+- **A string from noise** (Karplus-Strong): a bit of noise runs in a circle and gets smoother every round. That sounds like a plucked string, and the length of the circle is the pitch.
+- **Loops without a seam.** What still rings when the piece ends is added to its beginning.
+- **OGG or WAV.** A WAV file stores every number, an OGG only what ears notice. These pieces take 0.5 MB each instead of about 6.
+
+### A mistake worth remembering
+
+Whoever left in the middle of a fight heard drums at the beginning of the next voyage. The music outlives the scene, and so did the tension. Everything in an autoload has to be reset by hand, because nobody throws it away.
+
+### Measured, not heard
+
+Every instrument is in tune, all bars are complete, all pieces are about equally loud, and a recording of the bus shows no gap, neither at the changes nor where a piece starts again. Whether it is *nice* is for people to say.
+
+### Key files
+
+- `tools/make_music.gd`: the notes at the top, one function per piece
+- `scenes/music/music.gd`: `play()`, `tension`
+- `scenes/world/main.gd`: `_choose_music()`
+
+### Before moving on, make sure you understand
+
+- Why music can't belong to the scene of the sea.
+- Why the tune doesn't break off when a wave comes.
+- What can go wrong with a value that outlives its scene.
