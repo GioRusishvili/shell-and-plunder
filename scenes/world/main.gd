@@ -65,6 +65,10 @@ extends Node2D
 ## After this many crowns, it doesn't get any harder.
 @export_range(0, 20, 1) var hardest_rematch: int = 3
 
+@export_group("Music")
+## How loud the drums are while Captain Snap is ashore, from 0 to 1. At sea, a wave turns them all the way up.
+@export_range(0.0, 1.0, 0.05) var tension_ashore: float = 0.5
+
 @export_group("Whirlpool")
 @export var whirlpool_scene: PackedScene
 ## Nobody sees the whirlpool before winning this many crowns.
@@ -156,6 +160,10 @@ var _whirlpool: Whirlpool
 # Whether the kraken got its pearl back on this run, and whether that was the first time.
 var _has_calmed: bool = false
 var _is_first_peace: bool = false
+# While the bar of a boss is on the screen.
+var _is_boss_fight: bool = false
+# The story after the kraken has had enough, while it is told.
+var _finale: KrakenFinale
 # What the captain has lost and the player hasn't taken aboard yet.
 var _prize: Find
 # The castaway who was picked up on this run, or null.
@@ -284,6 +292,32 @@ func _open_whirlpool() -> void:
 	_hud.show_whirlpool(_whirlpool.position)
 
 
+# Every fight that has a bar at the top of the screen also gets music of its own.
+func _begin_boss_fight(title: String, current: int, maximum: int, points: Array[float], badge: Texture2D = null) -> void:
+	_is_boss_fight = true
+	_hud.show_boss(title, current, maximum, points, badge)
+
+
+func _end_boss_fight() -> void:
+	_is_boss_fight = false
+	_hud.hide_boss()
+
+
+# What the band plays is worked out anew all the time, instead of remembering it at a dozen places. Asking for the same piece
+# again changes nothing.
+func _choose_music() -> void:
+	if _finale != null:
+		Music.play(&"cove")  # peace
+	elif _is_boss_fight:
+		Music.play(&"boss")
+	else:
+		Music.play(&"sea")
+	if _barnacle.is_moored:
+		Music.tension = tension_ashore
+	else:
+		Music.tension = 0.0 if _waves.is_calm() else 1.0
+
+
 # How many upgrade levels Old Barnacle has.
 func _get_fame() -> int:
 	return GameState.get_total_level([hull_upgrade, sails_upgrade, reload_upgrade, cannons_upgrade])
@@ -338,6 +372,7 @@ func _take_crew_aboard() -> void:
 func _physics_process(delta: float) -> void:
 	if _game_over:
 		return
+	_choose_music()
 	time_afloat += delta
 	if _whirlpool != null:
 		_watch_whirlpool()
@@ -370,12 +405,12 @@ func _watch_whirlpool() -> void:
 func _leave_kraken() -> void:
 	_whirlpool.calm_down()
 	_waves.is_on_hold = false
-	_hud.hide_boss()
+	_end_boss_fight()
 
 
 func _show_kraken_bar() -> void:
 	var kraken: Kraken = _whirlpool.get_kraken()
-	_hud.show_boss(_number("The Kraken", GameState.krakens_calmed), kraken.get_health(), kraken.get_max_health(), kraken.get_turning_points())
+	_begin_boss_fight(_number("The Kraken", GameState.krakens_calmed), kraken.get_health(), kraken.get_max_health(), kraken.get_turning_points())
 	_hud.show_boss_parts(kraken.get_arms_left(), kraken.arm_count)
 
 
@@ -423,12 +458,13 @@ func _on_kraken_beaten() -> void:
 	_barnacle.moor()
 	_hud.hide()
 	$Pickups.process_mode = Node.PROCESS_MODE_DISABLED  # or the gold on the water would be gone before the story is over
-	var finale: KrakenFinale = finale_scene.instantiate() as KrakenFinale
-	finale.position = _whirlpool.position
-	add_child(finale)
-	finale.play(_whirlpool.get_kraken(), _whirlpool, _barnacle, _camera, kraken_child if _is_first_peace else null)
-	await finale.finished
-	finale.queue_free()
+	_finale = finale_scene.instantiate() as KrakenFinale
+	_finale.position = _whirlpool.position
+	add_child(_finale)
+	_finale.play(_whirlpool.get_kraken(), _whirlpool, _barnacle, _camera, kraken_child if _is_first_peace else null)
+	await _finale.finished
+	_finale.queue_free()
+	_finale = null
 	$Pickups.process_mode = Node.PROCESS_MODE_INHERIT
 	_whirlpool.get_kraken().say_goodbye()
 	_hud.show()
@@ -566,7 +602,7 @@ func _send_rival() -> void:
 	_rival.sunk.connect(_on_rival_sunk.bind(find).unbind(1))
 	_rival.got_away.connect(_on_rival_got_away.unbind(1))
 	_waves.is_on_hold = true
-	_hud.show_boss("Captain Longleap", _rival.get_health(), _rival.get_max_health(), [], find.icon)
+	_begin_boss_fight("Captain Longleap", _rival.get_health(), _rival.get_max_health(), [], find.icon)
 	_hud.announce("Captain Longleap!", "A rival with a find: %s. Win, and it is yours" % find.title)
 
 
@@ -599,7 +635,7 @@ func _end_duel_at_sea() -> void:
 	_rival = null
 	_waves.is_on_hold = false
 	_waves.restart_break()
-	_hud.hide_boss()
+	_end_boss_fight()
 
 
 # A boss deserves all the attention: the waves wait, the seagulls leave, and so does a rival.
@@ -609,13 +645,13 @@ func _on_boss_fight_began(flagship: Flagship) -> void:
 		_end_duel_at_sea()
 	_waves.is_on_hold = true
 	_flock.call_off()
-	_hud.show_boss(_number("The Royal Pincer", GameState.crowns), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
+	_begin_boss_fight(_number("The Royal Pincer", GameState.crowns), flagship.get_health(), flagship.get_max_health(), flagship.get_turning_points())
 	_hud.announce("The Royal Pincer!", "The Crab Admiral's flagship weighs anchor")
 
 
 func _on_boss_fight_broken_off() -> void:
 	_waves.is_on_hold = false
-	_hud.hide_boss()
+	_end_boss_fight()
 	_hud.announce("You got away!", "The flagship turns back, and its crew mends the hull")
 
 
@@ -631,7 +667,7 @@ func _on_escorts_called(count: int) -> void:
 
 
 func _on_flagship_beaten() -> void:
-	_hud.hide_boss()
+	_end_boss_fight()
 	_hud.announce("The flagship is beaten!", "It is burning, and limps to the shore")
 	_camera.add_trauma(flagship_beaten_shake)
 
@@ -648,7 +684,7 @@ func _on_flagship_ran_aground() -> void:
 
 
 func _on_duel_began(admiral: CrabAdmiral) -> void:
-	_hud.show_boss(_number("The Crab Admiral", GameState.crowns), admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
+	_begin_boss_fight(_number("The Crab Admiral", GameState.crowns), admiral.get_health(), admiral.get_max_health(), [admiral.furious_below])
 	_hud.announce("The Crab Admiral!", "That shell is hard. Strike when the admiral is dizzy")
 
 
@@ -659,7 +695,7 @@ func _on_duel_won() -> void:
 	_waves.give_up()
 	_victory_sound.play()
 	_hud.show_chart(GameState.chart_pieces)
-	_hud.hide_boss()
+	_end_boss_fight()
 	_camera.add_trauma(fort_destroyed_shake)
 
 
@@ -738,7 +774,7 @@ func _on_chart_piece_found() -> void:
 
 func _on_raid_ended(was_knocked_out: bool) -> void:
 	_waves.is_on_hold = false
-	_hud.hide_boss()  # in case it was the admiral
+	_end_boss_fight()  # in case it was the admiral
 	_barnacle.cast_off()
 	_barnacle.set_captain_aboard(true)
 	if _has_won:
@@ -751,6 +787,7 @@ func _on_raid_ended(was_knocked_out: bool) -> void:
 
 func _end_run(delay: float) -> void:
 	_game_over = true
+	Music.fade_out()  # the end has a tune of its own
 	_waves.stop()
 	_flock.call_off()
 	# A one-off timer from the scene tree: no Timer node needed. `false` keeps it from
