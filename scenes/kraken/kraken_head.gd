@@ -57,6 +57,7 @@ var _phase_time: float = 1.0
 var _mended: float = 0.0  # health is a whole number, so this collects the fractions
 var _wave: KrakenWave
 var _was_furious: bool = false
+var _damage_scale: float = 1.0
 
 @onready var _visuals: KrakenHeadVisuals = $Visuals
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -131,6 +132,7 @@ func make_wave() -> void:
 	_wave = wave_scene.instantiate() as KrakenWave
 	_wave.breath_time = breath_time
 	_wave.prey = prey
+	_wave.damage = roundi(_wave.damage * _damage_scale)
 	_wave.thrower = _thrower
 	_wave.broke.connect(waved.emit)
 	add_child(_wave)
@@ -165,6 +167,11 @@ func get_max_health() -> int:
 func scale_health(share: float) -> void:
 	_health.max_health = roundi(_health.max_health * share)
 	_health.restore()
+
+
+## Makes its waves hit harder: 1.15 is 15% more damage.
+func scale_damage(share: float) -> void:
+	_damage_scale *= share
 
 
 ## The pearl is back in its place.

@@ -31,6 +31,10 @@ extends Node2D
 @export_range(1, 100, 1) var levels_per_wave: int = 4
 ## With every level, the flagship gets this much more health and damage, as a share of the normal ones.
 @export_range(0.0, 1.0, 0.01) var flagship_added_per_level: float = 0.025
+## The kraken's health and damage for a ship without any upgrades, as a share of the normal ones...
+@export_range(0.0, 2.0, 0.05) var kraken_at_first: float = 0.8
+## ...and how much is added with every level.
+@export_range(0.0, 1.0, 0.005) var kraken_added_per_level: float = 0.04
 
 ## Every crown makes the name even better known: the waves start this many waves later...
 @export_range(0, 20, 1) var waves_per_crown: int = 1
@@ -202,7 +206,7 @@ func _ready() -> void:
 		var barrel: TargetBarrel = child as TargetBarrel
 		if barrel != null:
 			barrel.destroyed.connect(_on_target_destroyed)
-	var fame: int = GameState.get_total_level([hull_upgrade, sails_upgrade, reload_upgrade, cannons_upgrade])
+	var fame: int = _get_fame()
 	_waves.start_with_wave(1 + floori(float(fame) / levels_per_wave) + waves_per_crown * _get_rematch())
 	_waves.flagship_scale = 1.0 + flagship_added_per_level * fame + flagship_added_per_crown * _get_rematch()
 	_waves.wave_started.connect(_on_wave_started)
@@ -264,6 +268,7 @@ func _open_whirlpool() -> void:
 	_whirlpool.ship_caught.connect(_on_ship_caught)
 	# A parent's _ready() runs after its children's, so the kraken needs these before it enters the tree.
 	var kraken: Kraken = _whirlpool.get_node(^"Kraken") as Kraken
+	kraken.toughness = kraken_at_first + kraken_added_per_level * _get_fame()
 	kraken.rematch = mini(GameState.krakens_calmed, hardest_rematch)
 	kraken.effect_parent = $Projectiles
 	kraken.pickup_parent = $Pickups
@@ -277,6 +282,11 @@ func _open_whirlpool() -> void:
 	add_child(_whirlpool)
 	_sea_current.whirlpool = _whirlpool
 	_hud.show_whirlpool(_whirlpool.position)
+
+
+# How many upgrade levels Old Barnacle has.
+func _get_fame() -> int:
+	return GameState.get_total_level([hull_upgrade, sails_upgrade, reload_upgrade, cannons_upgrade])
 
 
 # How much tougher than the first time the admiral is.

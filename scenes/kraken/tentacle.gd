@@ -246,6 +246,13 @@ func scale_health(share: float) -> void:
 	_health.restore()
 
 
+## Makes it hit harder: 1.15 is 15% more damage.
+func scale_damage(share: float) -> void:
+	slam_damage = roundi(slam_damage * share)
+	sweep_damage = roundi(sweep_damage * share)
+	squeeze_damage = roundi(squeeze_damage * share)
+
+
 ## A lost arm is as good as new at once.
 func grow_back() -> void:
 	_mended = 0.0
