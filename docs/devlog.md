@@ -3550,3 +3550,39 @@ Every instrument is in tune, all bars are complete, all pieces are about equally
 - Why music can't belong to the scene of the sea.
 - Why the tune doesn't break off when a wave comes.
 - What can go wrong with a value that outlives its scene.
+
+## Step 60: settings (2026-12-29)
+
+### What was built
+
+- **A settings screen**, reached from the cove and from the pause screen: volume of the music, volume of the sounds, everything on or off, how much the screen shakes, and full screen. It works with mouse, keyboard and gamepad.
+- **`Settings`**, the third autoload, with a file of its own. The sound switch moved there from the saved game.
+- **Start from the beginning** (only in the cove), with a question first. The old game isn't deleted: it is set aside, and a button switches back to it.
+- **A bug from a real playtest**: a frog whose last coin was worth more than the room left in its purse asked for a tenth coin out of nine while drawing. Nobody saw it, but the log was full of errors.
+
+### Concepts
+
+- **Settings aren't progress.** They describe the player and not the game, so they have a file of their own. Starting over doesn't touch them.
+- **A slider and ears.** At half the strength, a sound is still far more than half as loud for us. So the slider's value is squared before `linear_to_db()` turns it into decibels, and the middle sounds like the middle.
+- **A setter** (`var x: set(value):`) is code that runs whenever a value is changed. Here it applies the change, tells everybody and saves, so nobody can forget one of them.
+- **Wait before writing.** Dragging a slider changes the value many times a second. The file is written once it has been quiet for 0.4 seconds.
+- **Showing isn't changing.** `set_value_no_signal()` moves a slider without reporting it. Otherwise showing the settings would change them.
+- **Protecting players from mistakes**: ask first, choose the harmless answer beforehand, say what happens, and best of all make it possible to take it back. The question alone isn't enough: people click it away.
+- **Focus**: the button that hears Enter and the space bar. A hidden button would keep on listening, so a screen gives the focus back when it closes.
+- **Less shaking** is there for people who get sick from it. Such a setting costs little and lets more people play.
+
+### A mistake worth remembering
+
+A drawing trusted that a share is never more than 1. The place that works it out has to make sure of that (`get_load()`). Logs of real playtests find what tests don't look for.
+
+### Key files
+
+- `scripts/settings.gd`: the settings and what they do
+- `scripts/game_state.gd`: `start_over()`, `switch_game()`, `_take_from()`
+- `scenes/ui/settings_screen.gd`: the screen
+
+### Before moving on, make sure you understand
+
+- Why the settings don't belong in the saved game.
+- What happens between moving a slider and the change being on the disk.
+- Why "No, go back" is already chosen when the question appears.

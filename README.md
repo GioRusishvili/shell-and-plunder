@@ -181,10 +181,14 @@ their own. Gold buys permanent upgrades at the home cove that carry you further 
 | Swing the cutlass (ashore) | Q or E | LB / LT / RB / RT |
 | Pause | Esc | Start |
 | Sound and music on / off | M | |
+| Settings | the button in the cove or on the pause screen | the same button, with A |
 | In the cove, and for finds: choose / press a button | Arrow keys, Enter (or the mouse) | D-pad, A |
 
 Letter keys are bound by physical position, so they stay in the same place on any keyboard
 layout.
+
+The settings have the volume of music and sounds, how much the screen shakes, and full screen. In the cove, they also let
+you start from the beginning. Your old game is kept, and you can switch between the two.
 
 ## How to open and run
 
