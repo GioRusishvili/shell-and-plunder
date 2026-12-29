@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://b8twew84ur5mw" path="res://scenes/player/old_barnacle_visuals.gd" id="3_barnacle"]
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="4_theme"]
 [ext_resource type="Resource" uid="uid://cbwhqhg186nq3" path="res://data/crew/roster.tres" id="5_roster"]
-[ext_resource type="AudioStream" uid="uid://c6ubd3n4vd7pv" path="res://assets/audio/victory.wav" id="s_tune"]
 
 [node name="Credits" type="Node2D"]
 script = ExtResource("1_credits")
@@ -110,9 +109,3 @@ offset_right = 420.0
 offset_bottom = -20.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.75)
 theme_override_font_sizes/font_size = 17
-
-[node name="Tune" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("s_tune")
-volume_db = -4.0
-autoplay = true
-bus = &"Effects"

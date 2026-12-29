@@ -25,6 +25,7 @@ const FACE_SIZE: float = 64.0
 
 
 func _ready() -> void:
+	Music.play(&"credits")
 	_barnacle.set_sail_level(2, 3, true)
 	_barnacle.local_wind = Vector2(0.8, 0.1)
 	_barnacle.speed_ratio = 0.8

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://vcvd06hnbj5h"]
+
+[ext_resource type="Script" uid="uid://bmp3eh821w0nj" path="res://scenes/music/music.gd" id="1_music"]
+[ext_resource type="AudioStream" uid="uid://cqv7nqbwaci4y" path="res://assets/music/cove.ogg" id="2_cove"]
+[ext_resource type="AudioStream" uid="uid://b8hok3238e1ni" path="res://assets/music/sea.ogg" id="3_sea"]
+[ext_resource type="AudioStream" uid="uid://dggxmd4dn17sx" path="res://assets/music/sea_drums.ogg" id="4_drums"]
+[ext_resource type="AudioStream" uid="uid://c2rab13sgh216" path="res://assets/music/boss.ogg" id="5_boss"]
+[ext_resource type="AudioStream" uid="uid://brrjl2h7ihjyj" path="res://assets/music/credits.ogg" id="6_credits"]
+
+[sub_resource type="AudioStreamSynchronized" id="Sea"]
+stream_count = 2
+stream_0/stream = ExtResource("3_sea")
+stream_0/volume = 0.0
+stream_1/stream = ExtResource("4_drums")
+stream_1/volume = -60.0
+
+[node name="Music" type="Node"]
+process_mode = 3
+script = ExtResource("1_music")
+pieces = Dictionary[StringName, AudioStream]({
+&"boss": ExtResource("5_boss"),
+&"cove": ExtResource("2_cove"),
+&"credits": ExtResource("6_credits"),
+&"sea": SubResource("Sea")
+})
+
+[node name="PlayerA" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+
+[node name="PlayerB" type="AudioStreamPlayer" parent="."]
+bus = &"Music"

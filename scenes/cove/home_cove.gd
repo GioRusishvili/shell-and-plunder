@@ -40,6 +40,7 @@ var _cards: Array[UpgradeCard] = []
 
 func _ready() -> void:
 	# Only the turtle's drawing is here, not the whole ship: moored, with the sails furled.
+	Music.play(&"cove")
 	_barnacle.set_sail_level(0, 3, true)
 	_barnacle.local_wind = Vector2(0.35, 0.2)
 	_shore.crowns = GameState.crowns
