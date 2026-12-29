@@ -1,5 +1,10 @@
 [gd_resource type="Theme" format=3 uid="uid://dtua27r3e1x57"]
 
+[ext_resource type="Texture2D" uid="uid://nq0c4qvlu438" path="res://assets/sprites/ui/knob.svg" id="60_knob"]
+[ext_resource type="Texture2D" uid="uid://dy42fv86uofv5" path="res://assets/sprites/ui/knob_focus.svg" id="60_knob_focus"]
+[ext_resource type="Texture2D" uid="uid://bo0aw3tlr5xkj" path="res://assets/sprites/ui/switch_off.svg" id="60_off"]
+[ext_resource type="Texture2D" uid="uid://ttxprxlgq454" path="res://assets/sprites/ui/switch_on.svg" id="60_on"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
 content_margin_left = 16.0
 content_margin_top = 8.0
@@ -101,6 +106,30 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_switch"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track_filled"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.56078434, 0.3529412, 0.18039216, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.11372549, 0.16862746, 0.21176471, 0.3)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
 content_margin_left = 8.0
 content_margin_right = 8.0
@@ -184,6 +213,21 @@ Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
 Card/base_type = &"PanelContainer"
 Card/styles/panel = SubResource("StyleBoxFlat_card")
+CheckButton/icons/checked = ExtResource("60_on")
+CheckButton/icons/checked_disabled = ExtResource("60_on")
+CheckButton/icons/unchecked = ExtResource("60_off")
+CheckButton/icons/unchecked_disabled = ExtResource("60_off")
+CheckButton/styles/disabled = SubResource("StyleBoxEmpty_switch")
+CheckButton/styles/focus = SubResource("StyleBoxFlat_focus")
+CheckButton/styles/hover = SubResource("StyleBoxEmpty_switch")
+CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_switch")
+CheckButton/styles/normal = SubResource("StyleBoxEmpty_switch")
+CheckButton/styles/pressed = SubResource("StyleBoxEmpty_switch")
+HSlider/icons/grabber = ExtResource("60_knob")
+HSlider/icons/grabber_highlight = ExtResource("60_knob_focus")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_track_filled")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_track_filled")
+HSlider/styles/slider = SubResource("StyleBoxFlat_track")
 KeyCap/base_type = &"Label"
 KeyCap/colors/font_color = Color(0.11372549, 0.16862746, 0.21176471, 1)
 KeyCap/font_sizes/font_size = 18

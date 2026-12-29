@@ -32,6 +32,8 @@ var _cards: Array[UpgradeCard] = []
 @onready var _chart_view: ChartView = %ChartView
 @onready var _chart_label: Label = %ChartLabel
 @onready var _set_sail_button: Button = %SetSailButton
+@onready var _settings_button: Button = %SettingsButton
+@onready var _settings_screen: SettingsScreen = $SettingsScreen
 @onready var _credits_button: Button = %CreditsButton
 @onready var _tick_sound: AudioStreamPlayer = $TickSound
 @onready var _buy_sound: AudioStreamPlayer = $BuySound
@@ -59,6 +61,10 @@ func _ready() -> void:
 		lists[tab].visible = tab.button_pressed
 	_lead_left_to_set_sail()
 	_set_sail_button.pressed.connect(_on_set_sail_pressed)
+	_settings_button.pressed.connect(_settings_screen.open)
+	_settings_screen.closed.connect(_settings_button.grab_focus)
+	# Another treasure, other upgrades, another crew: the easiest way to show all of it is to come home once more.
+	_settings_screen.game_changed.connect(get_tree().reload_current_scene)
 	_credits_button.visible = GameState.krakens_calmed > 0
 	_credits_button.pressed.connect(_on_credits_pressed)
 	# Keyboards and gamepads need a starting point: the button that has the focus.

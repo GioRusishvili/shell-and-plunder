@@ -17,6 +17,9 @@ signal go_home_requested
 
 # `%Name` finds a node marked "Access as Unique Name" anywhere in this scene, so the
 # path doesn't break when the layout around it changes.
+@onready var _screen: Control = $Screen
+@onready var _settings_button: Button = %SettingsButton
+@onready var _settings_screen: SettingsScreen = $SettingsScreen
 @onready var _controls: GridContainer = %Controls
 @onready var _finds: VBoxContainer = %Finds
 @onready var _resume_key: Label = %ResumeKey
@@ -34,6 +37,8 @@ func _ready() -> void:
 	_add_control_row([&"crew_1", &"crew_2"], "Call your crew")
 	_add_control_row([&"walk_up", &"walk_left", &"walk_down", &"walk_right"], "Walk, when you are ashore")
 	_add_control_row([&"swing"], "Swing the cutlass, when you are ashore")
+	_settings_button.pressed.connect(_on_settings_pressed)
+	_settings_screen.closed.connect(_on_settings_closed)
 	_resume_key.text = InputHints.key_name(&"pause")
 	_go_home_key.text = InputHints.key_name(&"go_home")
 
@@ -48,10 +53,23 @@ func open(gold_at_risk: int, passenger: CrewMember, haul: Haul) -> void:
 		losses.append(passenger.name)
 	_go_home_text.text = "Give up the run" if losses.is_empty() else "Give up the run (lose %s)" % " and ".join(losses)
 	show()
+	_settings_button.grab_focus()
 
 
 func close() -> void:
+	# A hidden button would still hear the space bar if it kept the focus.
+	get_viewport().gui_release_focus()
 	hide()
+
+
+func _on_settings_pressed() -> void:
+	_screen.hide()
+	_settings_screen.open()
+
+
+func _on_settings_closed() -> void:
+	_screen.show()
+	_settings_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

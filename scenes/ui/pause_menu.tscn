@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://dtua27r3e1x57" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://cfnclq1fh03t5" path="res://scenes/ui/sound_toggle.tscn" id="3_toggle"]
 [ext_resource type="PackedScene" uid="uid://basblc85a7grc" path="res://scenes/ui/find_row.tscn" id="50_row"]
+[ext_resource type="PackedScene" uid="uid://dodgvsvyhxb8j" path="res://scenes/ui/settings_screen.tscn" id="60_settings"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -77,7 +78,17 @@ theme_override_colors/font_color = Color(0.5411765, 0.14117648, 0.1254902, 1)
 theme_override_font_sizes/font_size = 22
 text = "Found on this voyage"
 
-[node name="SoundToggle" parent="Screen/Panel/Content" instance=ExtResource("3_toggle")]
+[node name="Options" type="HBoxContainer" parent="Screen/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SettingsButton" type="Button" parent="Screen/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+
+[node name="SoundToggle" parent="Screen/Panel/Content/Options" instance=ExtResource("3_toggle")]
 layout_mode = 2
 
 [node name="Hints" type="HBoxContainer" parent="Screen/Panel/Content"]
@@ -111,3 +122,5 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 text = "Give up the run"
+
+[node name="SettingsScreen" parent="." instance=ExtResource("60_settings")]
